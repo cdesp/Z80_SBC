@@ -60,101 +60,87 @@
             <Signal capture_enable="true">L_IORQ_N</Signal>
             <Signal capture_enable="true">LBUSREQ_N</Signal>
             <Signal capture_enable="true">LBUSACK_N</Signal>
-            <Signal capture_enable="true">boot_start</Signal>
-            <Signal capture_enable="true">boot_done</Signal>
-            <Signal capture_enable="true">u_cpu_top/sel_per</Signal>
-            <Signal capture_enable="true">arm_IsInControl</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/OTSigs_in.CPU_SPEED[0]</Signal>
+            <Signal capture_enable="true">sTapeLoaded</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[7:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[7]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[6]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[5]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK0[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK0[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/selected_pen[4:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/selected_pen[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/selected_pen[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/selected_pen[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/selected_pen[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/selected_pen[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK1[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK1[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[7:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[7]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[6]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[5]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/AMS_Reg2[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK2[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK2[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK2[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/OTSigs_in.SYS_SEL[3:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/OTSigs_in.SYS_SEL[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/OTSigs_in.SYS_SEL[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/OTSigs_in.SYS_SEL[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/OTSigs_in.SYS_SEL[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK3[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK3[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK3[0]</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Amstrad/u_Arbiter/system_en</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[7:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[7]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[6]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[5]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R12[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK4[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK4[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[7:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[7]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[6]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[5]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.CRTC_R13[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK5[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK5[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK5[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[7:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[7]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[6]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[5]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg2[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK6[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK6[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK6[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[7:0]">
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[7]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[6]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[5]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[4]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[3]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[2]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[1]</Signal>
+                <Signal>u_System_TOP/u_Amstrad/u_Arbiter/VDRegs_out.Reg3[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK7[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK7[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[0]</Signal>
+            <Bus capture_enable="true" name="sOTSigs_in.SYS_SEL[3:0]">
+                <Signal>sOTSigs_in.SYS_SEL[3]</Signal>
+                <Signal>sOTSigs_in.SYS_SEL[2]</Signal>
+                <Signal>sOTSigs_in.SYS_SEL[1]</Signal>
+                <Signal>sOTSigs_in.SYS_SEL[0]</Signal>
             </Bus>
-            <Signal capture_enable="true">nINTMMU</Signal>
         </SignalList>
         <Triggers>
             <Trigger index="0">
@@ -206,31 +192,40 @@
             </Trigger>
             <Trigger index="3">
                 <SignalList>
-                    <Signal>nINTMMU</Signal>
+                    <Signal>u_System_TOP/Z80_In.Z80_Data[7]</Signal>
+                    <Signal>u_System_TOP/Z80_In.Z80_Data[6]</Signal>
                 </SignalList>
             </Trigger>
             <Trigger index="4">
                 <SignalList>
-                    <Bus restorename="Z80_DATA_IN_INT[7:0]">
-                        <Signal>Z80_DATA_IN_INT[7]</Signal>
-                        <Signal>Z80_DATA_IN_INT[6]</Signal>
-                        <Signal>Z80_DATA_IN_INT[5]</Signal>
-                        <Signal>Z80_DATA_IN_INT[4]</Signal>
-                        <Signal>Z80_DATA_IN_INT[3]</Signal>
-                        <Signal>Z80_DATA_IN_INT[2]</Signal>
-                        <Signal>Z80_DATA_IN_INT[1]</Signal>
-                        <Signal>Z80_DATA_IN_INT[0]</Signal>
+                    <Bus restorename="master_in.Z80_ADDR[15:0]">
+                        <Signal>master_in.Z80_ADDR[15]</Signal>
+                        <Signal>master_in.Z80_ADDR[14]</Signal>
+                        <Signal>master_in.Z80_ADDR[13]</Signal>
+                        <Signal>master_in.Z80_ADDR[12]</Signal>
+                        <Signal>master_in.Z80_ADDR[11]</Signal>
+                        <Signal>master_in.Z80_ADDR[10]</Signal>
+                        <Signal>master_in.Z80_ADDR[9]</Signal>
+                        <Signal>master_in.Z80_ADDR[8]</Signal>
+                        <Signal>master_in.Z80_ADDR[7]</Signal>
+                        <Signal>master_in.Z80_ADDR[6]</Signal>
+                        <Signal>master_in.Z80_ADDR[5]</Signal>
+                        <Signal>master_in.Z80_ADDR[4]</Signal>
+                        <Signal>master_in.Z80_ADDR[3]</Signal>
+                        <Signal>master_in.Z80_ADDR[2]</Signal>
+                        <Signal>master_in.Z80_ADDR[1]</Signal>
+                        <Signal>master_in.Z80_ADDR[0]</Signal>
                     </Bus>
                 </SignalList>
             </Trigger>
             <Trigger index="5">
                 <SignalList>
-                    <Signal>LINT_N</Signal>
+                    <Signal>sTapeLoaded</Signal>
                 </SignalList>
             </Trigger>
             <Trigger index="6">
                 <SignalList>
-                    <Signal>LINT_N</Signal>
+                    <Signal>sTapeBitout</Signal>
                 </SignalList>
             </Trigger>
             <Trigger index="7"/>
@@ -324,13 +319,13 @@
             </Trigger>
         </Triggers>
         <MatchUnits>
-            <MatchUnit index="0" enabled="0" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="001010110" value1="000000000" trigger="0"/>
+            <MatchUnit index="0" enabled="1" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="010001011" value1="000000000" trigger="0"/>
             <MatchUnit index="1" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="010000" value1="000000" trigger="1"/>
-            <MatchUnit index="2" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="4" value0="1110000000000000" value1="0000000000000000" trigger="2"/>
-            <MatchUnit index="3" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="3"/>
-            <MatchUnit index="4" enabled="1" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="4" value0="11000100" value1="00000000" trigger="4"/>
-            <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="5"/>
-            <MatchUnit index="6" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="6"/>
+            <MatchUnit index="2" enabled="1" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="4" value0="0111111100000000" value1="0000000000000000" trigger="2"/>
+            <MatchUnit index="3" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="01" value1="00" trigger="3"/>
+            <MatchUnit index="4" enabled="1" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="5" value0="0111111111111111" value1="0000000000000000" trigger="4"/>
+            <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="5"/>
+            <MatchUnit index="6" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="6"/>
             <MatchUnit index="7" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
             <MatchUnit index="8" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="8"/>
             <MatchUnit index="9" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="9"/>
@@ -342,8 +337,8 @@
             <MatchUnit index="15" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="3" value0="1111010100000000" value1="0000000000000000" trigger="15"/>
         </MatchUnits>
         <Expressions type="Static">
-            <Expression>M3&amp;M4</Expression>
+            <Expression>M0&amp;M2&amp;M3&amp;M4</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>1010101000001010</GAO_ID>
+    <GAO_ID>1010100000001011</GAO_ID>
 </GAO_CONFIG>

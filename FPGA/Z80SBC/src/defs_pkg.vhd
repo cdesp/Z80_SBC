@@ -109,7 +109,8 @@ PACKAGE defs_pkg IS
         PS2_DS_N            : std_logic;                    -- for PS/2 Keyboard Device Direct communication
         VD_DS_N             : std_logic;                    -- for Video Device Communication setting registers etc
         I2C_CS_N            : std_logic;                    -- for i2c Communication
-        SYS_CS_N            : std_logic;                    -- for system/video selection up to 16 systems        
+        SYS_CS_N            : std_logic;                    -- for system/video selection up to 16 systems  
+
         -- Data to z80
         DataOut             : STD_LOGIC_VECTOR(7 DOWNTO 0); --data output to z80
         isDOut              : std_logic;                    --for multiplexing

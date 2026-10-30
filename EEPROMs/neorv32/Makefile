@@ -13,7 +13,7 @@ MABI  = ilp32
 CFLAGS  = -march=$(MARCH) -mabi=$(MABI) -O2 -Wall -ffunction-sections -fdata-sections -nostdlib -I.
 LDFLAGS = -T neorv32.ld -Wl,--gc-sections -nostdlib -lgcc
 
-SRCS = crt0.S main.c bus_periph.c
+SRCS = crt0.S main.c bus_periph.c CDT_TapePlayer.c libc_min.c
 OBJS = $(SRCS:.c=.o)
 OBJS := $(OBJS:.S=.o)
 

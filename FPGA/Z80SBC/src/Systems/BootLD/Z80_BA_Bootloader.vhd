@@ -34,7 +34,7 @@ ARCHITECTURE behavioral OF Z80_BA_Bootloader IS
     SIGNAL ISLS139 : STD_LOGIC :='1';
     signal io_strobe : std_logic;
   
-    SIGNAL sTapeReg : STD_LOGIC_VECTOR(7 DOWNTO 0);
+    SIGNAL sTapeReg : STD_LOGIC_VECTOR(7 DOWNTO 0):=(others=>'0');
     
 
 BEGIN
@@ -43,11 +43,11 @@ BEGIN
 
     process(all)
         variable v_out : t_ot_sigs_from_system;
-    begin
+    begin      
         v_out := C_OT_SIGS_DEFAULT;
         v_out.SYS_SEL := OTSigs_in.SYS_SEL;
         v_out.TapeReg := sTapeReg;
-        OTSigs_out <= v_out;
+        OTSigs_out <= v_out;       
     end process;
 
     -- Map lower 8 bits of Z80 address bus for I/O decoding
@@ -158,11 +158,13 @@ BEGIN
                   else '1';
     
 
-    process(CLK_FPGA)
+    process(CLK_FPGA,nReset)
     begin
-        if rising_edge(CLK_FPGA) then
+       if nRESET='0' then
+            sTapeReg <= (others => '0');
+       elsif rising_edge(CLK_FPGA) then
             if (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR = C_TAPE_PORT_ADDR and Z80_In.Z80_WR_N='0' ) then
-                sTapeReg <= Z80_In.Z80_Data;
+                sTapeReg <= Z80_In.Z80_Data; --bit 0 is tape loaded
             end if; -- No 'else' needed here; holds previous state in a Flip-Flop
         end if;
     end process;

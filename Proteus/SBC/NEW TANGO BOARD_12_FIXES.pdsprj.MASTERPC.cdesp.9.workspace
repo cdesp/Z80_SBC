@@ -2,27 +2,27 @@
 <WORKSPACE>
  <FRAME activeWindow="1">
   <PLACEMENT>01d9d0cb00030000fffffffffffffff80000063e0000034b00000000000000170000063d0000034a0000000000000000064000000000000000170000063d0000034a</PLACEMENT>
-  <WINDOW module="ISIS" index="0" mode="00050a00" type="default"/>
-  <WINDOW module="ARES" index="0" mode="00060a00" type="default"/>
+  <WINDOW index="0" module="ISIS" mode="00050a00" type="default"/>
+  <WINDOW index="0" module="ARES" mode="00060a00" type="default"/>
  </FRAME>
+ <MODULE name="VSMDEBUG">
+  <PWI/>
+ </MODULE>
  <MODULE name="ISIS">
-  <editor orgmode="0" snaprange="63500" scale="330" snap="127000" gridmajor="2540000" gridminor="127000" xcursor="0" snapidx="1" zoom="0" flipped="0" metric="0" gridmode="2">
+  <editor metric="0" gridmode="2" xcursor="0" snap="127000" orgmode="0" zoom="0" snapidx="1" scale="330" gridmajor="2540000" gridminor="127000" flipped="0" snaprange="63500">
    <centre x="-3683000" y="3683000"/>
    <origin x="0" y="0"/>
-   <world x1="-12700000" y2="8890000" y1="-8890000" x2="12700000"/>
-  </editor>
- </MODULE>
- <MODULE name="ARES">
-  <editor orgmode="0" snaprange="12176" scale="1043" snap="10000" gridmajor="1000000" gridminor="20000" xcursor="0" snapidx="0" zoom="-1" flipped="0" metric="1" gridmode="2">
-   <centre x="-7620000" y="980000"/>
-   <origin x="0" y="0"/>
-   <world x1="-15372000" y2="12700000" y1="-12700000" x2="15240000"/>
+   <world y1="-8890000" y2="8890000" x1="-12700000" x2="12700000"/>
   </editor>
  </MODULE>
  <MODULE name="VSMEDIT">
   <EDITOR/>
  </MODULE>
- <MODULE name="VSMDEBUG">
-  <PWI/>
+ <MODULE name="ARES">
+  <editor metric="1" gridmode="2" xcursor="0" snap="10000" orgmode="0" zoom="-1" snapidx="0" scale="310" gridmajor="1000000" gridminor="200000" flipped="0" snaprange="40967">
+   <centre x="-5055084" y="1042250"/>
+   <origin x="0" y="0"/>
+   <world y1="-12700000" y2="12700000" x1="-15372000" x2="15240000"/>
+  </editor>
  </MODULE>
 </WORKSPACE>

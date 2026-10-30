@@ -93,7 +93,7 @@ SKIP1:		JP BEF_SP_CHANGE;IF CF THEN VARS ALREADY THERE
                 POP BC
                 POP AF
 		EI
-                RET
+                RETN
 
 
 include VARS_CHK.Z80

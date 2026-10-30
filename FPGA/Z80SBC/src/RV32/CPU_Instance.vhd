@@ -9,13 +9,6 @@ entity cpu_top_level is
     generic (
         FLASH_BASE   : natural := 16#60000#;
         IMG_BYTES    : natural := 16384;
-        -- Gowin BSRAM read mode of RV32_RAM:
-        --   false = bypass (non-registered output)  -> data valid 1 cycle after address
-        --   true  = pipeline (registered output)    -> data valid 2 cycles after address
-        RAM_PIPELINE : boolean := false;
-        -- false = original behaviour: addr/ce/oe/we are always driven by this module
-        -- true  = release them to 'Z' while the Z80 owns the bus (BUSACK_N = '1')
-        TRISTATE_EXT_BUS : boolean := false
     );
     port (
         clk_in       : in    std_logic;
@@ -55,6 +48,7 @@ entity cpu_top_level is
         BUSREQ_N     : out   std_logic;
 
         -- FPGA control registers (GPIO)
+        SystemSel    : in    std_logic_vector(7 downto 0);
         sCDT_Reg     : in    std_logic_vector(7 downto 0);
         sCDT_Regout  : out   std_logic_vector(7 downto 0);
 
@@ -129,6 +123,7 @@ architecture rtl of cpu_top_level is
         PER_REQ, PER_STB, PER_DATA,           -- shared peripherals
         EXT_REQ_BUS,                          -- wait for Z80 bus grant
         EXT_SETUP, EXT_STROBE, EXT_HOLD,      -- one byte of external memory
+        EXT_WAIT1, EXT_WAIT2,
         EXT_ACK
     );
     signal ext_state  : ext_fsm_type;
@@ -136,6 +131,8 @@ architecture rtl of cpu_top_level is
     signal ext_buf    : std_logic_vector(31 downto 0);
     signal ext_busreq : std_logic;
     signal master_hold : std_logic;   -- software-controlled RV32Master request
+
+   
 
 begin
 
@@ -155,7 +152,8 @@ begin
     dbg_cmd     <= wb_addr(9 downto 2);
 
     gpio_inputs(7 downto 0)  <= std_ulogic_vector(sCDT_Reg);
-    gpio_inputs(31 downto 8) <= (others => '0');
+    gpio_inputs(15 downto 8)  <= std_ulogic_vector(SystemSel);
+    gpio_inputs(31 downto 16) <= (others => '0');
     sCDT_Regout              <= std_logic_vector(gpio_outputs(7 downto 0));
 
     -- Address decode (exact 32 KB window for the BSRAM, no aliasing)
@@ -163,33 +161,27 @@ begin
     sel_ext <= '1' when wb_addr(31 downto 20) = x"400"             else '0';
     sel_per <= '1' when wb_addr(31 downto 24) = x"50"              else '0';
 
+   -- Shared UART TX line: only driven while granted
+    uart_tx <= core_uart_tx;-- when RV32Grant = '1' else 'Z';
+
     -- Bus request towards the Z80 (loader copy or RV32 external access)
     BUSREQ_N <= '0' when (ld_busreq = '1' or ext_busreq = '1') else '1';
 
-    -- Shared UART TX line: only driven while granted
-    uart_tx <= core_uart_tx;-- when RV32Grant = '1' else 'Z';
-
-    ---------------------------------------------------------------------------
+     ---------------------------------------------------------------------------
     -- External bus pins: driven only while the Z80 has released the bus
     ---------------------------------------------------------------------------
+
+
+    -- Only consider the bus acknowledged when ALL stages agree it's low
     busack_n_s <= busack_s(1);
     bus_own    <= not busack_n_s;
 
-    gen_tri: if TRISTATE_EXT_BUS generate
-        sram_addr <= sram_addr_r when bus_own = '1' else (others => 'Z');
-        sram_ce_n <= sram_ce_n_r when bus_own = '1' else 'Z';
-        sram_oe_n <= sram_oe_n_r when bus_own = '1' else 'Z';
-        sram_we_n <= sram_we_n_r when bus_own = '1' else 'Z';
-        sram_dq   <= dq_o        when (bus_own = '1' and dq_oe = '1') else (others => 'Z');
-    end generate;
 
-    gen_drv: if not TRISTATE_EXT_BUS generate
-        sram_addr <= sram_addr_r;
-        sram_ce_n <= sram_ce_n_r;
-        sram_oe_n <= sram_oe_n_r;
-        sram_we_n <= sram_we_n_r;
-        sram_dq   <= dq_o when dq_oe = '1' else (others => 'Z');
-    end generate;
+    sram_addr <= sram_addr_r;
+    sram_ce_n <= sram_ce_n_r;
+    sram_oe_n <= sram_oe_n_r;
+    sram_we_n <= sram_we_n_r;
+    sram_dq   <= dq_o when dq_oe = '1' else (others => 'Z');
 
     ---------------------------------------------------------------------------
     -- 1. NEORV32 core
@@ -206,7 +198,7 @@ begin
             DMEM_EN          => false,
             XBUS_EN          => true,
             XBUS_TIMEOUT     => 0,
-            IO_GPIO_NUM      => 8,
+            IO_GPIO_NUM      => 16,
             IO_UART0_EN      => true
         )
         port map (
@@ -291,7 +283,7 @@ begin
             dq_oe       <= '0';
 
         elsif rising_edge(clk_in) then
-            busack_s  <= busack_s(0) & BUSACK_N;
+            busack_s <= busack_s(0) & BUSACK_N;
 
             -- single-cycle defaults
             wb_ack      <= '0';
@@ -337,11 +329,7 @@ begin
 
                         if bus_active = '1' and wb_ack = '0' then
                             if sel_ram = '1' then
-                                if RAM_PIPELINE then
-                                    ext_state <= RAM_WAIT;
-                                else
-                                    ext_state <= RAM_RDY;
-                                end if;
+                               ext_state <= RAM_RDY;
 
                             elsif sel_per = '1' and wb_addr(4) = '1' then
                                 -- Local control register 0x50000010 (no peripheral access)
@@ -443,6 +431,23 @@ begin
 
                     -- STROBE: WE# or OE# goes low (visible during the next cycle)
                     when EXT_STROBE =>
+                        if wb_we = '1' then
+                            sram_we_n_r <= '0';
+                        else
+                            sram_oe_n_r <= '0';
+                        end if;
+                        ext_state <= EXT_WAIT1;
+
+                    when EXT_WAIT1 =>
+                        -- keep the strobe low (assumes WE#/OE# default to '1' at the top of the process)
+                        if wb_we = '1' then
+                            sram_we_n_r <= '0';
+                        else
+                            sram_oe_n_r <= '0';
+                        end if;
+                        ext_state <= EXT_WAIT2;
+
+                    when EXT_WAIT2 =>
                         if wb_we = '1' then
                             sram_we_n_r <= '0';
                         else

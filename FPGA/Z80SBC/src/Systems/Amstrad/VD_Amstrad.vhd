@@ -152,7 +152,7 @@ variable base_addr : unsigned(15 downto 0);
                          
             
             if cpc_hsyncpre='0' and cpc_hsync='1' then
-                if cpc_line=311 then
+                if cpc_line>=311 then
                     cpc_line <= 0;
                 else
                     cpc_line <= cpc_line+1;
@@ -246,7 +246,15 @@ variable base_addr : unsigned(15 downto 0);
                 hw_color  := to_integer(unsigned(VDRegs.pen_palette(pen_idx_v)));
 
             else
-                hw_color := to_integer(unsigned(border_color));
+                if VDRegs.REG3(0)='1' and VDRegs.REG3(4)='1' then --tape loaded and motor is on
+                  if VDRegs.REG3(3)='1' then --bit send
+                    hw_color := 6;
+                  else
+                    hw_color := 2;
+                  end if;
+                else
+                  hw_color := to_integer(unsigned(border_color));
+                end if;
             end if;
 
             ------------------------------------------------------------

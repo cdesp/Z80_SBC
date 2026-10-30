@@ -418,10 +418,12 @@ u_mc6845 : entity work.mc6845
         CLKEN_CPU   => '1',               -- Tie active if registers update synchronously on CLKEN
         nRESET      => nRESET,
         
-        -- Bus interface (Map your Z80 register write interface to the MC6845 inputs)
-        ENABLE      => (not Z80_In.Z80_IORQ_N) and system_en, -- Active high
+        -- Bus interface (Map  Z80 register write interface to the MC6845 inputs)
+       ENABLE => (not Z80_In.Z80_IORQ_N) and (not Z80_In.Z80_WR_N)
+          and (not Z80_In.Z80_ADDR(14)) and (not Z80_In.Z80_ADDR(9))
+          and system_en,   --ENABLE is active high signal
         R_nW        => Z80_In.Z80_WR_N,  -- Low write, High read
-        RS          => Z80_In.Z80_ADDR(8),-- Typically Register Select is tied to A8 or your CRTC address decode
+        RS          => Z80_In.Z80_ADDR(8),-- Typically Register Select is tied to A8 or  CRTC address decode
         DI          => Z80_In.Z80_Data,
         DO          => open,              -- Unused if only writing configuration registers
         
@@ -433,7 +435,7 @@ u_mc6845 : entity work.mc6845
         LPSTB       => '0',               -- Light pen strobe unused
         VGA         => '0',               -- Standard Amstrad non-interlaced mode
         
-        -- Memory interface (Left open since your FPGA handles display generation independently)
+        -- Memory interface (Left open since  FPGA handles display generation independently)
         MA          => open,
         RA          => open,
         test        => open
@@ -547,10 +549,10 @@ dbg_crtc_r15 <= crtc_regs(15);
  -- ========================================================================
     -- GATE ARRAY & MEMORY CONTROL REGISTERS
     -- ========================================================================
-    process(CLK_FPGA, nReset,system_en)
+    process(CLK_FPGA, nReset, system_en)
         variable selected_pen : integer range 0 to 31 := 0;
     begin
-        if nReset = '0' or system_en='0' then -- Reset active low
+        if nReset = '0' then  -- Reset active low
             amstrad_upper_rom <= X"00";
             ga_rom_config     <= X"00";
             
@@ -569,7 +571,7 @@ dbg_crtc_r15 <= crtc_regs(15);
             ppi_ctrl   <= X"9B";
 
              
-        elsif rising_edge(CLK_FPGA) then
+        elsif rising_edge(CLK_FPGA) and system_en='1' then
             capture1 <='0';
             -- Check for Z80 I/O Write Cycle
             if Z80_In.Z80_IORQ_N = '0' and Z80_In.Z80_WR_N = '0' then
@@ -762,6 +764,7 @@ dbg_crtc_r15 <= crtc_regs(15);
         v_VDRegs.Reg1 := AMS_Reg1;
         v_VDRegs.Reg2 := AMS_Reg2;
         v_VDRegs.pen_palette := AMS_pen_palette;
+        v_VDRegs.Reg3 := OTSigs_in.TapeReg;
         VDRegs_out <= v_VDRegs;
     end process;
 
@@ -803,12 +806,12 @@ dbg_crtc_r15 <= crtc_regs(15);
                      --   end if;
 
                     -- Port B F5xx Read
-                    when "01" => 
-                        -- Bit 7: Unused/Expansion ('0')
-                        -- Bit 6: Tape Input
-                        -- Bits 5..1: Jumper settings / Printer ready (default '1')
+                    when "01" =>                         
+                        -- Bit 7: Tape Input
+                        -- bit 6: Printer ready (default '1')
+                        -- Bits 5..1: Jumper settings / 
                         -- Bit 0: VSYNC signal
-                        dOUT_PPI <= '0' & OTSigs_in.TapeBit & "01111" & vsync_signal;
+                        dOUT_PPI <=  OTSigs_in.TapeBit & "011111" & vsync_signal;
 
                     -- Port C F600
                     when "10" =>
@@ -977,6 +980,7 @@ io_strobe <= '0';
 
     Z80_Out.SYS_CS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_LOWADDR = C_SYS_PORT_ADDR) and oldOutEnb='1'
                   else '1';
+
 
 
     -- ***************************************************************

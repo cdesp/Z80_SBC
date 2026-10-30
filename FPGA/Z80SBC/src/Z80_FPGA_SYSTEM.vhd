@@ -113,6 +113,7 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal nMREQ_r              : std_logic;
     signal nWR_CPU_r            : std_logic;
     signal nRD_CPU_r            : std_logic;
+    signal nBusAck              : std_logic;
     signal OUT_ADDR_ENB         : std_logic;
 
     -- Derived Clock Signals
@@ -364,6 +365,7 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal first_out_seen : std_logic := '0';
 
     --CDT tape
+    signal sTapeLoaded  : std_logic := '0';
     signal sCDT_Reg     : std_logic_vector(7 downto 0):=x"00";
     signal sTapeBitout  : std_logic := '0';
 
@@ -562,6 +564,7 @@ begin
             nMREQ_r <= L_MREQ_N;
             nWR_CPU_r <= LWR_CPU_N;
             nRD_CPU_r <= L_RD_N;
+            nBusAck <= LBUSACK_N;
         END IF;
      
     END PROCESS;
@@ -756,12 +759,16 @@ begin
              sCDT_Reg<= x"00";
             elsif rising_edge(CLK_IN) then
                 if system_selection = sys_BOOTLOADER then
-                    sCDT_Reg(0) <= sotsigs_out.TapeReg(0);
+                    sCDT_Reg(0) <= sotsigs_out.TapeReg(0); --bit 0 is tape loaded
+                    sTapeLoaded <= sCDT_Reg(0);
                 elsif system_selection = sys_AMSTRAD then
-                   sCDT_Reg(4) <= sotsigs_out.TapeReg(4);
-                end if; -- No 'else' needed here; holds previous state in a Flip-Flop
+                   sCDT_Reg(4) <= sotsigs_out.TapeReg(4); --tape on /off 
+                   sCDT_Reg(3) <= sTapeBitOut;
+                   sCDT_Reg(0) <= sTapeLoaded;         
+                end if; 
             end if;
         end process;
+        sTapeBitOut <= sCDT_Regout_arm(0);--bit 0 is tape out
 
         system_selection <=  unsigned(sotsigs_out.SYS_SEL);
 
@@ -1144,17 +1151,15 @@ begin
             DONE      => boot_done,
 
             -- Z80 Bus Arbitration
-            BUSACK_N  => LBUSACK_N,
+            BUSACK_N  => LBUSACK_n,
             BUSREQ_N  => ARM_busreq_n,
 
             -- FPGA Control Signals
+            SystemSel => "0000" & std_logic_vector(system_selection),
             sCDT_Reg  => sCDT_Reg,
             sCDT_Regout  => sCDT_Regout_arm,
-
-
-            
+           
             dbg_cmd   => arm_dbg_cmd
- 
         );
 
     --Arm_Grant  uart and i2c is clean
@@ -1162,9 +1167,8 @@ begin
     begin
         if rising_edge(CLK_IN) then
             if nRESET = '0' or arm_master = '0' then
-                arm_grant <= '0';
-         --   elsif z80_i2c_idle = '1' and z80_uart_idle = '1' then
-               elsif LBUSACK_N='0' then
+                arm_grant <= '0';        
+               elsif LBUSACK_n='0' then --was LBUSACK_n
                 arm_grant <= '1';
             end if;
         end if;
