@@ -9,7 +9,7 @@ entity Newbrain_TOP is
         CLK_FPGA        : in  std_logic;
         CLK             : in  std_logic;                  -- Z80 Operating Clock
         nRESET          : in  std_logic;
-        SystemActive    : in  std_logic;                  -- System Clock Enable / Activity Flag
+        SystemActive    : in  std_logic;                  -- System Clock Enable / Activity Flag        
 
         Z80_In_raw      : in  t_z80_to_sys_raw;
         -- Record Interfaces

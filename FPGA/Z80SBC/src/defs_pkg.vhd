@@ -123,6 +123,7 @@ PACKAGE defs_pkg IS
         ToolActive   : std_logic;
         LDIntceptAct : std_logic; --loader intercept active 
         SYS_SEL       : std_logic_vector(3 downto 0); --system selection to subsystem
+        SYS_SUBTYPE   : unsigned(3 downto 0);       -- System subtype to subsystem
 
         -- PS/2 Stream Interface
         PS2_BT_Avail : std_logic;                   -- '1' = Byte available in FIFO
@@ -139,6 +140,7 @@ PACKAGE defs_pkg IS
         -- PS/2 Stream Handshake
         PS2_KEYB_READ : std_logic;                  -- FIFO pop pulse on Z80 read
         SYS_SEL       : std_logic_vector(3 downto 0); --system selection to top  
+        SYS_SUBTYPE   : unsigned(3 downto 0);       -- System subtype to subsystem
         LDIntceptAct  : std_logic; -- address intereption active to top  
         TapeReg       : STD_LOGIC_VECTOR(7 DOWNTO 0); -- if a tape is loaded to ram page $1A (8 bit register) 
    END RECORD;
@@ -183,6 +185,7 @@ PACKAGE defs_pkg IS
     constant C_OT_SIGS_DEFAULT : t_ot_sigs_from_system := (
         PS2_KEYB_READ => '0',
         SYS_SEL       => "0000",
+        SYS_SUBTYPE  => "0000",
         LDIntceptAct  => '0',
         TapeReg       => x"00"
     );

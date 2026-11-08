@@ -35,6 +35,11 @@ architecture RTL of NewbrainVideo is
     constant COLOR_BACK_G : std_logic_vector(7 downto 0) := x"00";
     constant COLOR_BACK_B : std_logic_vector(7 downto 0) := x"1A";
 
+    constant COLOR_BRDR_R : std_logic_vector(7 downto 0) := x"D3"; 
+    constant COLOR_BRDR_G : std_logic_vector(7 downto 0) := x"D3";
+    constant COLOR_BRDR_B : std_logic_vector(7 downto 0) := x"D3";
+
+
     constant ACTIVE_HEIGHT : integer := 500;
     constant START_Y       : integer := (600 - ACTIVE_HEIGHT) / 2;
 
@@ -464,12 +469,12 @@ begin
                         
                     else
                         -- Outside the 640-wide logical display (true hardware border)
-                        V_OUT.r_8 <= (others => '1'); V_OUT.g_8 <= (others => '0'); V_OUT.b_8 <= (others => '0');
+                        V_OUT.r_8 <= COLOR_BRDR_R; V_OUT.g_8 <= COLOR_BRDR_G; V_OUT.b_8 <= COLOR_BRDR_B;
                     end if;
                     
                 else
                     -- Outside the vertical active display (true hardware border)
-                    V_OUT.r_8 <= (others => '1'); V_OUT.g_8 <= (others => '0'); V_OUT.b_8 <= (others => '0');
+                     V_OUT.r_8 <= COLOR_BRDR_R; V_OUT.g_8 <= COLOR_BRDR_G; V_OUT.b_8 <= COLOR_BRDR_B;
                 end if;
 
 

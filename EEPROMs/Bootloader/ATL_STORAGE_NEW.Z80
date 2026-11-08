@@ -187,7 +187,7 @@ NEXTDIR:        INC     HL		;1ST LETTER ALWAYS NON 0
                 RET Z
 		        CP '/'
 		        RET Z
-		        CP '\'
+		        CP '\'                                  ;'
 		        RET Z
                 JR      NEXTDIR
 
@@ -235,7 +235,7 @@ STRG_OPENCDIR2: LD      A, (HL)
 ;-------------------------------------------------------------------------------
 STRG_DIRNMCHG:  PUSH    HL
                 LD      A, (HL)
-                CP      '\'
+                CP      '\'                     ;'
                 JR      Z, DNC_RESET
                 CP      '/'
                 JR      Z, DNC_RESET
@@ -246,7 +246,7 @@ STRG_DIRNMCHG:  PUSH    HL
                 POP     HL
                 RET                            ; Do nothing for . or similar
 DNC_RESET:      LD      HL, DIRNM
-                LD      (HL), '\'
+                LD      (HL), '\'                               ;'
                 INC     HL
 DNC_TERMIN:     LD      (HL), 0
                 INC     HL
@@ -281,9 +281,9 @@ ADDNXT:         CALL    NEXTDIR
                 INC     DE
                 CP      '/'
                 JR      Z, ADDNXT2
-                CP      '\'
+                CP      '\'                                             ;'
                 JR      Z, ADDNXT2
-                LD      A,'\'
+                LD      A,'\'                                            ;'
                 LD      (DE),A       
                 INC     DE
 ADDNXT2:        LD      A, (HL)

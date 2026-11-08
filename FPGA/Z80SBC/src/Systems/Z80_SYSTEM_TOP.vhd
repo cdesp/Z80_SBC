@@ -87,7 +87,8 @@ architecture Structural of System_TOP is
     --System select
     signal SYS_CSn          : std_logic; -- system select 
     signal reg_system_sel_n : std_logic; --register for system selection
-    signal system_selection : unsigned(3 downto 0) := (others => '0');
+    signal system_selection : unsigned(3 downto 0) := (others => '0');  --Main System
+    signal system_subtype   : unsigned(3 downto 0) := (others => '0');  --System Variation
 
     signal sAmstradEN       : std_logic :='0'; --active high 
     signal sAmstradTry      : std_logic :='0'; --active high this go high to signal we want to set amstrad sys
@@ -278,6 +279,8 @@ begin
         end case;
        
         OTSigs_out.SYS_SEL <= std_logic_vector(system_selection);
+        OTSigs_out.SYS_SUBTYPE <= system_subtype;
+
         if amst_ot_out.LDIntceptAct='1' or spec_ot_out.LDIntceptAct='1' or newb_ot_out.LDIntceptAct='1' or atla_ot_out.LDIntceptAct='1' or boot_ot_out.LDIntceptAct='1' then
           OTSigs_out.LDIntceptAct <= '1';
         else
@@ -302,6 +305,7 @@ begin
         if nRESET = '0' then
             video_selection     <= "0000";
             system_selection    <= "0000";
+            system_subtype      <= "0000";
             sAmstradTry         <= '0';
             amstrad_booted_flag <= '0';
         elsif rising_edge(CLK_FPGA) then
@@ -311,10 +315,11 @@ begin
                     system_selection <= unsigned(Z80_In.Z80_Data(3 downto 0));  
                     
                     -- High nibble rule: 
-                    -- If high nibble is 0, update video to match system.
-                    -- If high nibble is NOT 0 (e.g. loading), keep the original screen/video.
-                    if Z80_In.Z80_Data(7 downto 4) = "0000" then 
+                    -- If high nibble is NOT 1111, update video to match system.
+                    -- If high nibble is 1111 (e.g. loading), keep the original screen/video.
+                    if Z80_In.Z80_Data(7 downto 4) /= "1111" then 
                         video_selection <= unsigned(Z80_In.Z80_Data(3 downto 0));
+                        system_subtype <= unsigned(Z80_In.Z80_Data(7 downto 4));
                     end if;
                     
                     sAmstradTry <= '0';
@@ -323,8 +328,9 @@ begin
                     sAmstradTry <= '1';
                     
                     -- High nibble check for initial selection if needed
-                    if Z80_In.Z80_Data(7 downto 4) = "0000" then
+                    if Z80_In.Z80_Data(7 downto 4) /= "1111" then
                         video_selection <= "0100";                        
+                        system_subtype <= unsigned(Z80_In.Z80_Data(7 downto 4));
                     end if;
                 end if;
                 
@@ -332,7 +338,8 @@ begin
             elsif system_selection = 0 and sAmstradTry = '1' then
                 if Z80_in.Z80_IORQ_N = '0' and Z80_in.Z80_WR_N = '0' and Z80_In.Z80_ADDR = x"7F89" then
                     system_selection    <= "0100";
-                    video_selection <= "0100";                    
+                    video_selection <= "0100";    
+                    system_subtype <= unsigned(Z80_In.Z80_Data(7 downto 4));                
                     amstrad_booted_flag <= '1'; -- Mark that the first-time boot sequence is complete                    
                     sAmstradTry <= '0'; 
                 end if;

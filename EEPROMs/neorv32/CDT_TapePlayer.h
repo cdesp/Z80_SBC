@@ -27,7 +27,8 @@ extern uint8_t b0, b1, b2;
 
 /* ---------------- Hardware config ---------------- */
 #define CDT_CPU_CLK_HZ      50000000UL   /* your NEORV32 clock (must match mtime tick) */
-#define CDT_Z80_HZ          4000000UL     /* CDT timings are in 4 MHz T-states */
+//#define CDT_Z80_HZ          4000000UL     /* CDT timings are in 4 MHz T-states */
+#define CDT_Z80_HZ          3500000UL     /* CDT timings are in 4 MHz T-states */
 #define CDT_OUT_PIN         0             /* gpio_outputs bit -> CPC cassette read line */
 #define CDT_MOTOR_BIT       4             /* gpio_inputs bit  <- PPI port C bit 4 */
 #define CDT_INVERT          0             /* set to 1 if your hardware inverts the line */
@@ -64,6 +65,7 @@ bool cdt_check_file_end(void);
 bool     cdt_is_finished(void);
 bool     cdt_has_error(void);
 uint32_t cdt_block_number(void);
+uint8_t cdt_block_id(void);
 uint32_t cdt_tape_pos(void);
 void cdt_reload(void);   /* read TOTBYTES from RAM, rewind, clear state */
 uint32_t cdt_dbg_edges(void);

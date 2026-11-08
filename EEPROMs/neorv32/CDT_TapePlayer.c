@@ -43,6 +43,8 @@ static struct {
   uint32_t loop_pos;
   uint16_t loop_cnt;
   uint32_t block_no;
+  uint8_t  block_id;
+  uint32_t level_req;
   bool     halt;                  /* stop-the-tape requested by block 0x20 with 0 ms */
 } t;
 
@@ -86,6 +88,7 @@ static bool parse_block(void)
         uint32_t p = t.pos;
         uint8_t id = rd8(p++);
         t.block_no++;
+        t.block_id = id;
 
         /* defaults: no pilot, no sync, no pause */
         t.pilot_cnt = 0;
@@ -222,6 +225,9 @@ static bool parse_block(void)
         case 0x2A:
                 p += 4;
                 break; /* stop if 48k   */
+        case 0x2B:  /* 4-byte length (=1), then the level byte */
+                t.level_req = rd8(p + 4);   /* apply: set_level(level_req) */
+                p += 5; break;
         case 0x30:
                 p += 1 + rd8(p);
                 break; /* text desc.    */
@@ -235,7 +241,8 @@ static bool parse_block(void)
                 p += 1 + 3u * rd8(p);
                 break; /* hardware type */
         case 0x35:
-                p += 14 + rd32(p + 10);
+                //p += 14 + rd32(p + 10);
+                p += 20 + rd32(p + 16);
                 break; /* custom info   */
         case 0x5A:
                 p += 9;
@@ -461,6 +468,7 @@ void cdt_update(void)
 bool     cdt_is_finished(void)   { return t.phase == PH_END;   }
 bool     cdt_has_error(void)     { return t.phase == PH_ERROR; }
 uint32_t cdt_block_number(void)  { return t.block_no;          }
+uint8_t  cdt_block_id(void)      { return t.block_id;          }
 uint32_t cdt_tape_pos(void)      { return t.pos;               }
 
 

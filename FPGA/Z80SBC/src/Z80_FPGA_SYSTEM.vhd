@@ -723,6 +723,7 @@ begin
         sotsigs_in.ToolActive   <= sTools_Act;  
         sotsigs_in.LDIntceptAct <= sotsigs_out.LDIntceptAct; --just pass through set on loaders
         sotsigs_in.SYS_SEL      <= std_logic_vector(system_selection); -- set on system top
+        sotsigs_in.SYS_SUBTYPE  <= sotsigs_out.SYS_SUBTYPE; --set on system top
         sotsigs_in.FrameStart   <= '1' when video_timing.h_cnt=0 and video_timing.v_cnt=1 else '0';
         sotsigs_in.TapeReg      <= sCDT_Reg;
         sotsigs_in.TapeBit      <= sTapeBitOut;

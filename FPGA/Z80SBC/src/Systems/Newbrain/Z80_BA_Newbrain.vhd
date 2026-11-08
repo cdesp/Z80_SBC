@@ -240,7 +240,10 @@ BEGIN
             -----------------------------------------------------------------
             -- Port E0
             -----------------------------------------------------------------
-            IF nIORQin='0' AND nWRin='0' AND ADDRin=x"E0" THEN
+            IF (OTSigs_in.SYS_SUBTYPE/="0000" or OTSigs_in.SYS_SUBTYPE/="0100") THEN --IF NOT PATCHED
+                INTEN <= '0';  --ENABLE INTERRUPTS FOR COP AND CLK
+                NBEN  <= '0';  --NEWBRAIN IS ENABLED
+            ELSIF nIORQin='0' AND nWRin='0' AND ADDRin=x"E0"   THEN  --only for the patched cdesp newbrain
                 INTEN <= DATAIN(0);
                 NBEN  <= DATAIN(1);
             END IF;

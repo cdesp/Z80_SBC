@@ -1,0 +1,227 @@
+;SHOWS A MENU 
+;HL =START OF SYSTEM NAMES
+;MENU ITEM DELIMETER IS 0D 0A
+;TRANSFER ALL ITEMS TO MENU VAR
+;SET SELECTED TO 0= 1ST ITEM
+
+		MNU_X EQU 9
+		MNU_Y EQU 7
+		MNU_WD EQU 20
+		MNU_COL EQU $F1 						;WHITE BLUE
+		MNU_SEL_COL EQU $B1 						;LIGHTCYAN BLUE		
+		MNU_LINES EQU $F1
+                MNU_CLR EQU DEF_SCR_COL
+		MNU_UPL EQU 139
+		MNU_UPR EQU 138
+		MNU_DNL EQU 137
+		MNU_DNR EQU 136
+		MNU_LNH EQU 129
+		MNU_LNV EQU 130
+		
+		MNU_UPL EQU 143
+		MNU_UPR EQU 142
+		MNU_DNL EQU 141
+		MNU_DNR EQU 140
+		MNU_LNH EQU 129
+		MNU_LNV EQU 130
+
+                KEY_UP    EQU $0B
+                KEY_DOWN  EQU $0A
+                KEY_LEFT  EQU $04   ; Adjust based on your firmware scan-code map
+                KEY_RIGHT EQU $03   ; Adjust based on your firmware scan-code map
+                KEY_ENTER EQU 13
+                KEY_ESC   EQU 27
+
+
+PRNMNCHAR:      PUSH HL
+                PUSH BC 
+                PUSH AF
+		POP DE
+		LD A, (SCRNST)
+		AND 2
+		RET Z
+		PUSH DE
+		POP AF 								;GET THE FLAGS BACK AND THE CHAR
+		CALL VGA_PRCH
+                POP BC
+                POP HL
+		RET
+
+PRNMNTEXT:      LD A, (HL)
+		CP 0
+		RET Z
+		PUSH HL
+		CALL PRNMNCHAR
+		POP HL
+		INC HL
+		JR PRNMNTEXT
+
+
+GETMENUITEM:   	LD DE, MENUSPC
+		LD B, 0
+MNU_NXT1:	CALL COPYOSFILE1                                        ;COPY CURRENT LINE TO DE AND MAKE ZT
+		INC HL
+		INC DE
+		INC B
+		LD A, (HL)
+		CP 0AH
+		JR NZ, MNU_NXT2
+		INC HL
+MNU_NXT2:	LD A, (HL)
+		CP '[' 								;TEST END OF FILES
+		JR NZ, MNU_NXT1 						; NEXT MENU ITEM
+		DEC HL
+		LD A, H
+		LD (TEMPSAVE), A
+		LD A, L
+		LD (TEMPSAVE + 1), A
+; B NO OF ITEMS
+		LD A, B
+		LD HL, MNUITEMS
+		LD (HL), A
+		JR SHOWMENU
+PRINTLINE:	LD B, MNU_WD
+		LD A, MNU_LNH
+		CALL PRNMNCHAR
+		DJNZ $ - 5
+		RET
+PRINTLNUP:	PUSH BC
+		LD A, MNU_LINES
+		CALL VGA_SETCOL
+		LD A, MNU_UPL
+		CALL PRNMNCHAR
+		CALL PRINTLINE
+		LD A, MNU_UPR
+		CALL PRNMNCHAR
+		POP BC
+		RET
+PRINTLNDN:	PUSH BC
+		LD A, MNU_LINES
+		CALL VGA_SETCOL
+		LD A, MNU_DNL
+		CALL PRNMNCHAR
+		CALL PRINTLINE
+		LD A, MNU_DNR
+		CALL PRNMNCHAR
+		POP BC
+		RET
+SHOWMENU:	LD B, 0 							;COUNTER
+		LD A, MNU_Y 							;LINE
+		LD (VGATX_Y), A
+		LD A, MNU_X 							;COLUMN
+		LD (VGATX_X), A
+		CALL PRINTLNUP
+		LD A, MNU_Y + 1 						;LINE
+		LD (VGATX_Y), A
+		LD HL, MENUSPC                                                     ;ITEMS OF MENU
+SM_NEXT:	LD A, MNU_X 							;COLUMN
+		LD (VGATX_X), A
+		LD A, MNU_LINES
+		CALL VGA_SETCOL
+		LD A, MNU_LNV
+		CALL PRNMNCHAR
+		LD A, MNU_COL
+		CALL VGA_SETCOL
+		LD A, (SELECTED)
+		CP B
+		JR NZ, DEFCOL
+		LD A, MNU_SEL_COL
+		CALL VGA_SETCOL
+                ;GET SELECTED STRING
+                PUSH HL
+                PUSH BC
+                LD DE, MENUSEL
+                CALL COPYOSFILE1                                 ;COPY STRING ON HL TO MENUSEL
+                POP BC
+                POP HL
+DEFCOL:		PUSH BC
+		PUSH HL 							;SAVE START OF STRING
+		CALL PRNMNTEXT                
+		POP DE 								;RESTORE START HL=END
+		PUSH HL
+		XOR A 								;CLEAR CARRY
+		SBC HL, DE 							;RESULT ON L
+NXTSPC:		LD A, L
+		CP MNU_WD 							;TOTAL LINE CHARS
+		JR Z, NXTLNE
+		LD A, ' '
+		CALL PRNMNCHAR
+		INC L
+		JR NXTSPC
+NXTLNE:		LD A, MNU_LINES
+		CALL VGA_SETCOL
+		LD A, MNU_LNV
+		CALL PRNMNCHAR
+		POP HL 								;HL ON NEXT LINE
+		POP BC
+		LD A, (VGATX_Y)
+		INC A 								;NEXT LINE
+		LD (VGATX_Y), A
+		INC HL
+		INC B
+		LD A, (MNUITEMS)
+		CP B
+		JR NZ, SM_NEXT
+		LD A, MNU_X 							;COLUMN
+		LD (VGATX_X), A
+		CALL PRINTLNDN
+                LD A, MNU_CLR                                                   ;DEFAULT BACK COLOR
+		CALL VGA_SETCOL
+		
+CLRLINES:       LD A,MNU_X
+                LD (VGATX_X), A
+		LD A, (VGATX_Y)
+		INC A 								;NEXT LINE
+		LD (VGATX_Y), A
+                CP 18                           ;CHECK IF ON LINE 18
+                JR Z, KEYAGN
+                LD B, MNU_WD+2                    ;LINE WIDTH + 2 
+                LD A,' '
+                CALL PRNMNCHAR
+                DJNZ $-5
+                JR CLRLINES
+		
+KEYAGN:		CALL GET_KBCHAR 						;TAKE A CHAR FROM RS232 OR PS2 KEYB
+		CP 0
+		JR Z, KEYAGN
+		CALL SND_BEEP2
+		CP KEY_UP       						;UP KEY
+		JR NZ, KNX1
+		LD A, (SELECTED)
+		CP 0
+		JR Z, KNX2 							;NO MORE
+		DEC A
+		LD (SELECTED), A
+		XOR A
+KNX1:		CP KEY_DOWN  				                        ;DN KEY
+		JR NZ, KNX2
+		LD A, (MNUITEMS)
+		DEC A 								;MINUS 1 OF TOTAL 4 ITEMS GOES 0-3
+		LD C, A
+		LD A, (SELECTED)
+		CP C
+		JR Z, KNX2 							;NO MORE
+		INC A
+		LD (SELECTED), A
+		XOR A
+KNX2:		CP KEY_RIGHT                                                     ;SUB MENU?
+                JR NZ, KNX3
+                ;CHECK IF > EXISTS ON SELECTED ITEM MENUSEL
+                LD HL,MENUSEL
+CHKNXTLET:      LD A,(HL)
+                CP '>' 
+                RET Z                                                           ;CHK A ON RET
+                CP 0
+                JR Z, KNX3                                                      ;SKIP NO SUBMENU DO NOTHING
+                INC HL
+                JR CHKNXTLET
+KNX3:           CP KEY_LEFT
+                JR NZ, KNX4
+                LD A,'<'
+                RET
+KNX4:           CP KEY_ESC
+                RET Z
+                CP KEY_ENTER							;CHECK FOR ENTER
+                RET Z
+		JP SHOWMENU
+                ;ON RETURN CHK A ON RET IF 13 THEN SYS SELECTED IF '>' DO SUBMENU IF '<' OR ESC GO TO MAIN MENU

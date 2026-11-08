@@ -78,6 +78,7 @@ int main(void) {
 
     if (!load && load_prev) {          /* falling edge: tape ejected */
       cdt_play = false;
+      bus_uart0_printf("NO Tape\n");
     }
     if (load && !load_prev) {          /* rising edge: a tape was just loaded */
       cdt_play = false;      
@@ -97,7 +98,7 @@ int main(void) {
     if (blk != blk_prev)
     {
       blk_prev = blk;      
-      //bus_uart0_printf("BL=%u TP=%d \n", cdt_block_number(), cdt_tape_pos());
+     // bus_uart0_printf("BL=%u BID=%d TP=%d \n", cdt_block_number(), cdt_block_id(), cdt_tape_pos());
     }
 
      if (cdt_is_finished()) {

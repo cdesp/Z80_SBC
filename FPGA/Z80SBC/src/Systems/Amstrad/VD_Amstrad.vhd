@@ -34,6 +34,7 @@ architecture RTL of AmstradVideo is
     constant ACTIVE_W : integer := 640;  -- 320 CPC pixels * 2
     constant ACTIVE_H : integer := 400;  -- 200 CPC lines * 2
     -- FOR PAGE $C0 IS 0. FOR $C1 IS 8192 change the amstrad mmu also to match the page
+    -- 31/10/2026 we use all 32kb starting from C1 to C4, C0 is the font so no touch there
     constant BITMAP_BASE    : integer := 8192;      
 
 
@@ -137,6 +138,11 @@ variable crtc_start : unsigned(13 downto 0);
 variable video_offset : unsigned(15 downto 0);
 variable base_addr : unsigned(15 downto 0);
 
+-- declarations (process variables, or signals with <=)
+variable page_base_l    : unsigned(15 downto 0) := to_unsigned(BITMAP_BASE + 16384, 16);
+variable video_offset_l : unsigned(15 downto 0) := (others => '0');
+
+
 
     begin
         if rising_edge(V_IN.clk_pixel) then
@@ -160,6 +166,14 @@ variable base_addr : unsigned(15 downto 0);
             end if;
 
 
+            if V_IN.v_cnt = 0 then
+                case base_addr(15 downto 14) is
+                    when "10"   => page_base_l := to_unsigned(BITMAP_BASE, 16);          -- &8000 block
+                    when others => page_base_l := to_unsigned(BITMAP_BASE + 16384, 16);  -- &C000 block
+                end case;
+                video_offset_l := video_offset;
+            end if;
+
             char_row    := fetch_y / 8;
             line_in_row := fetch_y mod 8;
 
@@ -179,9 +193,9 @@ variable base_addr : unsigned(15 downto 0);
                         when 0 =>
                             -- Step A: Set Address for current block/column
                             -- Calculate 11-bit memory offset (0..2047) and keep it isolated from line_in_row (bits 13..11)
-                            bm_addr := BITMAP_BASE +
+                            bm_addr := page_base_l  +
                                        to_unsigned(line_in_row * 2048, 16) +
-                                       ((to_unsigned((char_row * 80) + col_cnt, 16) + video_offset) and x"07FF");
+                                       ((to_unsigned((char_row * 80) + col_cnt, 16) + video_offset_l) and x"07FF");
 
                             vram_addr_pxl <= bm_addr;
 

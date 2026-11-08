@@ -1,0 +1,93 @@
+;Parses ini files
+
+INCLUDE BootParsUtils.z80
+
+;LOAD EXTRA FILES ON PAGES
+;[EXT_FILES]
+;PGNO=FILE  i.e. 196=\ChSet2.chr
+EXT_LDFILES:  	LD HL, FILEBUFFER
+		CALL FINDSECTION
+		DEFM "EXT_FILES"
+		DB 0
+		RET C;RETURN IF NOT FOUND
+                ;SECTION FOUND
+ELF_NXT:        CALL GETSTRNUM  ;GET THE NUMBER ONLY DELIM ,= ZT RESULT ON NUMSTR
+                PUSH HL
+                LD HL, NUMSTR
+		CALL strtob 	;CONVERT HL STRING TO NUMBER ON A
+                LD (PGLOAD),A 
+                POP HL
+                LD A,(HL)
+                INC HL          ;SKIP =
+                CP '='
+                JR Z, ELF_1
+		CALL RS_MESG
+		DEFM "ERROR [=] NOT FOUND ON EXT_FILES"
+		DB 13,10,0
+		JP BOOTMENU				
+ELF_1:          LD DE,PGFILE            ;READ FILENAME TO PGFILE VAR
+                CALL COPYOSFILE1
+                INC HL ;SKIP $0D
+                INC HL ;SKIP $0A
+                PUSH HL                                                         ;SAVE FILE PARSE POS
+                ;NOW WE LOAD <PGFILE> TO PAGE <PGLOAD>
+                LD A,(PGLOAD)
+                LD B,2
+                CALL PUTTOBANK                                                  ;SET <PGLOAD> TO BANK 2
+		LD HL, PGFILE
+		LD BC, $2000 							;ONLY ONE PAGE SO 8192 BYTES
+		LD DE, $4000 							;bank 2
+		CALL STRG_LOADFILE
+                ;SET READONLY
+                LD A,(PGLOAD)
+                OUT (DEVMMU + 1), A 						;MAKE PAGE READ ONLY
+                POP DE                                                          ;RESTORE FILE PARSE POS ON DE
+		JR NC, ELF_LDFILOK
+		CALL RS_MESG
+		DEFM "ERROR LOADING EXT_FILE"
+		DB 13,10,0
+		JP BOOTMENU
+ELF_LDFILOK:	LD HL, PGFILE
+                CALL RS_TXT
+                CALL RS_MESG
+		DEFM " FILE LOADED!!!"
+		DB 13,10,0
+                EX DE,HL                                                        ;FILE PARSE POS ON HL
+                LD A,(HL)                
+                CP '['
+                JP NZ,ELF_NXT                                                  ;NEXT FILE
+                RET                                                             ;ALL FILES LOADED
+
+
+;ANALYZING PAGES
+AN_PAGES:	CALL RS_MESG
+		DEFM "[PAGES]"
+		DB 13,10,0
+		LD B, 2 							;START FROM BANK 2 ;$4000  Bank0 and bank1 is eeprom bootloader
+		LD IX, ROPAGES
+NXT_PG:		CALL GETSTRNUM
+		PUSH HL
+		PUSH BC
+		LD HL, NUMSTR
+		CALL RS_TXT
+		LD A, ' - '
+		CALL RS_TX
+		LD HL, NUMSTR
+		CALL strtob 							;A HAS THE PAGE TO PUT ON BANK 2,3,4,5,6 max 40960 bytes 5 pages
+		POP BC
+;save rom page to a table to make it ro after loading
+		LD (IX), A 							;SAVE TO ROPAGES TABLE
+		INC IX
+		CALL PUTTOBANK
+		INC B
+		PUSH BC
+		CALL PRINTNUM
+		POP BC
+		POP HL
+		LD A, (HL)
+		CP ', '
+		INC HL
+		JR Z, NXT_PG
+		LD A, $FF
+		LD (IX), A 							;NO MORE PAGES ID=$FF
+		RET
