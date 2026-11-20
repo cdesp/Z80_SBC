@@ -68,53 +68,41 @@
             <Signal capture_enable="true">LBUSACK_N</Signal>
             <Signal capture_enable="true">LINT_N</Signal>
             <Signal capture_enable="true">sTapeLoaded</Signal>
+            <Bus capture_enable="true" name="master_in.Z80_ADDR[15:0]">
+                <Signal>master_in.Z80_ADDR[15]</Signal>
+                <Signal>master_in.Z80_ADDR[14]</Signal>
+                <Signal>master_in.Z80_ADDR[13]</Signal>
+                <Signal>master_in.Z80_ADDR[12]</Signal>
+                <Signal>master_in.Z80_ADDR[11]</Signal>
+                <Signal>master_in.Z80_ADDR[10]</Signal>
+                <Signal>master_in.Z80_ADDR[9]</Signal>
+                <Signal>master_in.Z80_ADDR[8]</Signal>
+                <Signal>master_in.Z80_ADDR[7]</Signal>
+                <Signal>master_in.Z80_ADDR[6]</Signal>
+                <Signal>master_in.Z80_ADDR[5]</Signal>
+                <Signal>master_in.Z80_ADDR[4]</Signal>
+                <Signal>master_in.Z80_ADDR[3]</Signal>
+                <Signal>master_in.Z80_ADDR[2]</Signal>
+                <Signal>master_in.Z80_ADDR[1]</Signal>
+                <Signal>master_in.Z80_ADDR[0]</Signal>
+            </Bus>
             <Bus capture_enable="true" name="sOTSigs_in.SYS_SEL[3:0]">
                 <Signal>sOTSigs_in.SYS_SEL[3]</Signal>
                 <Signal>sOTSigs_in.SYS_SEL[2]</Signal>
                 <Signal>sOTSigs_in.SYS_SEL[1]</Signal>
                 <Signal>sOTSigs_in.SYS_SEL[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCTL2[0]</Signal>
+            <Bus capture_enable="true" name="sOTSigs_in.SYS_SUBTYPE[3:0]">
+                <Signal>sOTSigs_in.SYS_SUBTYPE[3]</Signal>
+                <Signal>sOTSigs_in.SYS_SUBTYPE[2]</Signal>
+                <Signal>sOTSigs_in.SYS_SUBTYPE[1]</Signal>
+                <Signal>sOTSigs_in.SYS_SUBTYPE[0]</Signal>
             </Bus>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/kbintIN</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Video/TVP</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/nIntout</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Video/latched_video_addr[15:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[15]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[14]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[13]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[12]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[11]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[10]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[9]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[8]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Video/latched_video_addr[0]</Signal>
-            </Bus>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/NB_patched</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/COPint</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/CLRCOP</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/CLRCOPnxt</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/s_13ms_ce</Signal>
         </SignalList>
         <Triggers>
             <Trigger index="0">
@@ -134,7 +122,10 @@
             </Trigger>
             <Trigger index="1">
                 <SignalList>
-                    <Signal>LINT_N</Signal>
+                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/KBStatus[1:0]">
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/KBStatus[1]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/KBStatus[0]</Signal>
+                    </Bus>
                 </SignalList>
             </Trigger>
             <Trigger index="2">
@@ -188,7 +179,7 @@
             </Trigger>
             <Trigger index="5">
                 <SignalList>
-                    <Signal>sTapeLoaded</Signal>
+                    <Signal>u_System_TOP/u_Newbrain/u_Arbiter/key_avail_sig</Signal>
                 </SignalList>
             </Trigger>
             <Trigger index="6">
@@ -196,7 +187,11 @@
                     <Signal>sTapeBitout</Signal>
                 </SignalList>
             </Trigger>
-            <Trigger index="7"/>
+            <Trigger index="7">
+                <SignalList>
+                    <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_13ms_ce</Signal>
+                </SignalList>
+            </Trigger>
             <Trigger index="8">
                 <SignalList>
                     <Signal>arm_IsInControl</Signal>
@@ -287,14 +282,14 @@
             </Trigger>
         </Triggers>
         <MatchUnits>
-            <MatchUnit index="0" enabled="0" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="001001011" value1="000000000" trigger="0"/>
-            <MatchUnit index="1" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="1"/>
+            <MatchUnit index="0" enabled="0" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="001000111" value1="000000000" trigger="0"/>
+            <MatchUnit index="1" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="11" value1="00" trigger="1"/>
             <MatchUnit index="2" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000000000110" value1="0000000000000000" trigger="2"/>
             <MatchUnit index="3" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="3"/>
-            <MatchUnit index="4" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="5" value0="0111111111111111" value1="0000000000000000" trigger="4"/>
+            <MatchUnit index="4" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="5" value0="0000000000000110" value1="0000000000000000" trigger="4"/>
             <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="5"/>
             <MatchUnit index="6" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="6"/>
-            <MatchUnit index="7" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
+            <MatchUnit index="7" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
             <MatchUnit index="8" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="8"/>
             <MatchUnit index="9" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="9"/>
             <MatchUnit index="10" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1111010001000001" value1="0000000000000000" trigger="10"/>
@@ -305,8 +300,8 @@
             <MatchUnit index="15" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="3" value0="1111010100000000" value1="0000000000000000" trigger="15"/>
         </MatchUnits>
         <Expressions type="Static">
-            <Expression>M1</Expression>
+            <Expression>M7</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>1100100001111011</GAO_ID>
+    <GAO_ID>1111001101000100</GAO_ID>
 </GAO_CONFIG>

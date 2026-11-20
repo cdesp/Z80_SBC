@@ -307,6 +307,7 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal nb_regs          : t_video_regs;   --Newbrain video registers 
     signal nb_out           : t_system_to_z80;
     signal VNB_ADDR_BUS     : std_logic_vector(15 downto 0); -- Address from the Video Controller
+    signal NB_ORIG          : std_logic;
         --Spectrum
     signal zx_bus_out       : video_bus_out;  --ZX Spectrum video controller
     signal zx_regs          : t_video_regs;   --Newbrain video registers 
@@ -372,24 +373,24 @@ architecture structural of Z80_FPGA_SYSTEM is
     --==========ARM CPU Interface====================
     -- UART & I2C Interfaces
 
--- Z80 side register-interface strobes
-signal z80_tx_en : std_logic := '0';
-signal z80_rx_en : std_logic := '0';
+    -- Z80 side register-interface strobes
+    signal z80_tx_en : std_logic := '0';
+    signal z80_rx_en : std_logic := '0';
 
--- ARM side register interface (from cpu_top_level)
-signal arm_tx_en : std_logic;
-signal arm_rx_en : std_logic;
-signal arm_addr  : std_logic_vector(2 downto 0);
-signal arm_wdata : std_logic_vector(7 downto 0);
+    -- ARM side register interface (from cpu_top_level)
+    signal arm_tx_en : std_logic;
+    signal arm_rx_en : std_logic;
+    signal arm_addr  : std_logic_vector(2 downto 0);
+    signal arm_wdata : std_logic_vector(7 downto 0);
 
--- I2C interrupt gated to the ARM
-signal o_int_arm : std_logic;
+    -- I2C interrupt gated to the ARM
+    signal o_int_arm : std_logic;
 
--- Output register from the ARM (used by sCDT_Regout)
-signal sCDT_Regout_arm : std_logic_vector(7 downto 0);
+    -- Output register from the ARM (used by sCDT_Regout)
+    signal sCDT_Regout_arm : std_logic_vector(7 downto 0);
 
 
-signal z80_uart_idle : std_logic := '0';
+    signal z80_uart_idle : std_logic := '0';
 
     
 
@@ -418,6 +419,7 @@ signal z80_uart_idle : std_logic := '0';
     signal boot_start    : std_logic := '0';
     signal boot_done     : std_logic := '0';
     signal copy_flash_done : std_logic := '0'; --goes to 1 when the copy started
+    signal Arm_Disable   :std_logic := '0';
 
     signal ARM_busreq_n  : std_logic := '1';
 
@@ -437,6 +439,10 @@ signal z80_uart_idle : std_logic := '0';
     -- end arm interface
 
     signal system_selection : unsigned(3 downto 0) := (others => '0');
+
+    constant CLK_FREQ : integer := 1*50000000;
+    signal counter : integer range 0 to CLK_FREQ-1 := 0;
+    signal one_sec : std_logic := '0';
 
 --debug signals
     signal capturedata : std_logic := '0';
@@ -521,6 +527,25 @@ begin
         end if;
     end process;
 
+    process(CLK_IN,nreset)
+    begin
+       if nreset = '0' then
+            counter <= 0;
+            one_sec <= '0';
+
+        elsif rising_edge(CLK_IN) then
+           -- one_sec <= '0';
+
+            if counter = CLK_FREQ-1 then
+                counter <= 0;
+                one_sec <= '1';
+            else
+                counter <= counter + 1;
+            end if;
+        end if;
+    end process;
+
+
     -- clear sram after reset on 1st out and only once
     process(CLK_IN, nreset)
     begin
@@ -540,7 +565,7 @@ begin
                     clear_start    <= '1';          --clear page start
                     first_out_seen <= '1';
                 end if;
-            elsif CLEAR_DONE='1' and copy_flash_done='0' then
+            elsif CLEAR_DONE='1' and copy_flash_done='0'  then
                 boot_start <= '1';                  --copy flash page to rv32 ram
                 copy_flash_done <= '1';              
             end if;
@@ -642,11 +667,15 @@ begin
 
     end process;
 
-    -- ***************************************************************
-    -- ** Z80 BUS ARBITER INSTANTIATION **
-    -- ***************************************************************
- 
-
+  
+    process (CLK_IN, LRESET_N)
+    begin
+        if LRESET_N = '0' then
+            Arm_Disable <=  '0';
+        elsif rising_edge(CLK_IN) then
+             Arm_Disable <= '1' when one_sec='0' and sPS2_BTRDY='1' and PS2_DATA_OUT=x"76"; --ESC PS/2 Code
+        end if;
+    end process;
 
     ------------------------------------------------------------------
     -- Master Unified System Container Instantiation
@@ -773,10 +802,11 @@ begin
 
         system_selection <=  unsigned(sotsigs_out.SYS_SEL);
 
-    
+     NB_ORIG<='1' when system_selection=2 and (sotsigs_out.SYS_SUBTYPE/="0000" and sotsigs_out.SYS_SUBTYPE/="0100") else '0';
+
     --active high signal to get another key from ps/2 FROM FPGA
      sPS2_READ <=    sNMI_PS2_Read when sNMI_KEY='1'
-                else sotsigs_out.PS2_KEYB_READ  when system_selection=3 or system_selection=4 --for zx spec or cpc 464
+                else sotsigs_out.PS2_KEYB_READ  when system_selection=3 or system_selection=4 or NB_orig='1' --for zx spec or cpc 464
                 else '0';
 
 
@@ -1122,7 +1152,7 @@ begin
         port map (
             -- Clock & Reset
             clk_in    => CLK_IN,
-            resetn_in => nReset,
+            resetn_in => nReset AND not Arm_Disable, --Arm Disable is '1' when esc is pressed on boot
 
             -- UART Hardware Pins
             uart_tx => pico_tx,

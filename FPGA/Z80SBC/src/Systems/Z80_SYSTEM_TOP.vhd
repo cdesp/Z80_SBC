@@ -213,7 +213,7 @@ begin
     ------------------------------------------------------------------
     -- 3. Output Multiplexer (Driven by OTSigs_in.SYS_SEL)
     ------------------------------------------------------------------
-    process(system_selection, video_selection,
+    process(system_selection, video_selection, system_subtype,
             boot_z80_out, boot_ot_out, boot_v_out, boot_vram_addr, boot_mmu_intf,
             atla_z80_out, atla_ot_out, atla_v_out, atla_vram_addr, atla_mmu_intf,
             newb_z80_out, newb_ot_out, newb_v_out, newb_vram_addr, newb_mmu_intf,
