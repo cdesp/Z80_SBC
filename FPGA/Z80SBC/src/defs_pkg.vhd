@@ -121,6 +121,7 @@ PACKAGE defs_pkg IS
         -- Master Clocking & Configuration
         CPU_SPEED    : std_logic_vector(7 downto 0);
         ToolActive   : std_logic;
+        Z80_SP       : std_logic_vector(15 downto 0);
         LDIntceptAct : std_logic; --loader intercept active 
         SYS_SEL       : std_logic_vector(3 downto 0); --system selection to subsystem
         SYS_SUBTYPE   : unsigned(3 downto 0);       -- System subtype to subsystem
@@ -143,6 +144,10 @@ PACKAGE defs_pkg IS
         SYS_SUBTYPE   : unsigned(3 downto 0);       -- System subtype to subsystem
         LDIntceptAct  : std_logic; -- address intereption active to top  
         TapeReg       : STD_LOGIC_VECTOR(7 DOWNTO 0); -- if a tape is loaded to ram page $1A (8 bit register) 
+        MEM_Access    : std_logic; -- when '1' system request access BUSREQ shoud go to 0
+        MEM_Addr      : STD_LOGIC_VECTOR(19 DOWNTO 0); --full address access
+        MEM_RD        : std_logic; -- when '0' we want to read else it is a write
+        MEM_SRAM      : std_logic; -- when '1' we want to read SRAM else it is a FLASHRAM
    END RECORD;
 
     TYPE t_amstrad_sigs IS RECORD        
@@ -187,7 +192,11 @@ PACKAGE defs_pkg IS
         SYS_SEL       => "0000",
         SYS_SUBTYPE  => "0000",
         LDIntceptAct  => '0',
-        TapeReg       => x"00"
+        TapeReg       => x"00",
+        MEM_Access    => '0', --DEFAULT DISABLED
+        MEM_Addr      => (others => '0'),
+        MEM_SRAM      => '1', --default sram  
+        MEM_RD       => '0' --DEFAULT READ
     );
     
 

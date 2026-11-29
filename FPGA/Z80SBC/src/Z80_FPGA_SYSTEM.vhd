@@ -307,7 +307,9 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal nb_regs          : t_video_regs;   --Newbrain video registers 
     signal nb_out           : t_system_to_z80;
     signal VNB_ADDR_BUS     : std_logic_vector(15 downto 0); -- Address from the Video Controller
-    signal NB_ORIG          : std_logic;
+    signal NB_ORIG          : std_logic := '0';
+    signal NB_CPM           : std_logic := '0';
+    signal NB_EXP           : std_logic := '0';
         --Spectrum
     signal zx_bus_out       : video_bus_out;  --ZX Spectrum video controller
     signal zx_regs          : t_video_regs;   --Newbrain video registers 
@@ -343,7 +345,7 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal sNMI_BANK_WE     : std_logic := '0'; -- active high
     signal sNewByteForNMI   : std_logic := '0'; -- active high
     signal sNMIClear        : std_logic := '1'; -- active low
-
+    signal sZ80_SP          : std_logic_vector(15 downto 0); -- Z80 Stack Pointer
     -- sram clear
 
     signal CLEAR_ACTIVE : std_logic;
@@ -439,6 +441,9 @@ architecture structural of Z80_FPGA_SYSTEM is
     -- end arm interface
 
     signal system_selection : unsigned(3 downto 0) := (others => '0');
+    signal system_subtype   : unsigned(3 downto 0) := (others => '0');
+    signal system_full      : std_logic_vector(7 downto 0) := (others => '0');    
+
 
     constant CLK_FREQ : integer := 1*50000000;
     signal counter : integer range 0 to CLK_FREQ-1 := 0;
@@ -750,6 +755,7 @@ begin
         sotsigs_in.PS2_DATA     <= PS2_DATA_OUT;
         sotsigs_in.CPU_SPEED    <= clk_reg_out;
         sotsigs_in.ToolActive   <= sTools_Act;  
+        sotsigs_in.Z80_SP       <= sZ80_SP;  
         sotsigs_in.LDIntceptAct <= sotsigs_out.LDIntceptAct; --just pass through set on loaders
         sotsigs_in.SYS_SEL      <= std_logic_vector(system_selection); -- set on system top
         sotsigs_in.SYS_SUBTYPE  <= sotsigs_out.SYS_SUBTYPE; --set on system top
@@ -789,8 +795,10 @@ begin
              sCDT_Reg<= x"00";
             elsif rising_edge(CLK_IN) then
                 if system_selection = sys_BOOTLOADER then
-                    sCDT_Reg(0) <= sotsigs_out.TapeReg(0); --bit 0 is tape loaded
+                    sCDT_Reg(0) <= sotsigs_out.TapeReg(0); --bit 0 is tape loaded set from f4 and bootloader selected
                     sTapeLoaded <= sCDT_Reg(0);
+                elsif system_selection = sys_NEWBRAIN then
+                    sCDT_Reg(0) <= sTapeLoaded;         
                 elsif system_selection = sys_AMSTRAD then
                    sCDT_Reg(4) <= sotsigs_out.TapeReg(4); --tape on /off 
                    sCDT_Reg(3) <= sTapeBitOut;
@@ -801,8 +809,12 @@ begin
         sTapeBitOut <= sCDT_Regout_arm(0);--bit 0 is tape out
 
         system_selection <=  unsigned(sotsigs_out.SYS_SEL);
+        system_subtype   <= sotsigs_out.SYS_SUBTYPE;
+        system_full <= std_logic_vector(system_subtype) & std_logic_vector(system_selection); 
 
      NB_ORIG<='1' when system_selection=2 and (sotsigs_out.SYS_SUBTYPE/="0000" and sotsigs_out.SYS_SUBTYPE/="0100") else '0';
+     NB_CPM <='1' when system_selection=2 and sotsigs_out.SYS_SUBTYPE="0010"  else '0';
+     NB_EXP <='1' when system_selection=2 and sotsigs_out.SYS_SUBTYPE="0011"  else '0';
 
     --active high signal to get another key from ps/2 FROM FPGA
      sPS2_READ <=    sNMI_PS2_Read when sNMI_KEY='1'
@@ -838,8 +850,10 @@ begin
             CPU_M1_n      => L_M1_N,
             CPU_MREQ_n    => nMREQ_r,
             CPU_RD_n      => nRD_CPU_r,
+            CPU_WR_n      => nWR_CPU_r,
      
             NMI_n         => sNMI_NMI_n,
+            Z80_SP        => sZ80_SP,
             TOOLS_ACTIVE  => sTools_Act, --active high
      
             MMU_ADDR      => sNMI_BANK_SEL,
@@ -1186,7 +1200,7 @@ begin
             BUSREQ_N  => ARM_busreq_n,
 
             -- FPGA Control Signals
-            SystemSel => "0000" & std_logic_vector(system_selection),
+            SystemSel => system_full,
             sCDT_Reg  => sCDT_Reg,
             sCDT_Regout  => sCDT_Regout_arm,
            
@@ -1381,7 +1395,7 @@ begin
  -- C. Z80 Data Multiplexer (Determining which device drives the bus for a Z80 read)
     -- This internal signal selects the data to drive onto the tristate bus based on which chip enable is active.
 
-    PROCESS(CLK_Z80_INT) -- Or your bus clock
+    PROCESS(CLK_Z80_INT) 
     BEGIN
         IF rising_edge(CLK_Z80_INT) THEN
            Z80_DATA_OUT_INT <=         
@@ -1391,7 +1405,7 @@ begin
                 clk_reg_out           when nCLK_SEL='0' and nRD_CPU_r = '0' else
                 i2c_data_out          when I2C_CSn ='0' and nRD_CPU_r = '0' else
                 sDataout              when sIsDout ='0' and nRD_CPU_r = '0' else --system specific dataout to z80
-                "0000" & std_logic_vector(system_selection)      when master_out.SYS_CS_N ='0' and nRD_CPU_r = '0' else
+                system_full           when master_out.SYS_CS_N ='0' and nRD_CPU_r = '0' else
                 sMMUBank              when sMMURD='0' else
                 (others => 'Z');                           -- Default if no device is selected for read
         END IF;
@@ -1418,12 +1432,16 @@ begin
 
 --------- Z80 BUS ---
     
-    L_RD_N <= ext_sram_oe_n when ext_sram_ce_n='0' else 'Z'; --arm cpu can read 
+    L_RD_N <= ext_sram_oe_n when ext_sram_ce_n='0' 
+          else sotsigs_out.MEM_RD when LBUSACK_N='0' and sotsigs_out.MEM_Access='1'     
+          else 'Z'; --arm cpu can read 
 
     LWR_N <= 'Z' when flash_prog='0' else SRAM_WR_N_INT; --FlRam and Sram control tristate when flashing
     SRAM_WR_N_INT <=
       CLEAR_WE_N when CLEAR_BUSY = '1' else
       ext_sram_we_n when ext_sram_ce_n = '0' else
+      not sotsigs_out.MEM_RD when LBUSACK_N='0' and sotsigs_out.MEM_Access='1' else 
+      LWR_CPU_N when NB_CPM='1' and L_MREQ_N='0' and Z80_In_raw.Z80_ADDR_raw>=x"9700"  and Z80_In_raw.Z80_ADDR_raw<=x"9FFF" else
       MMU_WR;
 
     
@@ -1431,10 +1449,12 @@ begin
     LRAMEN3_N <= '1' when flash_prog = '0' 
         else '0' when CLEAR_BUSY = '1' 
         else '0' when (ext_sram_ce_n = '0' and boot_done='1')   --usually rv32 access the sram 
+        else '0' when LBUSACK_N='0' and sotsigs_out.MEM_Access='1' and sotsigs_out.MEM_SRAM='1'
         else MMU_nCE0; -- 1MB SRAM
     LRAMEN2_N <= '0' when flash_prog = '0'
         else '1' when CLEAR_BUSY = '1' 
         else '0' when (ext_sram_ce_n = '0' and boot_done='0')   -- when booting enable flashram
+        else '0' when LBUSACK_N='0' and sotsigs_out.MEM_Access='1' and sotsigs_out.MEM_SRAM='0'
         else MMU_nCE1; -- 512Kb Flash RAM    
     
     ext_sram_dq <= LD7 & LD6 & LD5 & LD4 & LD3 & LD2 & LD1 & LD0 when ext_sram_oe_n='0' else (others=>'Z'); --for rv32 reading from ext ram
@@ -1470,12 +1490,16 @@ begin
     
     -- Address Bus (LA0-LA15) Tristate output
     -- Normally passive: Z80 is the address master.
-    -- During SRAM page clear, FPGA temporarily drives A0-A12.
+    -- During SRAM page clear, FPGA  drives A0-A12.
+    -- NEO rv32 can access memory A0-A19
+    -- Systems on FPGA can access memory A0-A19
 
     OUT_ADDR <= CLEAR_ADDR when CLEAR_BUSY = '1'
            else ext_sram_addr when ext_sram_ce_n = '0'
+           else sotsigs_out.MEM_Addr when LBUSACK_N='0' and sotsigs_out.MEM_Access='1'
            else (others => 'Z');
-    OUT_ADDR_ENB <= '1' when CLEAR_BUSY = '1' or ext_sram_ce_n = '0' else '0';
+    OUT_ADDR_ENB <= '1' when CLEAR_BUSY = '1' or ext_sram_ce_n = '0' or (LBUSACK_N='0' and sotsigs_out.MEM_Access='1') 
+               else '0';
 
     LA0 <= OUT_ADDR(0) when OUT_ADDR_ENB = '1' else 'Z';
     LA1 <= OUT_ADDR(1) when OUT_ADDR_ENB = '1' else 'Z';
@@ -1500,6 +1524,7 @@ begin
     -- MMU Extended Address
     -- Normally driven by MMU.
     -- During SRAM page clear, FPGA drives the selected page.
+    -- also neorv32 and any system on the fpga can access any page
 
     EA19 <= OUT_ADDR(19) when OUT_ADDR_ENB = '1' else
             'Z' when flash_prog = '0' else
@@ -1526,13 +1551,6 @@ begin
     -- F. Placeholder: Audio Mux Select
 --    LAUDMUX_SEL <= '0'; -- Default to one channel for now
 
-
-    --VIDEO OUTPUT
-    -- -------------------------------------------------------------------------
-    -- Connect the VRAM output data to your video controller's input data bus.
-    -- VCTRL_DATA_IN <= VRAM_DATA_TO_VCTRL;
-
-
     -- ***************************************************************
     -- ** STRUCTURALLY CLEAN CLOCK-ENABLE LATCH                     **
     -- ***************************************************************
@@ -1552,6 +1570,7 @@ begin
             else '0' when CLEAR_BUSREQ_N = '0'    
             else '0' when ARM_busreq_n = '0'
             else '0' when arm_master ='1' --for i2c
+            else '0' when sotsigs_out.MEM_Access='1' -- system on fpga request
             else '1'; -- Low to force Z80 into Tristate (Bus Acknowledgment requested)
     nmi_input_clean <= L_NMI_N;
     L_NMI_N <= '0' when fpga_drive_nmi_low = '1' else 'Z';

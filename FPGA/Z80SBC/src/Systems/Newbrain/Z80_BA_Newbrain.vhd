@@ -11,6 +11,7 @@ ENTITY Z80_BA_Newbrain IS
         CLK                 : IN STD_LOGIC;                     -- Z80 Operating Clock (e.g., 8MHz)
         nRESET              : IN STD_LOGIC;
        -- All Z80 inputs bundled together
+        Z80_In_raw          : IN  t_z80_to_sys_raw;
         Z80_In              : IN  t_z80_to_system;
         -- All system outputs bundled together
         Z80_Out             : OUT t_system_to_z80;
@@ -60,11 +61,11 @@ Signal CLRCOPnxt:std_logic:='1';
 Signal CLRFRM:std_logic:='1';                      --
 Signal INTEN:std_logic:='1';    
 Signal NBEN:std_logic:='1';                       --
-signal COPcount : std_logic_vector(4 DOWNTO 0);      -- counter to receive bytes for cop (lcd)
+signal COPcount : std_logic_vector(7 DOWNTO 0);      -- counter to receive bytes for cop (lcd)
 
 Signal KB_Stop:std_logic:='0';                      --STOP KEY PRESSED FROM KEYB
 Signal KBint:std_logic:='1';                      --
-signal KBcount : std_logic_vector(2 DOWNTO 0);      -- counter to check the keyboard
+signal KBcount : std_logic_vector(6 DOWNTO 0);      -- counter to check the keyboard 2 downto 0 for 4mhz clock for rs232 keyboard
 Signal CLRKBD:std_logic:='1';                      --
 Signal CLRKBDnxt:std_logic:='1';                      --CLRKBDnxt
 SIGNAL rtvon:std_logic:='0';
@@ -84,6 +85,8 @@ SIGNAL cpu_speed : integer range 0 to 255:=4;  --cpu_speed set by out 128,n
 
 signal s_20ms_ce : std_logic;
 signal s_13ms_ce : std_logic;
+signal COPReady  : std_logic;
+
 
 CONSTANT MAINCLOCK:INTEGER :=12; --CHANGE IT ON CPU_OSC.VHD ALSO
 
@@ -151,12 +154,28 @@ constant NBRSTAB : t_nbtab := (
 
 
 -- Cassette state machine & signals
-type t_cass_state is (CASS_IDLE, CASS_IN_PENDING, CASS_IN_ACK, CASS_IN_DATA, CASS_OUT_PENDING, CASS_OUT_ACK, CASS_OUT_DATA);
+type t_cass_state is (CASS_IDLE, CASS_START_LOAD, CASS_START_LOAD_END, CASS_IN_PENDING, CASS_IN_PENDING_END, CASS_IN_ACK, CASS_IN_DATA_GET, CASS_IN_DATA_GET1, CASS_IN_DATA_GET2, CASS_IN_DATA_GET3, CASS_IN_DATA, CASS_IN_DONE, CASS_OUT_PENDING, CASS_OUT_ACK, CASS_OUT_DATA);
 signal cass_state : t_cass_state := CASS_IDLE;
 signal cassette_data_byte : std_logic_vector(7 downto 0) := (others => '0');
 signal cassette_active_vector : std_logic_vector(7 downto 0) := x"00";
-
-
+signal cass_byte : std_logic_vector(7 downto 0) := (others => '0');
+signal cass_addr : std_logic_vector(19 downto 0);
+constant cass_Start_Page: std_logic_vector(7 downto 0) := x"1A"; --starting page in ram File is saved
+signal cass_page_offset : unsigned(19 downto 0);
+signal prvTapeLoaded : std_logic := '0';
+signal sByteSet  : std_logic := '0';
+signal sBlockEnd : std_logic := '0';
+signal sTapeEnd : std_logic := '0';
+signal sEjectTape : std_logic := '0';
+signal sStreamReset : std_logic := '0';
+signal onLoading  : std_logic := '0';
+signal newCOPCMD :  std_logic_vector(8-1 downto 0);  --cop command to the cop via out 6
+signal ISCMD :  std_logic_vector(8-1 downto 0); --interrupt service command from cop via in 6
+signal IS_CassErr  : std_logic := '0';
+signal start_pend  : std_logic := '0';
+signal isMotorOn  : std_logic := '0';
+constant START_DELAY_CLKS : std_logic_vector(16-1 downto 0) := x"C350"; --50000
+signal start_delay : std_logic_vector(16-1 downto 0);
 
 
 --NB Versions
@@ -165,6 +184,9 @@ signal NB_patched: std_logic :='0';
 --DEBUG
 Signal capture: std_logic :='1';
 
+--memory access
+signal nbMemAccess: std_logic := '0';
+signal nbMemRD    : std_logic := '0';
 
 --WHEN BITS 4-6 IS 000=REGINT, 001=CASSERR, 010=CASSIN, 011=KBD, 100=CASSOUT 
 constant REGINT  : std_logic_vector(2 downto 0) := "000";
@@ -172,6 +194,19 @@ constant CASSERR : std_logic_vector(2 downto 0) := "001";
 constant CASSIN  : std_logic_vector(2 downto 0) := "010";
 constant KBD     : std_logic_vector(2 downto 0) := "011";
 constant CASSOUT : std_logic_vector(2 downto 0) := "100";
+
+constant COP_CASSCOM : std_logic_vector(7 downto 0) := x"80";
+constant COP_PASSCOM : std_logic_vector(7 downto 0) := x"90";
+constant COP_DISPCOM : std_logic_vector(7 downto 0) := x"A0";
+constant COP_TIMCOM  : std_logic_vector(7 downto 0) := x"B0";
+constant COP_PDNCOM  : std_logic_vector(7 downto 0) := x"C0";
+constant COP_NULLCOM : std_logic_vector(7 downto 0) := x"D0";
+constant COP_RESCOM  : std_logic_vector(7 downto 0) := x"F0";
+
+type dispbuff_array_t is array (0 to 17) of std_logic_vector(7 downto 0);
+
+signal dispbuff     : dispbuff_array_t := (others => (others => '0'));
+signal dispbuff_idx : integer range 0 to 17 := 0;
 
 component Clock_Divider
    generic (
@@ -186,7 +221,10 @@ end component;
 
 
 BEGIN
+    cass_page_offset <= resize(unsigned(cass_Start_Page), 20) sll 13;-- starting address in RAM for cassette data
+    
     Z80_Out.Z80_BUSREQ_N <= '1';
+
 
     process(all)
         variable v_out : t_ot_sigs_from_system;
@@ -195,7 +233,12 @@ BEGIN
         v_out.SYS_SEL := OTSigs_in.SYS_SEL;
         --to get another key from ps/2 keyboard
         v_out.PS2_KEYB_READ := ps2_rd_req_sig;
-
+        v_out.MEM_Access := nbMemAccess;
+        v_out.MEM_Addr := cass_addr;
+        v_out.MEM_RD := nbMemRD;
+        if sEjectTape='1' then
+          v_out.TapeReg(0) := '0'; -- tape finished eject
+        end if;    
         OTSigs_out <= v_out;
     end process;
 
@@ -233,6 +276,7 @@ BEGIN
             v_VDRegs.Reg2 := VidCTRsig;
             v_VDRegs.Reg3 := "0000000" & sVideo9;
             v_VDRegs.Reg4 := STADDR;
+            v_VDRegs.Reg5 := std_logic_vector(OTSigs_in.SYS_SUBTYPE) & std_logic_vector(OTSigs_in.SYS_SEL);
             -- One and only one assignment to VDRegs_out
             VDRegs_out <= v_VDRegs;
         end if;
@@ -295,91 +339,7 @@ BEGIN
     end process;       
  
 
-    -- Run COP and Keyboard Interrupt Management
-    process (MYCPUCLK, nRESET)
-    begin
-        if nRESET = '0' then
-            KBint   <= '1'; --for Patched roms
-            KBcount <= (others => '0');           
-            cass_state  <= CASS_IDLE;
-            cassette_active_vector <= x"00";            
-        elsif rising_edge(MYCPUCLK) then
-
-            --rs232 keyboard support
-            if CLRKBD = '0' then  --Patched
-                KBint <= '1';
-            elsif NB_PATCHED='1' then   --patched version for rs_232 KB support
-                KBcount <= KBcount + 1;    
-                KBint <= '1';
-                if KBcount = "000" then 
-                    KBint <= '0';
-                end if;               
-            end if;
-            -- Cassette State Machine & COP Interface Handshake
-            case cass_state is
-                when CASS_IDLE =>
-                    -- Trigger cassette input or output based on COPCMD / request
-                    if COPCMD = x"20" then -- Cassette input request
-                        cass_state <= CASS_IN_PENDING;
-                        cassette_active_vector <= x"20";
-                    elsif COPCMD = x"40" then -- Cassette output request
-                        cass_state <= CASS_OUT_PENDING;
-                        cassette_active_vector <= x"40";
-                    end if;
-
-                when CASS_IN_PENDING =>
-                    -- Await ROM acknowledgment write to port 06
-                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
-                        cass_state <= CASS_IN_ACK;
-                    end if;
-
-                when CASS_IN_ACK =>
-                    -- Await ROM access to port 07
-                    if nIORQin = '0' and (nRDin = '0' or nWRin = '0') and ADDRin = x"07" then
-                        cass_state <= CASS_IN_DATA;
-                    end if;
-
-                when CASS_IN_DATA =>
-                    -- ROM reads port 06 to obtain cassette data byte
-                    if nIORQin = '0' and nRDin = '0' and ADDRin = x"06" then
-                        -- TODO CASSETTE INPUT:
-                        -- Insert memory/tape-buffer read operation here.
-                        -- The returned byte must be assigned to cassette_data_byte.
-                        cassette_data_byte <= x"00"; -- Placeholder default
-                        cass_state <= CASS_IDLE;
-                    end if;
-
-                when CASS_OUT_PENDING =>
-                    -- Await ROM acknowledgment write to port 06
-                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
-                        cass_state <= CASS_OUT_ACK;
-                    end if;
-
-                when CASS_OUT_ACK =>
-                    -- Await ROM access to port 07
-                    if nIORQin = '0' and (nRDin = '0' or nWRin = '0') and ADDRin = x"07" then
-                        cass_state <= CASS_OUT_DATA;
-                    end if;
-
-                when CASS_OUT_DATA =>
-                    -- ROM writes actual cassette data byte to port 06
-                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
-                        cassette_data_byte <= DATAin;
-                        -- TODO CASSETTE OUTPUT:
-                        -- Insert memory/tape-buffer write operation here.
-                        -- The byte to store is cassette_data_byte.
-                        cass_state <= CASS_IDLE;
-                    end if;
-
-                when others =>
-                    cass_state <= CASS_IDLE;
-            end case;
-            
-        end if;
-    end process;
-
-
-    --------------------------------------------------------------------------------
+     --------------------------------------------------------------------------------
     -- NewBrain PS/2 Keyboard Translator 
     --------------------------------------------------------------------------------
      process(CLK_FPGA, nRESET, NB_PATCHED)
@@ -640,7 +600,7 @@ BEGIN
  
     NB_Patched <= '0' when (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
 
-    PROCESS (MYCPUCLK, nRESET)
+    PROCESS (CLK_FPGA, nRESET) -- was cpu clock 
     BEGIN
         IF nRESET='0' THEN
             INTEN      <= '1';
@@ -649,8 +609,11 @@ BEGIN
             CLRKBD     <= '1';
             CLRCOPnxt  <= '1';
             CLRKBDnxt  <= '1';
-
-        ELSIF rising_edge(MYCPUCLK) THEN
+            COPCMD     <= COP_NULLCOM;            
+            COPcount   <= x"00";
+            dispbuff_idx <= 0;
+            COPCTL      <= x"00";
+        ELSIF rising_edge(CLK_FPGA) THEN
 
             -----------------------------------------------------------------
             -- Port E0
@@ -732,24 +695,278 @@ BEGIN
             -----------------------------------------------------------------
             IF nIORQin='0' AND nWRin='0' AND ADDRin=x"06" THEN
 
-                IF COPCMD=x"A0" OR COPCMD=x"B0" THEN
-                    COPcount <= COPcount + 1;
-                ELSE
-                    COPcount <= (OTHERS=>'0');
+                if (COPCMD and x"F0") = COP_CASSCOM THEN --ALL 8X COMMANDS
+                   IF (COPCMD and x"0F") =  x"0C" THEN 
+                        --LOAD
+                   END IF;
+                   IF (COPCMD and x"0F") =  x"08" THEN 
+                        --SAVE 
+                        COPcount <= x"01"; -- it will send 1 byte to be saved
+                   END IF;
                 END IF;
 
-                IF COPcount=0 THEN
+                IF COPCMD= COP_CASSCOM THEN
+                    
+                END IF;
+
+
+                IF COPCMD= COP_DISPCOM THEN
+                    COPcount <= x"12";
+                    --VF DISPLAY
+                    --18 BYTES TRANSFER FIRST 2 DISCARD THEN 16 FOR LCD
+                END IF;
+
+                IF COPCMD= COP_NULLCOM THEN
+
+                END IF;
+
+                IF COPCMD= COP_PASSCOM THEN
+
+                END IF;
+
+                IF COPCMD= COP_PDNCOM THEN
+                    --POWER DOWN
+                END IF;
+
+                IF COPCMD= COP_RESCOM THEN
+
+                END IF;
+
+                IF COPCMD= COP_TIMCOM THEN
+                    --6 BYTES TRANSFER 2 MIDDLE ARE THE TIMBUFF
+                     COPcount <= x"06";
+                END IF;
+
+                IF COPCMD= COP_PASSCOM THEN
+
+                END IF;
+
+
+                IF  COPcount>0 THEN
+                    if COPCMD= COP_DISPCOM then
+                      dispbuff(dispbuff_idx) <= DATAIN;
+                      dispbuff_idx <= dispbuff_idx + 1;
+                    end if;
+                    COPcount <= COPcount - 1;
+                ELSE
+                    COPcount <= (OTHERS=>'0');
+                    dispbuff_idx <= 0;
+                END IF;
+
+                IF COPcount=0 then --and DATAIN /= COP_NULLCOM THEN
                     COPCMD <= DATAIN;
                 END IF;
 
-                IF COPCMD/=x"A0" THEN
+                IF COPCMD/=COP_DISPCOM AND COPCMD/=COP_TIMCOM THEN
                     COPCTL <= DATAIN;
                 END IF;
 
             END IF;
+            
+            if onloading='0' and sBlockEnd='1' then
+              COPCMD <= COP_NULLCOM;
+            end if;
 
         END IF;
     END PROCESS;
+
+   Cass_Strm : entity work.cassette_stream_parser 
+        port map (
+            clk => CLK_FPGA,
+            rst => sStreamReset,
+            byteset => sByteSet,
+            cassbyte => cassette_data_byte,
+            at_trailer => sBlockEnd,
+            Last_Block => sTapeEnd
+    );
+    
+
+
+   -- Run COP and Keyboard Interrupt Management
+    process (CLK_FPGA, nRESET, OTSigs_in, cass_page_offset) --was MYCPUCLK
+    begin
+        if nRESET = '0' then
+            KBint   <= '1'; --for Patched roms
+            KBcount <= (others => '0');           
+            cass_state  <= CASS_IDLE;
+            cassette_active_vector <= x"00";            
+            prvTapeLoaded <= '0';
+            nbMemAccess <= '0';
+            nbMemRD <= '0';
+            sByteSet <='0';
+            cass_addr <= std_logic_vector(cass_page_offset); --reset tape addr 
+            sStreamReset <= '1'; -- reset the stream too
+            onLoading <= '0';
+            newCOPCMD <= x"00";
+            ISCMD <= x"00";
+            sEjectTape <= '0'; 
+            IS_CassErr <= '0';   
+            start_pend <= '0';
+            isMotorOn  <= '0';
+        elsif rising_edge(CLK_FPGA) then
+            sStreamReset <= '0';           
+            prvTapeLoaded <= OTSigs_in.TapeReg(0);
+
+            if OTSigs_in.TapeReg(0) = '1' and prvTapeLoaded = '0' then -- when new tape is loaded 
+               --newtape loaded
+               cass_addr <= std_logic_vector(cass_page_offset); --reset tape addr 
+               sByteSet <='0';
+               sStreamReset <= '1'; 
+               cassette_active_vector <= x"00"; 
+               onLoading <= '0'; 
+               newCOPCMD <= x"00";
+               sEjectTape <= '0'; 
+               IS_CassErr <= '0'; 
+               start_pend <= '0';    
+               isMotorOn <= '0';    
+            elsif sBlockEnd = '1' and cass_state=CASS_IDLE  then -- only when the last byte is delivered 
+                start_pend <= '0';    
+                isMotorOn <= '0';    
+                cass_addr <= cass_addr + 9;
+                sStreamReset <= '1'; --this set block end to 0
+                cassette_active_vector <= x"00";    
+                onLoading <= '0';
+                newCOPCMD <= x"00";                
+                if sTapeEnd='1' then
+                   sEjectTape <= '1';
+                end if;
+            end if;
+
+            --rs232 keyboard support
+            if CLRKBD = '0' then  --Patched
+                KBint <= '1';
+            elsif NB_PATCHED='1' then   --patched version for rs_232 KB support
+                KBcount <= KBcount + 1;    
+                KBint <= '1';
+                if KBcount = "000" then 
+                    KBint <= '0';
+                end if;               
+            end if;
+
+            -- Cassette State Machine & COP Interface Handshake
+            case cass_state is
+                when CASS_IDLE =>
+                      if sBlockEnd='0' then
+                        if COPCMD = x"8C" and start_pend='0' then
+                            if sEjectTape='1' then
+                                IS_CassErr <= '1';
+                            else
+                                start_pend  <= '1';
+                                start_delay <= (others => '0');
+                                isMotorOn <= '0';
+                            end if;
+                        elsif COPCMD = x"D0" and start_pend='1' then -- is should return regint
+                           isMotorOn <= '1';
+                        elsif  COPCMD= X"8C" and isMotorOn = '1' then   -- here goes when copcmd=x"8c" and start_pend ='1' so after delivering the regint
+                            start_pend <= '0';
+                            cass_state <= CASS_START_LOAD;
+                            onLoading  <= '1';  -- only cassin returns from this point on                              
+                            cassette_active_vector <= COPCMD;
+                        end if;
+                      end if;
+
+                when CASS_START_LOAD => --wait for next in then proceed -- block load?                                     
+                    if nIORQin = '0' and nRDin = '0' and ADDRin = x"06" then -- e227 in
+                        cass_state <= CASS_START_LOAD_END;
+                    end if;  
+
+                when CASS_START_LOAD_END => --wait in to end Pending is changing the output
+                    ISCMD <= DATAout;
+                    if nIORQin = '1' or nRDin = '1'  then -- e227 in ended
+                        if ISCMD(6 downto 4)= CASSIN then
+                           cass_state <= CASS_IN_PENDING;
+                        else
+                           cass_state <= CASS_START_LOAD;  --COP do not have a cass in byte yet 
+                        end if;
+                    end if;  
+
+                when CASS_IN_PENDING =>
+                    -- Await ROM acknowledgment write to port 06 e22d out
+                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then                         
+                        cass_state <= CASS_IN_PENDING_END;
+                    end if;
+
+                when CASS_IN_PENDING_END => 
+                    newCOPCMD <= DATAIN;
+                    if nIORQin = '1' or nWRin = '1'  then
+                        cass_state <= CASS_IN_ACK;
+                    end if;
+
+                when CASS_IN_ACK =>
+                    -- Await ROM access to port 07  e272 out
+                    if nIORQin = '0' and  nWRin = '0' and ADDRin = x"07"  then
+                        cass_state <= CASS_IN_DATA_GET;                                           
+                    end if;
+
+                when CASS_IN_DATA_GET=>
+                        nbMemAccess <= '1'; --request memory data                        
+                        nbMemRD <= '0'; --request to read
+                        --wait for bus ack then get byte
+                        if Z80_In.BUS_ACK_N='0' then  
+                          cass_state <= CASS_IN_DATA_GET1;
+                        end if;    
+
+                when CASS_IN_DATA_GET1=> -- wait
+                           cass_state <= CASS_IN_DATA_GET2;                                                   
+
+                when CASS_IN_DATA_GET2=> -- wait ram to stabilize  
+                           cassette_data_byte <= Z80_In_raw.Z80_Data_raw; --faster on fpga clock                           
+                           cass_state <= CASS_IN_DATA_GET3;                         
+                
+                when CASS_IN_DATA_GET3=> --to set the byte on cass stream we need a clock to set cassette_data_byte
+                           cassette_data_byte <= Z80_In_raw.Z80_Data_raw; --faster on fpga clock 
+                           sByteSet <='1';
+                           cass_state <= CASS_IN_DATA;                         
+
+                when CASS_IN_DATA =>                           
+                           nbMemAccess <= '0'; --NOT request memory data                                                    
+                           sByteSet <='0';
+                    -- ROM reads port 06 to obtain cassette data byte e255 in
+                    if nIORQin = '0' and nRDin = '0' and ADDRin = x"06" then                        
+                        cass_addr <= cass_addr + 1; --set next address   
+                        cass_state <= CASS_IN_DONE;
+                    end if;
+
+                when CASS_IN_DONE =>  
+                        if nIORQin = '1' or nRDin = '1' then -- wait for the iorq to finish
+                           if sBlockEnd='1' then 
+                              onLoading <= '0'; 
+                              cass_state <= CASS_IDLE;                             
+                           else
+                               cass_state <= CASS_START_LOAD;
+                           end if;
+                        end if;     
+                        
+
+                when CASS_OUT_PENDING =>
+                    -- Await ROM acknowledgment write to port 06
+                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
+                        cass_state <= CASS_OUT_ACK;                      
+                    end if;
+
+
+                when CASS_OUT_ACK =>
+                    -- Await ROM access to port 07
+                    if nIORQin = '0' and (nRDin = '0' or nWRin = '0') and ADDRin = x"07"   then
+                        cass_state <= CASS_OUT_DATA;
+                    end if;
+
+                when CASS_OUT_DATA =>
+                    -- ROM writes actual cassette data byte to port 06
+                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
+                        cassette_data_byte <= DATAin;
+                        -- TODO CASSETTE OUTPUT:
+                        -- Insert memory/tape-buffer write operation here.
+                        -- The byte to store is cassette_data_byte.
+                        cass_state <= CASS_IDLE;
+                    end if;
+
+                when others =>
+                    cass_state <= CASS_IDLE;
+            end case;
+            
+        end if;
+    end process;
 
 
     KBDOUT <= '0' & KBD & '1' & KB_Stop & "00" WHEN KBStatus = KBD_NOKEY
@@ -763,6 +980,7 @@ BEGIN
     -- BITS 4-6 SELECTS REGINT,CASSER,CASSIN,KBD INTERRUPT
     -- WHEN BITS 4-6 IS 000=REGINT, 001=CASSERR, 010=CASSIN, 011=KBD, 100=CASSOUT 
     -- if BIT 3 is 1 then we have a keyboard key else regint
+    -- if bit 3 is 0 then breaks are allowed
     -- COP status and interrupt vector multiplexer (`COPCTL2`) supporting Keyboard (0x30), Cassette Input (0x20), Cassette Output (0x40), and Regular interrupts (0x00)
 	COPCTL2<= '0' & KBD      & '1' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND kbintin='1'    AND NB_patched='1'                       --3X AND COP80='0' --KEYB iNTERRUPT IN 6 ==3X at bits 4-7 mean kbdint on IN 6
         ELSE  '0' & KBD      & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND KBint='0'      AND NB_patched='1'                       -- regint if bit 3 is 0 --3X AND COP80='0' --KEYB iNTERRUPT IN 6 ==3X at bits 4-7 mean kbdint on IN 6  
@@ -770,11 +988,12 @@ BEGIN
         ELSE  "00000"              & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"06" AND KBInt='1'  AND COPCMD/=x"80" and NB_patched='1'    -- all others 1x 2x 4x are for cassette control
 
         ELSE  KBDOUT                                WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND KBintReal='0'  AND NB_patched='0'  -- Keyboard vector (0x30 range)
-        ELSE  '0' & CASSIN   & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_state = CASS_IN_PENDING    and NB_patched='0'  -- Cassette Input vector (0x20)
+        ELSE  '0' & CASSERR  & '1' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND IS_CassErr='1' and  OTSigs_in.TapeReg(0)='0'   and NB_patched='0'  -- Cassette error vector (0x10) if no tape
+        ELSE  '0' & CASSIN   & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND onLoading='1'    and NB_patched='0'  -- Cassette Input vector (0x20)
         ELSE  '0' & CASSOUT  & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_state = CASS_OUT_PENDING   and NB_patched='0'  -- Cassette Output vector (0x40)
         ELSE  '0' & REGINT   & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"06" AND NB_patched='0'	        --0X  0 at bits 4-7 means regint IN 6
         ELSE  "00000000";
-
+ 
 
 --BRKKEY	EQU 2
 --BRKOK	EQU 3	;IF RES ALLOWS BREAK
@@ -788,8 +1007,8 @@ BEGIN
 
     nINTout <= FRMint and COPINT WHEN INTEN='0' ELSE '1';
 
-    outputData <= '0' WHEN nIORQin='0' and nRDin='0' AND (ADDRin=x"06" OR ADDRin=x"14"  OR ADDRin=x"03" OR ADDRin=x"16" or ADDRin=x"80") -- WE GIVE DATA on ports 6,20,22 ,72(KB),3
-	  ELSE '1';              
+    outputData <= '0' WHEN nIORQin='0' and nRDin='0' AND (ADDRin=x"06" OR ADDRin=x"14"  OR ADDRin=x"03" OR ADDRin=x"16" or ADDRin=x"80") -- WE GIVE DATA on ports 6,20,22 ,72(KB),3                   
+               ELSE '1';              
 
 
 --Dataout is not needed if we set PS2_DSn='0' ors the RS232 it is done on toplevel
@@ -800,9 +1019,9 @@ BEGIN
 --UPTINTBAR	EQU 4       ;1 NOT INT
 --POWTEST	EQU 1       ;0 FOR POWER
 --EXTEST	EQU 0       ;1 MEANS 24
-    DATAout <= cassette_data_byte WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND (cass_state = CASS_IN_DATA) -- Cassette data byte
+    DATAout <= cassette_data_byte WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND (cass_state = CASS_IN_DATA or cass_state = CASS_IN_DONE) -- Cassette data byte
        ELSE   COPCTL2 WHEN nIORQin='0' and nRDin='0'  AND  ADDRin=x"06"
-	   ELSE COPint&'1'&FRMint&"11101" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"14" --IN 20 STATUS REGISTER 9/9/2016
+	   ELSE COPint&'1'&FRMint& "11101" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"14" --IN 20 STATUS REGISTER 9/9/2016
        ELSE std_logic_vector(to_unsigned(MAINCLOCK /(2**cpu_speed), DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
      --    ELSE std_logic_vector(to_unsigned(cpu_speed, DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
 --cdesp 10/10/2026 return cpu_speed SEE THE CODE FIRST
@@ -811,6 +1030,7 @@ BEGIN
   
    CLRFRM<='0' WHEN nIORQin='0'  AND  ADDRin=x"04"  ELSE '1';
 
+  
 --------------------------------------------------------------------------------------------------
     
     -- Map lower 8 bits of Z80 address bus for I/O decoding

@@ -133,7 +133,7 @@ BEGIN
                       ELSE '1';
                       
     -- Port 2: Set Read/Write Protection (C_MMU_SET_RW_ADDR = x"02")
-    Z80_Out.MMU_nSET_RW_N  <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = C_MMU_SET_RO_ADDR)
+    Z80_Out.MMU_nSET_RW_N  <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = C_MMU_SET_RW_ADDR)
                       ELSE '1';
                       
     -- Z80 Clock Selection Register Write Strobe Generation

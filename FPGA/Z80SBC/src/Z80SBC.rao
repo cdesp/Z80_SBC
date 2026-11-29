@@ -68,41 +68,156 @@
             <Signal capture_enable="true">LBUSACK_N</Signal>
             <Signal capture_enable="true">LINT_N</Signal>
             <Signal capture_enable="true">sTapeLoaded</Signal>
-            <Bus capture_enable="true" name="master_in.Z80_ADDR[15:0]">
-                <Signal>master_in.Z80_ADDR[15]</Signal>
-                <Signal>master_in.Z80_ADDR[14]</Signal>
-                <Signal>master_in.Z80_ADDR[13]</Signal>
-                <Signal>master_in.Z80_ADDR[12]</Signal>
-                <Signal>master_in.Z80_ADDR[11]</Signal>
-                <Signal>master_in.Z80_ADDR[10]</Signal>
-                <Signal>master_in.Z80_ADDR[9]</Signal>
-                <Signal>master_in.Z80_ADDR[8]</Signal>
-                <Signal>master_in.Z80_ADDR[7]</Signal>
-                <Signal>master_in.Z80_ADDR[6]</Signal>
-                <Signal>master_in.Z80_ADDR[5]</Signal>
-                <Signal>master_in.Z80_ADDR[4]</Signal>
-                <Signal>master_in.Z80_ADDR[3]</Signal>
-                <Signal>master_in.Z80_ADDR[2]</Signal>
-                <Signal>master_in.Z80_ADDR[1]</Signal>
-                <Signal>master_in.Z80_ADDR[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/COPCMD[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="sOTSigs_in.SYS_SEL[3:0]">
-                <Signal>sOTSigs_in.SYS_SEL[3]</Signal>
-                <Signal>sOTSigs_in.SYS_SEL[2]</Signal>
-                <Signal>sOTSigs_in.SYS_SEL[1]</Signal>
-                <Signal>sOTSigs_in.SYS_SEL[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_active_vector[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="sOTSigs_in.SYS_SUBTYPE[3:0]">
-                <Signal>sOTSigs_in.SYS_SUBTYPE[3]</Signal>
-                <Signal>sOTSigs_in.SYS_SUBTYPE[2]</Signal>
-                <Signal>sOTSigs_in.SYS_SUBTYPE[1]</Signal>
-                <Signal>sOTSigs_in.SYS_SUBTYPE[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cassette_data_byte[0]</Signal>
             </Bus>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/NB_patched</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/COPint</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/CLRCOP</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/CLRCOPnxt</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/s_13ms_ce</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Z80_In_raw.Z80_Data_raw[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[19:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[19]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[18]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[17]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[16]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[15]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[14]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[13]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[12]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[11]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[10]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[9]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[8]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/cass_state[14:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_idle</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_start_load</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_start_load_end</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_pending</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_pending_end</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_ack</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get1</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get2</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get3</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_done</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_out_pending</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_out_ack</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_out_data</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[15:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[15]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[14]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[13]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[12]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[11]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[10]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[9]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[8]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/block_len[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[15:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[15]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[14]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[13]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[12]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[11]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[10]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[9]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[8]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/data_cnt[0]</Signal>
+            </Bus>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/trailer_flag</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/sLastBlock</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_sync</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_len_lo</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_len_hi</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_data</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_block_type</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_chk_1</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_chk_2</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/Cass_Strm/state.s_trailer</Signal>
+            </Bus>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/sByteSet</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/sBlockEnd</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/newCOPCMD[0]</Signal>
+            </Bus>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/onLoading</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ISCMD[0]</Signal>
+            </Bus>
         </SignalList>
         <Triggers>
             <Trigger index="0">
@@ -224,18 +339,50 @@
                     </Bus>
                 </SignalList>
             </Trigger>
-            <Trigger index="11"/>
+            <Trigger index="11">
+                <SignalList>
+                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/cass_state[14:0]">
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_idle</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_start_load</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_start_load_end</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_pending</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_pending_end</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_ack</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get1</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get2</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data_get3</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_data</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_in_done</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_out_pending</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_out_ack</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_state.cass_out_data</Signal>
+                    </Bus>
+                </SignalList>
+            </Trigger>
             <Trigger index="12">
                 <SignalList>
-                    <Bus restorename="u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[7:0]">
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[7]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[6]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[5]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[4]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[3]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[2]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[1]</Signal>
-                        <Signal>u_System_TOP/u_Amstrad/u_Arbiter/dOUT_PPI[0]</Signal>
+                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[19:0]">
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[19]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[18]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[17]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[16]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[15]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[14]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[13]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[12]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[11]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[10]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[9]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[8]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[7]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[6]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[5]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[4]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[3]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[2]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[1]</Signal>
+                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/cass_addr[0]</Signal>
                     </Bus>
                 </SignalList>
             </Trigger>
@@ -282,26 +429,26 @@
             </Trigger>
         </Triggers>
         <MatchUnits>
-            <MatchUnit index="0" enabled="0" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="001000111" value1="000000000" trigger="0"/>
+            <MatchUnit index="0" enabled="0" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="000001011" value1="000000000" trigger="0"/>
             <MatchUnit index="1" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="11" value1="00" trigger="1"/>
-            <MatchUnit index="2" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000000000110" value1="0000000000000000" trigger="2"/>
+            <MatchUnit index="2" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000000000001" value1="0000000000000000" trigger="2"/>
             <MatchUnit index="3" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="3"/>
             <MatchUnit index="4" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="5" value0="0000000000000110" value1="0000000000000000" trigger="4"/>
             <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="5"/>
             <MatchUnit index="6" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="6"/>
-            <MatchUnit index="7" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
+            <MatchUnit index="7" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
             <MatchUnit index="8" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="8"/>
             <MatchUnit index="9" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="9"/>
             <MatchUnit index="10" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1111010001000001" value1="0000000000000000" trigger="10"/>
-            <MatchUnit index="11" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
-            <MatchUnit index="12" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="1" value0="11111111" value1="00000000" trigger="12"/>
+            <MatchUnit index="11" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="000000000010000" value1="000000000000000" trigger="11"/>
+            <MatchUnit index="12" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00110100000000010101" value1="00000000000000000000" trigger="12"/>
             <MatchUnit index="13" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00000000" value1="00000000" trigger="13"/>
             <MatchUnit index="14" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="14"/>
             <MatchUnit index="15" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="3" value0="1111010100000000" value1="0000000000000000" trigger="15"/>
         </MatchUnits>
         <Expressions type="Static">
-            <Expression>M7</Expression>
+            <Expression>M11&amp;M12</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>1111001101000100</GAO_ID>
+    <GAO_ID>1000100000001011</GAO_ID>
 </GAO_CONFIG>

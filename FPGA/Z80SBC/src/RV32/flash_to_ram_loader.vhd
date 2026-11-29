@@ -4,7 +4,7 @@ use ieee.numeric_std.all;
 
 entity flash_to_ram_loader is
     generic (
-        FLASH_BASE     : natural := 16#60000#;
+        FLASH_BASE     : natural := 16#60000#; -- STARTING FROM $80 PAGE IT IS PAGE $B0(+$30)
         IMG_BYTES  : natural := 16384 -- 16KB κώδικα = 4096 λέξεις των 32-bit
     );
     port (

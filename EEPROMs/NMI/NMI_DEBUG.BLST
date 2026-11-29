@@ -1,1027 +1,1434 @@
-  7)   0000 F3          		 DI	;
-  8)   0001 C3 87 00    		 JP DBMENU	;
-  9)   0004 00 00 00 00 		 DS 0066H-$	;
-  9)   0008 00 00 00 00 		 DS 0066H-$	;
-  9)   000C 00 00 00 00 		 DS 0066H-$	;
-  9)   0010 00 00 00 00 		 DS 0066H-$	;
-  9)   0014 00 00 00 00 		 DS 0066H-$	;
-  9)   0018 00 00 00 00 		 DS 0066H-$	;
-  9)   001C 00 00 00 00 		 DS 0066H-$	;
-  9)   0020 00 00 00 00 		 DS 0066H-$	;
-  9)   0024 00 00 00 00 		 DS 0066H-$	;
-  9)   0028 00 00 00 00 		 DS 0066H-$	;
-  9)   002C 00 00 00 00 		 DS 0066H-$	;
-  9)   0030 00 00 00 00 		 DS 0066H-$	;
-  9)   0034 00 00 00 00 		 DS 0066H-$	;
-  9)   0038 00 00 00 00 		 DS 0066H-$	;
-  9)   003C 00 00 00 00 		 DS 0066H-$	;
-  9)   0040 00 00 00 00 		 DS 0066H-$	;
-  9)   0044 00 00 00 00 		 DS 0066H-$	;
-  9)   0048 00 00 00 00 		 DS 0066H-$	;
-  9)   004C 00 00 00 00 		 DS 0066H-$	;
-  9)   0050 00 00 00 00 		 DS 0066H-$	;
-  9)   0054 00 00 00 00 		 DS 0066H-$	;
-  9)   0058 00 00 00 00 		 DS 0066H-$	;
-  9)   005C 00 00 00 00 		 DS 0066H-$	;
-  9)   0060 00 00 00 00 		 DS 0066H-$	;
-  9)   0064 00 00       		 DS 0066H-$	;
- 11)   0066 C3 69 00    		 JP ENTRY	;
- 14)   0069 E5          		 PUSH HL	;
- 15)   006A C5          		 PUSH BC	;
- 16)   006B D5          		               PUSH DE	;
- 17)   006C F5          		               PUSH AF	;
- 18)   006D DD E5       		               PUSH IX	;
- 19)   006F FD E5       		               PUSH IY	;
- 20)   0071 DB E1       		               IN A,(DEVSYS)           ;current system should be saved and	;current system should be saved and
- 21)   0073 F5          		               PUSH AF	;
- 22)   0074 AF          		               XOR A	;
- 23)   0075 D3 E1       		               OUT (DEVSYS),A          ;SET NEW SYSTEM  0 AS BOOTLOADER 	;SET NEW SYSTEM  0 AS BOOTLOADER
- 25)   0077 C3 87 00    		               JP DBMENU	;
- 26)   007A F1          		DBEXIT:        POP AF	;
- 27)   007B D3 E1       		               OUT (DEVSYS),A          ;SET SYSTEM BACK	;SET SYSTEM BACK
- 28)   007D FD E1       		               POP IY	;
- 29)   007F DD E1       		               POP IX	;
- 30)   0081 F1          		               POP AF	;
- 31)   0082 D1          		               POP DE	;
- 32)   0083 C1          		               POP BC	;
- 33)   0084 E1          		               POP HL	;
- 34)   0085 ED 45       		               RETN	;
- 36)   0087 21 F5 00    		DBMENU:        LD HL, MSG1	;
- 37)   008A CD 4D 01    		               CALL RS_TXT	;
- 39)   008D CD 75 01    		 CALL RS_RX ; WAIT FOR A CHAR IN RS232	; WAIT FOR A CHAR IN RS232
- 40)   0090 F5          		 PUSH AF	;
- 41)   0091 CD 75 02    		 CALL SND_BEEP	;
- 42)   0094 F1          		 POP AF	;
- 43)   0095 FE 55       		 CP 'U'         ;UPLOAD PROGRAM	;UPLOAD PROGRAM
- 44)   0097 CC B5 00    		 CALL Z, UPLOD	;
- 45)   009A FE 58       		 CP 'X'	;
- 46)   009C CA AC 00    		 JP Z, EXEC	;
- 47)   009F FE 4A       		 CP 'J'	;
- 48)   00A1 CC DA 00    		 CALL Z, DNLOD	;
- 49)   00A4 FE 52       		 CP 'R'	;
- 50)   00A6 CA 7A 00    		 JP Z, DBEXIT	;
- 52)   00A9 C3 87 00    		 JP DBMENU	;
- 55)   00AC 11 53 F2    		EXEC: LD DE, PRGEX	;
- 56)   00AF 1A          		 LD A, (DE)	;
- 57)   00B0 6F          		 LD L, A	;
- 58)   00B1 13          		 INC DE	;
- 59)   00B2 1A          		 LD A, (DE)	;
- 60)   00B3 67          		 LD H, A	;
- 61)   00B4 E9          		 JP (HL)	;
- 63)   00B5 CD 75 01    		UPLOD: CALL RS_RX        ;HL HAS RAM ADDRESS	;HL HAS RAM ADDRESS
- 64)   00B8 6F          		 LD L, A	;
- 65)   00B9 CD 75 01    		 CALL RS_RX	;
- 66)   00BC 67          		 LD H, A	;
- 67)   00BD CD 75 01    		 CALL RS_RX        ;BC HAS TOTAL DATA TO BE SEND	;BC HAS TOTAL DATA TO BE SEND
- 68)   00C0 4F          		 LD C, A	;
- 69)   00C1 CD 75 01    		 CALL RS_RX	;
- 70)   00C4 47          		 LD B, A	;
- 72)   00C5 11 53 F2    		 LD DE, PRGEX        ;SAVE TO PRGEX THE PROG EXEC ADDR=HL	;SAVE TO PRGEX THE PROG EXEC ADDR=HL
- 73)   00C8 7D          		 LD A, L	;
- 74)   00C9 12          		 LD (DE), A	;
- 75)   00CA 13          		 INC DE	;
- 76)   00CB 7C          		 LD A, H	;
- 77)   00CC 12          		 LD (DE), A	;
- 79)   00CD E5          		 PUSH HL	;
- 80)   00CE CD 75 01    		NXB: CALL RS_RX	;
- 81)   00D1 77          		 LD (HL), A	;
- 82)   00D2 23          		 INC HL	;
- 83)   00D3 0B          		 DEC BC	;
- 84)   00D4 78          		 LD A, B	;
- 85)   00D5 B1          		 OR C	;
- 86)   00D6 20 F6       		 JR NZ, NXB        ;LOOP ALL BYTES	;LOOP ALL BYTES
- 88)   00D8 E1          		 POP HL	;
- 90)   00D9 C9          		 RET	;
- 93)   00DA CD 75 01    		DNLOD: CALL RS_RX        ;HL HAS RAM ADDRESS	;HL HAS RAM ADDRESS
- 94)   00DD 6F          		 LD L, A	;
- 95)   00DE CD 75 01    		 CALL RS_RX	;
- 96)   00E1 67          		 LD H, A	;
- 97)   00E2 CD 75 01    		 CALL RS_RX        ;BC HAS TOTAL DATA TO BE SEND	;BC HAS TOTAL DATA TO BE SEND
- 98)   00E5 4F          		 LD C, A	;
- 99)   00E6 CD 75 01    		 CALL RS_RX	;
-100)   00E9 47          		 LD B, A	;
-102)   00EA 7E          		NXB3: LD A, (HL)	;
-103)   00EB CD 3E 01    		 CALL RS_TX        ;SEND BYTE	;SEND BYTE
-104)   00EE 23          		 INC HL	;
-105)   00EF 0B          		 DEC BC	;
-106)   00F0 78          		 LD A, B	;
-107)   00F1 B1          		 OR C	;
-108)   00F2 20 F6       		 JR NZ, NXB3        ;LOOP ALL BYTES   	;LOOP ALL BYTES
-109)   00F4 C9          		 RET	;
-113)   00F5 41 54 4C 41 		MSG1:          DEFM "ATLAS DEBUGGER"	;
-113)   00F9 53 20 44 45 		MSG1:          DEFM "ATLAS DEBUGGER"	;
-113)   00FD 42 55 47 47 		MSG1:          DEFM "ATLAS DEBUGGER"	;
-113)   0101 45 52       		MSG1:          DEFM "ATLAS DEBUGGER"	;
-114)   0103 0A 0D 00    		               DB 10,13,0	;
-115)   0106 55 3A 55 50 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-115)   010A 4C 2C 58 3A 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-115)   010E 52 55 4E 2C 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-115)   0112 4A 3A 44 4F 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-115)   0116 57 4E 4C 2C 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-115)   011A 52 3A 52 45 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-115)   011E 54 55 52 4E 		MSG_MNU:       DEFM "U:UPL,X:RUN,J:DOWNL,R:RETURN"	;
-116)   0122 0A 0D 00    		 DB 10,13,0	;
-189)   0125 F5          		RS_INI:        PUSH AF	;
-190)   0126 3E 80       		               LD A, $80                 ; Mask to set DLAB on	; Mask to set DLAB on
-191)   0128 D3 23       		               OUT (LCR), A              ; Send to LINe Control Register	; Send to LINe Control Register
-192)   012A F1          		               POP AF	;
-193)   012B D3 20       		               OUT (DLL), A              ; Set LSB of divisor	; Set LSB of divisor
-194)   012D 3E 00       		               LD A, 00                  ; This will be the MSB of the divisior	; This will be the MSB of the divisior
-195)   012F D3 21       		               OUT (DLM), A              ; Send to the MSB register	; Send to the MSB register
-196)   0131 3E 03       		               LD A, $03                 ; 8 bits, 1 stop, no parity (and clear DLAB)	; 8 bits, 1 stop, no parity (and clear DLAB)
-197)   0133 D3 23       		               OUT (LCR), A              ; Write new value to LCR	; Write new value to LCR
-198)   0135 3E 00       		               LD A, 0	;
-199)   0137 D3 22       		               OUT (FCR), A	;
-200)   0139 3E 00       		               LD A, $00                 ; Disable all interrupts	; Disable all interrupts
-201)   013B D3 21       		               OUT (IER), A              ; Send to INterrupt Enable Register	; Send to INterrupt Enable Register
-202)   013D C9          		               RET	;
-216)   013E CD 44 01    		RS_TX:         CALL RSTXRD	;
-217)   0141 D3 20       		               OUT (THR), A	;
-218)   0143 C9          		               RET	;
-232)   0144 F5          		RSTXRD:        PUSH AF	;
-233)   0145 DB 25       		RSTXLP:        IN A, (LSR)               ; fetch the control register	; fetch the control register
-234)   0147 CB 6F       		               BIT 5, A                  ; bit will be set if UART is ready	; bit will be set if UART is ready
-235)   0149 28 FA       		               JR Z, RSTXLP	;
-236)   014B F1          		               POP AF	;
-237)   014C C9          		               RET	;
-252)   014D 7E          		RS_TXT:        LD A, (HL)	;
-253)   014E 23          		               INC HL	;
-254)   014F FE 00       		               CP 0	;
-255)   0151 C8          		               RET Z	;
-256)   0152 CD 3E 01    		               CALL RS_TX	;
-257)   0155 18 F6       		               JR RS_TXT	;
-274)   0157 E5          		RS_MESG:       PUSH HL	;
-275)   0158 C5          		               PUSH BC	;
-276)   0159 D5          		               PUSH DE	;
-277)   015A F5          		               PUSH AF	;
-278)   015B 21 09 00    		               LD HL,9 ;POINTS TO RET ADDRESS +10 FROM SP = OUR STRING	;POINTS TO RET ADDRESS +10 FROM SP = OUR STRING
-279)   015E 39          		               ADD HL,SP	;
-280)   015F 46          		               LD B,(HL)	;
-281)   0160 2B          		               DEC HL	;
-282)   0161 4E          		               LD C,(HL)	;
-283)   0162 60          		               LD H,B	;
-284)   0163 69          		               LD L,C	;
-285)   0164 CD 4D 01    		               CALL RS_TXT	;
-286)   0167 F1          		               POP AF	;
-287)   0168 D1          		               POP DE	;
-288)   0169 44          		               LD B,H        ;NEW RET ADDRESS	;NEW RET ADDRESS
-289)   016A 4D          		               LD C,L	;
-290)   016B 21 05 00    		               LD HL,5 ;POINTS TO RET ADDRESS +6 FROM SP	;POINTS TO RET ADDRESS +6 FROM SP
-291)   016E 39          		               ADD HL,SP	;
-292)   016F 70          		               LD (HL),B	;
-293)   0170 2B          		               DEC HL	;
-294)   0171 71          		               LD (HL),C	;
-295)   0172 C1          		               POP BC	;
-296)   0173 E1          		               POP HL	;
-297)   0174 C9          		               RET	;
-315)   0175 ED 57       		RS_RX:         LD A,I                    ;SETS PV IF INTS ARE ENABLED	;SETS PV IF INTS ARE ENABLED
-316)   0177 F5          		               PUSH AF	;
-317)   0178 D1          		               POP DE	;
-318)   0179 F3          		               DI	;
-319)   017A 3E 01       		               LD A, 1                   ;ready to receive SIGNAL DSR 1	;ready to receive SIGNAL DSR 1
-320)   017C D3 24       		               OUT (MCR), A	;
-321)   017E CD 9C 01    		               CALL RSRXRD	;
-322)   0181 AF          		RS_GTCH:       XOR A                     ;NOT ready to receive SIGNAL DSR 0	;NOT ready to receive SIGNAL DSR 0
-323)   0182 D3 24       		               OUT (MCR), A	;
-324)   0184 DB 20       		               IN A, (RBR)	;
-325)   0186 D5          		               PUSH DE	;
-326)   0187 57          		               LD D,A	;
-327)   0188 F1          		               POP AF	;
-328)   0189 7A          		               LD A,D	;
-329)   018A E0          		               RET PO	;
-330)   018B FB          		               EI	;
-331)   018C C9          		               RET	;
-349)   018D 3E 01       		RS_RXNW:       LD A, 1                   ;ready to receive SIGNAL DSR 1	;ready to receive SIGNAL DSR 1
-350)   018F D3 24       		               OUT (MCR), A	;
-351)   0191 DB 25       		               IN A, (LSR)               ; fetch the conrtol register	; fetch the conrtol register
-352)   0193 CB 47       		               BIT 0, A	;
-353)   0195 28 03       		               JR Z, RS_NOCHAR	;
-354)   0197 F3          		               DI	;
-355)   0198 18 E7       		               JR RS_GTCH	;
-356)   019A AF          		RS_NOCHAR:     XOR A                     ;RETURN ZERO	;RETURN ZERO
-357)   019B C9          		               RET	;
-373)   019C F5          		RSRXRD:        PUSH AF	;
-374)   019D DB 25       		RSRXLP:        IN A, (LSR)               ; fetch the control register	; fetch the control register
-375)   019F CB 47       		               BIT 0, A                  ; bit will be set if UART has data	; bit will be set if UART has data
-376)   01A1 28 FA       		               JR Z, RSRXLP	;
-377)   01A3 F1          		RSRXEX:        POP AF	;
-378)   01A4 C9          		               RET	;
-396)   01A5 DB 25       		RS_KEYRD:      IN A, (LSR)               ; fetch the conrtol register	; fetch the conrtol register
-397)   01A7 CB 47       		               BIT 0, A                  ; bit will be set if UART has data	; bit will be set if UART has data
-398)   01A9 C9          		               RET	;
-401)   01AA F5          		SHLCD: PUSH AF	;
-402)   01AB F1          		       POP AF	;
-403)   01AC C9          		       RET	;
-417)   01AD F5          		RS_NEWLINE:    PUSH AF	;
-418)   01AE 3E 0D       		               LD A,13	;
-419)   01B0 CD 3E 01    		               CALL RS_TX	;
-420)   01B3 3E 0A       		               LD A,10	;
-421)   01B5 CD 3E 01    		               CALL RS_TX	;
-422)   01B8 F1          		               POP AF	;
-423)   01B9 C9          		               RET	;
-440)   01BA F5          		CHKERR:        PUSH AF	;
-441)   01BB E5          		               PUSH HL	;
-442)   01BC C5          		               PUSH BC	;
-443)   01BD DB 25       		               IN A, (LSR)               ;FETCH LINE STATUS REGISTER	;FETCH LINE STATUS REGISTER
-444)   01BF CB 67       		               BIT 4, A	;
-445)   01C1 28 04       		               JR Z, LBLPE	;
-446)   01C3 3E 42       		               LD A, 'B'                 ;BREAK	;BREAK
-447)   01C5 18 1A       		               JR EXIT	;
-448)   01C7 CB 57       		LBLPE:         BIT 2, A	;
-449)   01C9 28 04       		               JR Z, LBLFE	;
-450)   01CB 3E 50       		               LD A, 'P'                 ;PARITY	;PARITY
-451)   01CD 18 12       		               JR EXIT	;
-452)   01CF CB 5F       		LBLFE:         BIT 3, A	;
-453)   01D1 28 04       		               JR Z, LBLOE	;
-454)   01D3 3E 46       		               LD A, 'F'                 ;FRAME	;FRAME
-455)   01D5 18 0A       		               JR EXIT	;
-456)   01D7 CB 4F       		LBLOE:         BIT 1, A	;
-457)   01D9 28 04       		               JR Z, LBLNE	;
-458)   01DB 3E 4F       		               LD A, 'O'                 ;OVERRUN	;OVERRUN
-459)   01DD 18 02       		               JR EXIT	;
-460)   01DF 3E 4E       		LBLNE:         LD A, 'N'                 ;NO ERROR	;NO ERROR
-461)   01E1 21 01 F2    		EXIT:          LD HL, SERERR	;
-462)   01E4 77          		               LD (HL), A	;
-463)   01E5 C1          		               POP BC	;
-464)   01E6 E1          		               POP HL	;
-465)   01E7 F1          		               POP AF	;
-466)   01E8 C9          		               RET	;
-606)   01E9 ED 44       		DELAYABIT: NEG        ;8 CLOCK CYCLES	;8 CLOCK CYCLES
-607)   01EB ED 44       		 NEG	;
-608)   01ED ED 44       		 NEG	;
-609)   01EF ED 44       		 NEG	;
-610)   01F1 ED 44       		 NEG	;
-611)   01F3 ED 44       		 NEG	;
-612)   01F5 ED 44       		 NEG	;
-613)   01F7 ED 44       		 NEG	;
-614)   01F9 C9          		 RET	;
-633)   01FA D3 40       		SND_OUT: OUT (DEVSND), A      ;SEND TO SOUND	;SEND TO SOUND
-649)   01FC CD E9 01    		 CALL DELAYABIT	;
-650)   01FF C9          		 RET	;
-667)   0200 3E 9F       		SND_MUTEALL: LD A, $9F       ;MUTE CHANNEL 0	;MUTE CHANNEL 0
-668)   0202 CD FA 01    		 CALL SND_OUT	;
-669)   0205 3E BF       		 LD A, $BF        ;MUTE CHANNEL 1	;MUTE CHANNEL 1
-670)   0207 CD FA 01    		 CALL SND_OUT	;
-671)   020A 3E DF       		 LD A, $DF        ;MUTE CHANNEL 2	;MUTE CHANNEL 2
-672)   020C CD FA 01    		 CALL SND_OUT	;
-673)   020F 3E FF       		 LD A, $FF        ;MUTE CHANNEL NOISE	;MUTE CHANNEL NOISE
-674)   0211 CD FA 01    		 CALL SND_OUT	;
-675)   0214 C9          		 RET	;
-694)   0215 CD 00 02    		SND_INIT: CALL SND_MUTEALL	;
-695)   0218 AF          		 XOR A	;
-696)   0219 32 75 F2    		 LD (CHANST), A	;
-697)   021C AF          		SND_CLRDAT: XOR A	;
-698)   021D 21 69 F2    		 LD HL, CHANDATA	;
-699)   0220 77          		 LD (HL), A	;
-700)   0221 54          		 LD D, H	;
-701)   0222 5D          		 LD E, L	;
-702)   0223 13          		 INC DE	;
-703)   0224 01 0B 00    		 LD BC, 11	;
-704)   0227 ED B0       		 LDIR	;
-705)   0229 C9          		 RET	;
-731)   022A F5          		SND_NOTE:  PUSH AF	;
-732)   022B C5          		           PUSH BC	;
-733)   022C E5          		           PUSH HL             	;
-736)   022D E6 03       		           AND $03             ; Keep channel 0-3	; Keep channel 0-3
-737)   022F 07          		           RLCA	;
-738)   0230 07          		           RLCA	;
-739)   0231 07          		           RLCA	;
-740)   0232 07          		           RLCA	;
-741)   0233 07          		           RLCA                ; Channel is now at bits 6 and 5	; Channel is now at bits 6 and 5
-742)   0234 F6 80       		           OR $80              ; Force Bit 7 to 1 (SN76489 Latch Command)	; Force Bit 7 to 1 (SN76489 Latch Command)
-743)   0236 47          		           LD B, A             ; Save this base command byte in B	; Save this base command byte in B
-746)   0237 7D          		           LD A, L	;
-747)   0238 E6 0F       		           AND $0F             ; Keep lowest 4 bits	; Keep lowest 4 bits
-748)   023A B0          		           OR B                ; Merge with channel and Latch command flag	; Merge with channel and Latch command flag
-749)   023B CD FA 01    		           CALL SND_OUT        ; Send 1st Byte (1 C1 C0 0 D3 D2 D1 D0)	; Send 1st Byte (1 C1 C0 0 D3 D2 D1 D0)
-753)   023E E1          		           POP HL              ; Retrieve HL to read original value	; Retrieve HL to read original value
-754)   023F E5          		           PUSH HL             ; Keep it pushed to satisfy "Preserved" constraint	; Keep it pushed to satisfy "Preserved" constraint
-756)   0240 CB 3C       		           SRL H               ; Shift HL right by 4 bits	; Shift HL right by 4 bits
-757)   0242 CB 1D       		           RR L	;
-758)   0244 CB 3C       		           SRL H	;
-759)   0246 CB 1D       		           RR L	;
-760)   0248 CB 3C       		           SRL H	;
-761)   024A CB 1D       		           RR L	;
-762)   024C CB 3C       		           SRL H	;
-763)   024E CB 1D       		           RR L                ; L now holds the upper 6 bits in its lower 6 slots	; L now holds the upper 6 bits in its lower 6 slots
-765)   0250 7D          		           LD A, L	;
-766)   0251 E6 3F       		           AND $3F             ; Ensure bits 6 and 7 are 0 (Bit 7 must be 0)	; Ensure bits 6 and 7 are 0 (Bit 7 must be 0)
-767)   0253 CD FA 01    		           CALL SND_OUT        ; Send 2nd Byte (0 0 D9 D8 D7 D6 D5 D4)	; Send 2nd Byte (0 0 D9 D8 D7 D6 D5 D4)
-769)   0256 E1          		           POP HL	;
-770)   0257 C1          		           POP BC	;
-771)   0258 F1          		           POP AF	;
-772)   0259 C9          		           RET	;
-791)   025A F5          		SND_DOBEEP: PUSH AF	;
-792)   025B C5          		       PUSH BC	;
-793)   025C 3E 02       		 LD A, DEFCHN	;
-794)   025E 0E 00       		 LD C, SNDVOLHI	;
-795)   0260 CD 87 02    		 CALL SND_SETVOLUME	;
-796)   0263 3E 02       		 LD A, DEFCHN	;
-797)   0265 CD 2A 02    		 CALL SND_NOTE	;
-798)   0268 C1          		 POP BC	;
-799)   0269 CD DA 03    		 CALL DELAYMILI	;
-800)   026C 3E 02       		 LD A, DEFCHN	;
-801)   026E 0E 04       		 LD C, SNDMUTE	;
-802)   0270 CD 87 02    		 CALL SND_SETVOLUME	;
-803)   0273 F1          		 POP AF	;
-804)   0274 C9          		 RET	;
-821)   0275 21 9F 00    		SND_BEEP: LD HL, nG4       ;NOTE G4 ON CHANNEL2	;NOTE G4 ON CHANNEL2
-822)   0278 06 A0       		       LD B, 160	;
-823)   027A CD 5A 02    		 CALL SND_DOBEEP	;
-824)   027D C9          		 RET	;
-841)   027E 21 35 00    		SND_BEEP2: LD HL, nD6       ;NOTE D6 ON CHANNEL2	;NOTE D6 ON CHANNEL2
-842)   0281 06 3C       		       LD B, 60	;
-843)   0283 CD 5A 02    		 CALL SND_DOBEEP	;
-844)   0286 C9          		 RET	;
-864)   0287 F5          		SND_SETVOLUME: PUSH AF	;
-865)   0288 C5          		 PUSH BC	;
-866)   0289 D5          		 PUSH DE	;
-867)   028A 07          		 RLCA         ;DOUBLE CHANNEL 0-3 --> 0,2,4,6	;DOUBLE CHANNEL 0-3 --> 0,2,4,6
-868)   028B 3C          		 INC A         ;E=A+1	;E=A+1
-869)   028C 5F          		 LD E, A        ;SAVE CHANNEL INFO	;SAVE CHANNEL INFO
-870)   028D 79          		 LD A, C	;
-871)   028E FE 04       		 CP SNDMUTE	;
-872)   0290 3E 0F       		 LD A, $F	;
-873)   0292 28 09       		 JR Z, SV_DOIT        ;SNDMUTE=4 MEANS NO VOLUME = MUTE	;SNDMUTE=4 MEANS NO VOLUME = MUTE
-874)   0294 3E 01       		 LD A, 1        ;VOLUME 0-3 --> 1,2,4,8 SET THE CORRESPONDING BIT 0-3	;VOLUME 0-3 --> 1,2,4,8 SET THE CORRESPONDING BIT 0-3
-875)   0296 0C          		 INC C	;
-876)   0297 0D          		SV_AGN: DEC C	;
-877)   0298 28 03       		 JR Z, SV_DOIT	;
-878)   029A 07          		 RLCA	;
-879)   029B 18 FA       		 JR SV_AGN	;
-880)   029D 57          		SV_DOIT: LD D, A       ;D THE VOLUME , E THE CHANNEL 1&CCC&VVVV	;D THE VOLUME , E THE CHANNEL 1&CCC&VVVV
-881)   029E 3E 80       		 LD A, $80	;
-882)   02A0 CB 03       		 RLC E	;
-883)   02A2 CB 03       		 RLC E	;
-884)   02A4 CB 03       		 RLC E	;
-885)   02A6 CB 03       		 RLC E	;
-886)   02A8 B2          		 OR D	;
-887)   02A9 B3          		 OR E	;
-888)   02AA CD FA 01    		 CALL SND_OUT 	;
-889)   02AD D1          		 POP DE 	;
-890)   02AE C1          		 POP BC      ;SET THE VOLUME	;SET THE VOLUME
-891)   02AF F1          		 POP AF	;
-892)   02B0 C9          		 RET	;
-911)   02B1 F5          		SND_DISABLE: PUSH AF	;
-912)   02B2 CD DA 02    		 CALL SND_GETCHMASK	;
-913)   02B5 47          		 LD B, A	;
-914)   02B6 3A 75 F2    		 LD A, (CHANST)	;
-915)   02B9 B0          		 OR B	;
-916)   02BA 32 75 F2    		 LD (CHANST), A	;
-917)   02BD F1          		 POP AF	;
-918)   02BE 0E 04       		 LD C, SNDMUTE	;
-919)   02C0 CD 87 02    		 CALL SND_SETVOLUME	;
-920)   02C3 C9          		 RET	;
-939)   02C4 F5          		SND_ENABLE: PUSH AF	;
-940)   02C5 CD DA 02    		 CALL SND_GETCHMASK	;
-941)   02C8 ED 44       		 NEG	;
-942)   02CA 3D          		 DEC A	;
-943)   02CB 47          		 LD B, A	;
-944)   02CC 3A 75 F2    		 LD A, (CHANST)	;
-945)   02CF A0          		 AND B	;
-946)   02D0 32 75 F2    		 LD (CHANST), A	;
-947)   02D3 F1          		 POP AF	;
-948)   02D4 0E 00       		 LD C, SNDVOLHI        ;TODO: KEEP RECORD OF THE VOLUME IN EACH CHANNEL	;TODO: KEEP RECORD OF THE VOLUME IN EACH CHANNEL
-949)   02D6 CD 87 02    		 CALL SND_SETVOLUME	;
-950)   02D9 C9          		 RET	;
-968)   02DA 3C          		SND_GETCHMASK: INC A	;
-969)   02DB 4F          		 LD C, A	;
-970)   02DC AF          		 XOR A	;
-971)   02DD 3C          		 INC A	;
-972)   02DE 0D          		GMCAGN: DEC C	;
-973)   02DF C8          		 RET Z	;
-974)   02E0 07          		 RLCA	;
-975)   02E1 18 FB       		 JR GMCAGN	;
-999)   02E3 FD 21 69 F2 		   LD IY, CHANDATA     ; IY points to current data address array	; IY points to current data address array
-1000)   02E7 DD 21 71 F2 		   LD IX, CHANDEL      ; IX points to duration array	; IX points to duration array
-1001)   02EB 0E 00       		   LD C, 0             ; Start with Channel 0	; Start with Channel 0
-1002)   02ED 06 00       		   LD B, 0	;
-1004)   02EF C5          		   PUSH BC	;
-1006)   02F0 FD 6E 00    		   LD L, (IY+0)	;
-1007)   02F3 FD 66 01    		   LD H, (IY+1)	;
-1009)   02F6 7C          		   LD A, H	;
-1010)   02F7 B5          		   OR L	;
-1011)   02F8 28 06       		   JR Z, NEXT_CHANNEL	;
-1013)   02FA CD 10 03    		   CALL PROCESS_CHANNEL	;
-1014)   02FD C1          		   POP BC	;
-1015)   02FE 04          		   INC B	;
-1016)   02FF C5          		   PUSH BC	;
-1019)   0300 C1          		   POP BC	;
-1020)   0301 FD 23       		   INC IY	;
-1021)   0303 FD 23       		   INC IY              ; Advance CHANDATA by 2	; Advance CHANDATA by 2
-1022)   0305 DD 23       		   INC IX              ; Advance CHANDEL by 1	; Advance CHANDEL by 1
-1023)   0307 0C          		   INC C	;
-1024)   0308 79          		   LD A, C	;
-1025)   0309 FE 04       		   CP 4	;
-1026)   030B 20 E2       		   JR NZ, PLAYER_LOOP	;
-1027)   030D 78          		   LD A,B	;
-1028)   030E B7          		   OR A  ;ZF IF NO CHANNEL IS PLAYING CHECK TO STOP	;ZF IF NO CHANNEL IS PLAYING CHECK TO STOP
-1029)   030F C9          		   RET	;
-1037)   0310 DD 7E 00    		   LD A, (IX+0)        	;
-1038)   0313 B7          		   OR A	;
-1039)   0314 28 05       		   JR Z, FETCH_NEXT	;
-1040)   0316 3D          		   DEC A               	;
-1041)   0317 DD 77 00    		   LD (IX+0), A        	;
-1042)   031A C0          		   RET NZ              ; Return immediately if note is still sustaining. 	; Return immediately if note is still sustaining.
-1046)   031B 7E          		   LD A, (HL)	;
-1047)   031C FE 09       		   CP $09              	;
-1048)   031E 28 26       		   JR Z, HANDLE_COMMAND	;
-1051)   0320 5F          		   LD E, A             	;
-1052)   0321 23          		   INC HL	;
-1053)   0322 E5          		   PUSH HL	;
-1054)   0323 66          		   LD H, (HL)          	;
-1055)   0324 6B          		   LD L, E            	;
-1057)   0325 59          		   LD E,C 	;
-1058)   0326 79          		   LD A, C ;CHANNEL NO	;CHANNEL NO
-1059)   0327 0E 00       		   LD C, SNDVOLHI  ; TODO SAVE LAST VOLUME OF EACH CHANNEL	; TODO SAVE LAST VOLUME OF EACH CHANNEL
-1060)   0329 CD 87 02    		   CALL SND_SETVOLUME 	;
-1061)   032C 4B          		   LD C,E	;
-1064)   032D FD E5       		   PUSH IY             ; Protect IY array pointer from hardware corruption	; Protect IY array pointer from hardware corruption
-1065)   032F DD E5       		   PUSH IX             ; Protect IX duration pointer from hardware corruption	; Protect IX duration pointer from hardware corruption
-1066)   0331 CD 2A 02    		   CALL SND_NOTE       	;
-1067)   0334 DD E1       		   POP IX	;
-1068)   0336 FD E1       		   POP IY	;
-1070)   0338 E1          		   POP HL 	;
-1071)   0339 23          		   INC HL    	;
-1073)   033A 7E          		   LD A, (HL)	;
-1074)   033B DD 77 00    		   LD (IX+0), A        	;
-1075)   033E 23          		   INC HL	;
-1078)   033F FD 75 00    		   LD (IY+0), L	;
-1079)   0342 FD 74 01    		   LD (IY+1), H	;
-1080)   0345 C9          		   RET	;
-1084)   0346 23          		   INC HL	;
-1085)   0347 7E          		   LD A, (HL)          	;
-1086)   0348 23          		   INC HL	;
-1088)   0349 FE 09       		   CP $09              ; nEND	; nEND
-1089)   034B 28 09       		   JR Z, CMD_END	;
-1090)   034D FE 08       		   CP $08              ; nPAUSE	; nPAUSE
-1091)   034F 28 13       		   JR Z, CMD_PAUSE	;
-1092)   0351 FE 07       		   CP $07              ; nVOLUME	; nVOLUME
-1093)   0353 28 1F       		   JR Z, CMD_VOLUME	;
-1094)   0355 C9          		   RET                 	;
-1097)   0356 21 00 00    		   LD HL, 0	;
-1098)   0359 FD 75 00    		   LD (IY+0), L        ; Save the deactivated state immediately	; Save the deactivated state immediately
-1099)   035C FD 74 01    		   LD (IY+1), H	;
-1100)   035F 79          		   LD A, C	;
-1101)   0360 CD 8F 03    		   CALL APPL_MUTE	;
-1102)   0363 C9          		   RET	;
-1105)   0364 79          		   LD A, C	;
-1106)   0365 CD 8F 03    		   CALL APPL_MUTE	;
-1107)   0368 7E          		   LD A, (HL)	;
-1108)   0369 DD 77 00    		   LD (IX+0), A	;
-1109)   036C 23          		   INC HL	;
-1112)   036D FD 75 00    		   LD (IY+0), L	;
-1113)   0370 FD 74 01    		   LD (IY+1), H	;
-1114)   0373 C9          		   RET	;
-1117)   0374 7E          		   LD A, (HL)          	;
-1118)   0375 23          		   INC HL	;
-1120)   0376 E5          		   PUSH HL	;
-1121)   0377 47          		   LD B, A             	;
-1122)   0378 79          		   LD A, C             	;
-1123)   0379 07          		   RLCA	;
-1124)   037A 07          		   RLCA	;
-1125)   037B 07          		   RLCA	;
-1126)   037C 07          		   RLCA	;
-1127)   037D 07          		   RLCA                	;
-1128)   037E E6 60       		   AND 01100000b       	;
-1129)   0380 B0          		   OR B                	;
-1130)   0381 FD E5       		   PUSH IY	;
-1131)   0383 DD E5       		   PUSH IX	;
-1132)   0385 CD FA 01    		   CALL SND_OUT        	;
-1133)   0388 DD E1       		   POP IX	;
-1134)   038A FD E1       		   POP IY	;
-1135)   038C E1          		   POP HL	;
-1137)   038D 18 8C       		   JR FETCH_NEXT	;
-1143)   038F 07          		   RLCA	;
-1144)   0390 07          		   RLCA	;
-1145)   0391 07          		   RLCA	;
-1146)   0392 07          		   RLCA	;
-1147)   0393 07          		   RLCA                ; Shift channel index into bits 6 & 5	; Shift channel index into bits 6 & 5
-1148)   0394 E6 60       		   AND 01100000b	;
-1149)   0396 F6 04       		   OR SNDMUTE          ; Combine with attenuation mute bit pattern (%1xx11111)	; Combine with attenuation mute bit pattern (%1xx11111)
-1150)   0398 C3 FA 01    		   JP SND_OUT          ; Deliver packet directly to hardware register	; Deliver packet directly to hardware register
-1194)   039B 00          		m18: nop         ; 4 cycles	; 4 cycles
-1195)   039C 00          		 nop         ; 4 cycles	; 4 cycles
-1196)   039D 00          		m16:    nop         ; 4 cycles	; 4 cycles
-1197)   039E 00          		      nop         ; 4 cycles	; 4 cycles
-1198)   039F 00          		      nop         ; 4 cycles	; 4 cycles
-1199)   03A0 00          		m14:    nop         ; 4 cycles	; 4 cycles
-1200)   03A1 00          		 nop         ; 4 cycles	; 4 cycles
-1201)   03A2 00          		m12:    nop         ; 4 cycles	; 4 cycles
-1202)   03A3 00          		      nop         ; 4 cycles	; 4 cycles
-1203)   03A4 00          		      nop         ; 4 cycles	; 4 cycles
-1204)   03A5 00          		m10:    nop         ; 4 cycles	; 4 cycles
-1205)   03A6 00          		      nop         ; 4 cycles	; 4 cycles
-1206)   03A7 00          		m8:    nop         ; 4 cycles	; 4 cycles
-1207)   03A8 00          		      nop         ; 4 cycles	; 4 cycles
-1208)   03A9 00          		    nop         ; 4 cycles	; 4 cycles
-1209)   03AA 00          		m6:     nop         ; 4 cycles	; 4 cycles
-1210)   03AB 00          		    nop         ; 4 cycles	; 4 cycles
-1211)   03AC 00          		m4: nop         ; 4 cycles	; 4 cycles
-1212)   03AD 00          		     nop         ; 4 cycles	; 4 cycles
-1213)   03AE 00          		      nop         ; 4 cycles	; 4 cycles
-1214)   03AF C3 D7 03    		 JP DM3CONT	;
-1220)   03B2 00 14 13 12 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
-1220)   03B6 12 11 10 10 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
-1220)   03BA 0D 0D 0B 0B 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
-1220)   03BE 0B 08 06 06 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
-1220)   03C2 03 03 01 00 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
-1220)   03C6 00          		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
-1224)   03C7 DB 80       		DELAY5MICS: IN A, (128)         ; THE CPU SPEED IN MHZ e.g. 12	; THE CPU SPEED IN MHZ e.g. 12
-1225)   03C9 21 B2 03    		 LD HL,DMHELPIDX	;
-1226)   03CC 5F          		 LD E,A	;
-1227)   03CD 16 00       		 LD D,0	;
-1228)   03CF 19          		 ADD HL,DE	;
-1229)   03D0 7E          		 LD A,(HL)	;
-1230)   03D1 5F          		 LD E,A	;
-1231)   03D2 21 9B 03    		 LD HL,DELAYRTN	;
-1232)   03D5 19          		 ADD HL,DE	;
-1233)   03D6 E9          		DM3AGN: JP (HL)	;
-1234)   03D7 10 FD       		DM3CONT: DJNZ DM3AGN	;
-1235)   03D9 C9          		 RET	;
-1244)   03DA C5          		NXTMS: PUSH BC	;
-1246)   03DB 06 BE       		 LD B,950/5  ;FIX SHOULD BE 1000	;FIX SHOULD BE 1000
-1247)   03DD CD C7 03    		 CALL DELAY5MICS	;
-1248)   03E0 C1          		 POP BC	;
-1249)   03E1 10 F7       		 DJNZ NXTMS	;
-1253)   03E3 C9          		 RET	;
-1258)   03E4 C5          		DELAYSEC: PUSH BC	;
-1259)   03E5 06 FA       		 LD B,250	;
-1260)   03E7 CD DA 03    		 CALL DELAYMILI	;
-1261)   03EA 06 FA       		 LD B,250	;
-1262)   03EC CD DA 03    		 CALL DELAYMILI	;
-1263)   03EF 06 FA       		 LD B,250	;
-1264)   03F1 CD DA 03    		 CALL DELAYMILI	;
-1265)   03F4 06 FA       		 LD B,250	;
-1266)   03F6 CD DA 03    		 CALL DELAYMILI	;
-1267)   03F9 C1          		 POP BC	;
-1268)   03FA 10 E8       		 DJNZ DELAYSEC	;
-1269)   03FC C9          		 RET	;
-1275)   03FD F5          		OUTASC: PUSH AF	;
-1276)   03FE D5          		 PUSH DE	;
-1277)   03FF CD 32 04    		 CALL B2Bcd	;
-1278)   0402 D1          		 POP DE	;
-1279)   0403 CD 58 04    		 CALL BCD2HA	;
-1280)   0406 F1          		 POP AF	;
-1281)   0407 C9          		 RET	;
-1295)   0408 B7          		BCD2BN: OR A	;
-1296)   0409 47          		 LD B, A	;
-1297)   040A E6 F0       		 AND $F0	;
-1298)   040C 0F          		 RRCA	;
-1299)   040D 4F          		 LD C, A	;
-1300)   040E 0F          		 RRCA	;
-1301)   040F 0F          		 RRCA	;
-1302)   0410 81          		 ADD A, C	;
-1303)   0411 4F          		 LD C, A	;
-1304)   0412 78          		 LD A, B	;
-1305)   0413 E6 0F       		 AND $0F	;
-1306)   0415 81          		 ADD A, C	;
-1307)   0416 C9          		 RET	;
-1322)   0417 26 FF       		BN2BCD: LD H, $FF	;
-1323)   0419 24          		D100LP: INC H	;
-1324)   041A D6 64       		 SUB 100	;
-1325)   041C 30 FB       		 JR NC, D100LP	;
-1326)   041E C6 64       		 ADD A, 100	;
-1327)   0420 2E FF       		 LD L, $FF	;
-1328)   0422 2C          		D10LP: INC L	;
-1329)   0423 D6 0A       		 SUB 10	;
-1330)   0425 30 FB       		 JR NC, D10LP	;
-1331)   0427 C6 0A       		 ADD A, 10	;
-1332)   0429 4F          		 LD C, A	;
-1333)   042A 7D          		 LD A, L	;
-1334)   042B 07          		 RLCA	;
-1335)   042C 07          		 RLCA	;
-1336)   042D 07          		 RLCA	;
-1337)   042E 07          		 RLCA	;
-1338)   042F B1          		 OR C	;
-1339)   0430 6F          		 LD L, A	;
-1340)   0431 C9          		 RET	;
-1354)   0432 01 00 10    		 LD BC, 16 * 256 + 0       ; handle 16 bits, one bit per iteration	; handle 16 bits, one bit per iteration
-1355)   0435 11 00 00    		 LD DE, 0	;
-1357)   0438 29          		 ADD HL, HL	;
-1358)   0439 7B          		 LD A, E	;
-1359)   043A 8F          		 ADC A, A	;
-1360)   043B 27          		 DAA	;
-1361)   043C 5F          		 LD E, A	;
-1362)   043D 7A          		 LD A, D	;
-1363)   043E 8F          		 ADC A, A	;
-1364)   043F 27          		 DAA	;
-1365)   0440 57          		 LD D, A	;
-1366)   0441 79          		 LD A, C	;
-1367)   0442 8F          		 ADC A, A	;
-1368)   0443 27          		 DAA	;
-1369)   0444 4F          		 LD C, A	;
-1370)   0445 10 F1       		 DJNZ cvtLp	;
-1371)   0447 EB          		 EX DE, HL	;
-1372)   0448 C9          		 RET	;
-1386)   0449 B7          		BCD2BN: OR A	;
-1387)   044A 47          		 LD B, A	;
-1388)   044B E6 F0       		 AND $F0	;
-1389)   044D 0F          		 RRCA	;
-1390)   044E 4F          		 LD C, A	;
-1391)   044F 0F          		 RRCA	;
-1392)   0450 0F          		 RRCA	;
-1393)   0451 81          		 ADD A, C	;
-1394)   0452 4F          		 LD C, A	;
-1395)   0453 78          		 LD A, B	;
-1396)   0454 E6 0F       		 AND $0F	;
-1397)   0456 81          		 ADD A, C	;
-1398)   0457 C9          		 RET	;
-1410)   0458 79          		 LD A, C	;
-1411)   0459 CD 85 04    		 CALL cvtUN	;
-1412)   045C 79          		 LD A, C	;
-1413)   045D CD 89 04    		 CALL cvtLN	;
-1414)   0460 7C          		 LD A, H	;
-1415)   0461 CD 85 04    		 CALL cvtUN	;
-1416)   0464 7C          		 LD A, H	;
-1417)   0465 CD 89 04    		 CALL cvtLN	;
-1418)   0468 7D          		 LD A, L	;
-1419)   0469 CD 85 04    		 CALL cvtUN	;
-1420)   046C 7D          		 LD A, L	;
-1421)   046D 18 1A       		 JR cvtLN	;
-1423)   046F 1F          		 RRA         ; move upper nibble into lower nibble	; move upper nibble into lower nibble
-1424)   0470 1F          		 RRA	;
-1425)   0471 1F          		 RRA	;
-1426)   0472 1F          		 RRA	;
-1428)   0473 E6 0F       		 AND 0Fh        ; isolate lower nibble	; isolate lower nibble
-1429)   0475 C6 90       		 ADD A, 90h        ; old trick	; old trick
-1430)   0477 27          		 DAA         ; for converting	; for converting
-1431)   0478 CE 40       		 ADC A, 40h        ; one nibble	; one nibble
-1432)   047A 27          		 DAA         ; to hex ASCII	; to hex ASCII
-1433)   047B 12          		 LD (DE), A	;
-1434)   047C 13          		 INC DE	;
-1435)   047D C9          		 RET	;
-1447)   047E 7D          		 LD A, L	;
-1448)   047F CD 6F 04    		 CALL cvtUN	;
-1449)   0482 7D          		 LD A, L	;
-1450)   0483 18 EE       		 JR cvtLN	;
-1452)   0485 1F          		 RRA         ; move upper nibble into lower nibble	; move upper nibble into lower nibble
-1453)   0486 1F          		 RRA	;
-1454)   0487 1F          		 RRA	;
-1455)   0488 1F          		 RRA	;
-1457)   0489 E6 0F       		 AND 0Fh        ; isolate lower nibble	; isolate lower nibble
-1458)   048B C6 90       		 ADD A, 90h        ; old trick	; old trick
-1459)   048D 27          		 DAA         ; for converting	; for converting
-1460)   048E CE 40       		 ADC A, 40h        ; one nibble	; one nibble
-1461)   0490 27          		 DAA         ; to hex ASCII	; to hex ASCII
-1462)   0491 12          		 LD (DE), A	;
-1463)   0492 13          		 INC DE	;
-1464)   0493 C9          		 RET	;
-1495)   0494 26 00       		@B2D8: LD H, 0	;
-1496)   0496 6F          		 LD L, A	;
-1497)   0497 1E 00       		@B2D16: LD E, 0	;
-1498)   0499 16 00       		@B2D24: LD D, 0	;
-1499)   049B 01 00 00    		@B2D32: LD BC, 0	;
-1500)   049E DD 21 00 00 		@B2D48: LD IX, 0        ; zero all non-used bits	; zero all non-used bits
-1501)   04A2 22 2A F2    		@B2D64: LD (B2DINV), HL	;
-1502)   04A5 ED 53 2C F2 		 LD (B2DINV + 2), DE	;
-1503)   04A9 ED 43 2E F2 		 LD (B2DINV + 4), BC	;
-1504)   04AD DD 22 30 F2 		 LD (B2DINV + 6), IX       ; place full 64-bit input value in buffer	; place full 64-bit input value in buffer
-1505)   04B1 21 32 F2    		 LD HL, B2DBUF	;
-1506)   04B4 11 33 F2    		 LD DE, B2DBUF + 1	;
-1507)   04B7 36 20       		 LD (HL), ' '	;
-1509)   04B9 01 12 00    		 LD BC, 18	;
-1510)   04BC ED B0       		 LDIR         ; fill 1st 19 bytes of buffer with spaces	; fill 1st 19 bytes of buffer with spaces
-1511)   04BE ED 43 45 F2 		 LD (B2DEND - 1), BC       ;set BCD value to "0" & place terminating 0	;set BCD value to "0" & place terminating 0
-1512)   04C2 1E 01       		 LD E, 1        ; no. of bytes in BCD value	; no. of bytes in BCD value
-1513)   04C4 21 32 F2    		 LD HL, B2DINV + 8       ; (address MSB input)+1	; (address MSB input)+1
-1514)   04C7 01 09 09    		 LD BC, 0x0909	;
-1515)   04CA AF          		 XOR A	;
-1516)   04CB 05          		B2DSKP0: DEC B	;
-1517)   04CC 28 29       		 JR Z, B2DSIZ        ; all 0: continue with postprocessing	; all 0: continue with postprocessing
-1518)   04CE 2B          		 DEC HL	;
-1519)   04CF B6          		 OR (HL)        ; find first byte <>0	; find first byte <>0
-1520)   04D0 28 F9       		 JR Z, B2DSKP0	;
-1521)   04D2 0D          		B2DFND1: DEC C	;
-1522)   04D3 17          		 RLA	;
-1523)   04D4 30 FC       		 JR NC, B2DFND1        ; determine no. of most significant 1-bit	; determine no. of most significant 1-bit
-1524)   04D6 1F          		 RRA	;
-1525)   04D7 57          		 LD D, A        ; byte from binary input value	; byte from binary input value
-1526)   04D8 E5          		B2DLUS2: PUSH HL	;
-1527)   04D9 C5          		 PUSH BC	;
-1528)   04DA 21 45 F2    		B2DLUS1: LD HL, B2DEND - 1      ; address LSB of BCD value	; address LSB of BCD value
-1529)   04DD 43          		 LD B, E        ; current length of BCD value in bytes	; current length of BCD value in bytes
-1530)   04DE CB 12       		 RL D         ; highest bit from input value -> carry	; highest bit from input value -> carry
-1531)   04E0 7E          		B2DLUS0: LD A, (HL)	;
-1532)   04E1 8F          		 ADC A, A	;
-1533)   04E2 27          		 DAA	;
-1534)   04E3 77          		 LD (HL), A        ; double 1 BCD byte from intermediate result	; double 1 BCD byte from intermediate result
-1535)   04E4 2B          		 DEC HL	;
-1536)   04E5 10 F9       		 DJNZ B2DLUS0        ; and go on to double entire BCD value (+carry!)	; and go on to double entire BCD value (+carry!)
-1537)   04E7 30 03       		 JR NC, B2DNXT	;
-1538)   04E9 1C          		 INC E         ; carry at MSB -> BCD value grew 1 byte larger	; carry at MSB -> BCD value grew 1 byte larger
-1539)   04EA 36 01       		 LD (HL), 1        ; initialize new MSB of BCD value	; initialize new MSB of BCD value
-1540)   04EC 0D          		B2DNXT: DEC C	;
-1541)   04ED 20 EB       		 JR NZ, B2DLUS1        ; repeat for remaining bits from 1 input byte	; repeat for remaining bits from 1 input byte
-1542)   04EF C1          		 POP BC         ; no. of remaining bytes in input value	; no. of remaining bytes in input value
-1543)   04F0 0E 08       		 LD C, 8        ; reset bit-counter	; reset bit-counter
-1544)   04F2 E1          		 POP HL         ; pointer to byte from input value	; pointer to byte from input value
-1545)   04F3 2B          		 DEC HL	;
-1546)   04F4 56          		 LD D, (HL)        ; get next group of 8 bits	; get next group of 8 bits
-1547)   04F5 10 E1       		 DJNZ B2DLUS2        ; and repeat until last byte from input value	; and repeat until last byte from input value
-1548)   04F7 21 46 F2    		B2DSIZ: LD HL, B2DEND        ; address of terminating 0	; address of terminating 0
-1549)   04FA 4B          		 LD C, E        ; size of BCD value in bytes	; size of BCD value in bytes
-1550)   04FB B7          		 OR A	;
-1551)   04FC ED 42       		 SBC HL, BC        ; calculate address of MSB BCD	; calculate address of MSB BCD
-1552)   04FE 54          		 LD D, H	;
-1553)   04FF 5D          		 LD E, L	;
-1554)   0500 ED 42       		 SBC HL, BC	;
-1555)   0502 EB          		 EX DE, HL        ; HL=address BCD value, DE=start of decimal value	; HL=address BCD value, DE=start of decimal value
-1556)   0503 41          		 LD B, C        ; no. of bytes BCD	; no. of bytes BCD
-1557)   0504 CB 21       		 SLA C         ; no. of bytes decimal (possibly 1 too high)	; no. of bytes decimal (possibly 1 too high)
-1558)   0506 3E 30       		 LD A, '0'	;
-1559)   0508 ED 6F       		 RLD         ; shift bits 4-7 of (HL) into bit 0-3 of A	; shift bits 4-7 of (HL) into bit 0-3 of A
-1560)   050A FE 30       		 CP '0'         ; (HL) was > 9h?	; (HL) was > 9h?
-1561)   050C 20 06       		 JR NZ, B2DEXPH        ; if yes, start with recording high digit	; if yes, start with recording high digit
-1562)   050E 0D          		 DEC C         ; correct number of decimals	; correct number of decimals
-1563)   050F 13          		 INC DE         ; correct start address	; correct start address
-1564)   0510 18 04       		 JR B2DEXPL        ; continue with converting low digit	; continue with converting low digit
-1565)   0512 ED 6F       		B2DEXP: RLD         ; shift high digit (HL) into low digit of A	; shift high digit (HL) into low digit of A
-1566)   0514 12          		B2DEXPH: LD (DE), A       ; record resulting ASCII-code	; record resulting ASCII-code
-1567)   0515 13          		 INC DE	;
-1568)   0516 ED 6F       		B2DEXPL: RLD	;
-1569)   0518 12          		 LD (DE), A	;
-1570)   0519 13          		 INC DE	;
-1571)   051A 23          		 INC HL         ; next BCD-byte	; next BCD-byte
-1572)   051B 10 F5       		 DJNZ B2DEXP        ; and go on to convert each BCD-byte into 2 ASCII	; and go on to convert each BCD-byte into 2 ASCII
-1573)   051D ED 42       		 SBC HL, BC        ; return with HL pointing to 1st decimal	; return with HL pointing to 1st decimal
-1574)   051F C9          		 RET	;
-1578)   0520 EB          		 ex de, hl        ; Get destination into DE	; Get destination into DE
-1579)   0521 21 32 F2    		 ld hl, B2DBUF	;
-1580)   0524 CD 2B 05    		 call SkipWhitespace	;
-1581)   0527 ED B0       		 ldir	;
-1582)   0529 EB          		 ex de, hl        ; Get destination into DE	; Get destination into DE
-1583)   052A C9          		 ret	;
-1588)   052B 7E          		 ld a, (hl)	;
-1589)   052C FE 20       		 cp ' '	;
-1590)   052E C0          		 ret nz	;
-1591)   052F 23          		 inc hl	;
-1592)   0530 18 F9       		 jr SkipWhitespace	;
-1596)   0532 06 08       		@REVBITS: ld b, 8	;
-1597)   0534 6F          		 ld l, a	;
-1599)   0535 CB 15       		 rl l	;
-1600)   0537 1F          		 rra	;
-1601)   0538 10 FB       		 djnz REVLOOP	;
-1602)   053A C9          		 RET	;
-1612)   053B E5          		 push hl	;
-1614)   053C 7E          		 ld a, (hl)	;
-1616)   053D FE 00       		 cp  0	;
-1617)   053F 28 0E       		 jr z, IsStrDecTrue	;
-1619)   0541 FE 30       		 cp  '0'	;
-1620)   0543 38 06       		 jr c, IsStrDecFalse	;
-1622)   0545 FE 3A       		 cp  '9'+1	;
-1623)   0547 38 09       		 jr c, IsStrDecContinue	;
-1624)   0549 FE 39       		 cp  '9'	;
-1627)   054B F6 01       		 or 1         ; Reset zero flag	; Reset zero flag
-1628)   054D E1          		 pop hl	;
-1629)   054E C9          		 ret	;
-1631)   054F BF          		 cp a         ; Set zero flag	; Set zero flag
-1632)   0550 E1          		 pop hl	;
-1633)   0551 C9          		 ret	;
-1635)   0552 23          		 inc hl	;
-1636)   0553 18 E7       		 jr IsStrDec00	;
-1643)   0555 E5          		 push hl	;
-1645)   0556 7E          		 ld a, (hl)	;
-1647)   0557 FE 00       		 cp  0	;
-1648)   0559 28 14       		 jr z, IsStrHexTrue	;
-1650)   055B FE 30       		 cp  '0'	;
-1651)   055D 38 0C       		 jr c, IsStrHexFalse	;
-1653)   055F FE 3A       		 cp  '9'+1	;
-1654)   0561 38 0F       		 jr c, IsStrHexContinue	;
-1656)   0563 FE 30       		 cp  '0'	;
-1657)   0565 38 04       		 jr c, IsStrHexFalse	;
-1659)   0567 FE 47       		 cp  'F'+1	;
-1660)   0569 38 07       		 jr c, IsStrHexContinue	;
-1663)   056B F6 01       		 or 1         ; Reset zero flag	; Reset zero flag
-1664)   056D E1          		 pop hl	;
-1665)   056E C9          		 ret	;
-1667)   056F BF          		 cp a         ; Set zero flag	; Set zero flag
-1668)   0570 E1          		 pop hl	;
-1669)   0571 C9          		 ret	;
-1671)   0572 23          		 inc hl	;
-1672)   0573 18 E1       		 jr IsStrHex00	;
-1679)   0575 AF          		 xor a	;
-1680)   0576 CD 7B 05    		 call loop	;
-1681)   0579 7A          		 ld a, d	;
-1682)   057A C9          		 ret	;
-1684)   057B 57          		 ld d, a	;
-1685)   057C 7E          		 ld a, (hl)	;
-1686)   057D 23          		 inc hl	;
-1687)   057E D6 3A       		 sub '9' + 1	;
-1688)   0580 C6 0A       		 add 10	;
-1689)   0582 D0          		 ret nc	;
-1690)   0583 5F          		 ld e, a	;
-1691)   0584 7A          		 ld a, d	;
-1692)   0585 87          		 add a, a        ;double our accumulator	;double our accumulator
-1693)   0586 87          		 add a, a        ;double again (now x4)	;double again (now x4)
-1694)   0587 82          		 add a, d        ;add the original (now x5)	;add the original (now x5)
-1695)   0588 87          		 add a, a        ;double again (now x10)	;double again (now x10)
-1696)   0589 83          		 add a, e        ;add in the incoming digit	;add in the incoming digit
-1697)   058A 18 EF       		 jr loop	;
-1705)   058C 7E          		 ld a, (hl)        ; Copy first char to A	; Copy first char to A
-1706)   058D CD 9D 05    		 call Hex12        ; Convert first char	; Convert first char
-1707)   0590 87          		 add a, a        ; Multiply by 16...	; Multiply by 16...
-1708)   0591 87          		 add a, a        ; ...	; ...
-1709)   0592 87          		 add a, a        ; ...	; ...
-1710)   0593 87          		 add a, a        ; ...done!	; ...done!
-1711)   0594 57          		 ld d, a        ; Store top 4 bits in D	; Store top 4 bits in D
-1712)   0595 23          		 inc hl         ; Advance to next char	; Advance to next char
-1713)   0596 7E          		 ld a, (hl)	;
-1714)   0597 CD 9D 05    		 call Hex12        ; Convert second char	; Convert second char
-1715)   059A B2          		 or d         ; Add back top bits	; Add back top bits
-1716)   059B 23          		 inc hl         ; Advance for next guy	; Advance for next guy
-1717)   059C C9          		 ret	;
-1718)   059D D6 30       		Hex12: sub  '0'	;
-1719)   059F FE 0A       		 cp 10	;
-1720)   05A1 D8          		 ret c	;
-1721)   05A2 D6 07       		 sub 'A' - '0' - 10	;
-1722)   05A4 C9          		 ret	;
-1729)   05A5 CD 8C 05    		 call Read8bit	;
-1730)   05A8 47          		 ld b, a	;
-1731)   05A9 CD 8C 05    		 call Read8bit	;
-1732)   05AC 4F          		 ld c, a	;
-1733)   05AD C9          		 ret	;
-1741)   05AE 7E          		 ld a, (hl)	;
-1742)   05AF 23          		 inc hl	;
-1743)   05B0 D6 30       		 sub '0'	;
-1744)   05B2 CB 27       		 sla a	;
-1745)   05B4 CB 27       		 sla a	;
-1746)   05B6 CB 27       		 sla a	;
-1747)   05B8 CB 27       		 sla a	;
-1748)   05BA 47          		 ld b, a	;
-1749)   05BB 7E          		 ld a, (hl)	;
-1750)   05BC 23          		 inc hl	;
-1751)   05BD D6 30       		 sub '0'	;
-1752)   05BF B0          		 or b	;
-1753)   05C0 C9          		 ret	;
-1758)   05C1 4F          		 ld c, a        ; a = number to convert	; a = number to convert
-1759)   05C2 CD CE 05    		 call Num1	;
-1760)   05C5 77          		 ld (hl), a	;
-1761)   05C6 23          		 inc hl	;
-1762)   05C7 79          		 ld a, c	;
-1763)   05C8 CD D2 05    		 call Num2	;
-1764)   05CB 77          		 ld (hl), a	;
-1765)   05CC 23          		 inc hl	;
-1766)   05CD C9          		 ret	;
-1767)   05CE 1F          		Num1: rra	;
-1768)   05CF 1F          		 rra	;
-1769)   05D0 1F          		 rra	;
-1770)   05D1 1F          		 rra	;
-1771)   05D2 F6 F0       		Num2: or $F0	;
-1772)   05D4 27          		 daa	;
-1773)   05D5 C6 A0       		 add a, $A0	;
-1774)   05D7 CE 40       		 adc a, $40        ; Ascii hex at this point (0 to F)	; Ascii hex at this point (0 to F)
-1775)   05D9 C9          		 ret	;
-1786)   05DA 22 47 F2    		STR_SET: LD (LINESTR),HL	;
-1787)   05DD C9          		 RET	;
-1790)   05DE AF          		STR_CLR: XOR A	;
-1791)   05DF 32 49 F2    		 LD (LINEPOS),A	;
-1792)   05E2 32 47 F2    		 LD (LINESTR),A	;
-1793)   05E5 32 48 F2    		 LD (LINESTR+1),A	;
-1794)   05E8 C9          		 RET	;
-1797)   05E9 3A 47 F2    		STR_VALID: LD A,(LINESTR)	;
-1798)   05EC 47          		 LD B,A	;
-1799)   05ED 3A 48 F2    		 LD A,(LINESTR+1)	;
-1800)   05F0 80          		 ADD B	;
-1801)   05F1 B7          		 OR A	;
-1802)   05F2 C9          		 RET	;
-1808)   05F3 F5          		STR_CALCADDR: PUSH AF	;
-1809)   05F4 ED 5B 47 F2 		 LD DE,(LINESTR)	;
-1810)   05F8 EB          		 EX DE,HL	;
-1811)   05F9 3A 49 F2    		 LD A,(LINEPOS)	;
-1812)   05FC 4F          		 LD C,A	;
-1813)   05FD 06 00       		 LD B,0	;
-1814)   05FF 09          		 ADD HL,BC	;
-1815)   0600 EB          		 EX DE,HL	;
-1816)   0601 F1          		 POP AF	;
-1817)   0602 C9          		 RET	;
-1821)   0603 3A 49 F2    		STR_NEXTPOS: LD A,(LINEPOS)	;
-1822)   0606 3C          		 INC A	;
-1823)   0607 32 49 F2    		 LD (LINEPOS),A	;
-1824)   060A C9          		 RET	;
-1828)   060B CD F3 05    		STR_ADD: CALL STR_CALCADDR	;
-1829)   060E CD 03 06    		STRA_AGN: CALL STR_NEXTPOS	;
-1830)   0611 7E          		 LD A,(HL)	;
-1831)   0612 12          		 LD (DE),A	;
-1832)   0613 23          		 INC HL	;
-1833)   0614 13          		 INC DE	;
-1834)   0615 B7          		 OR A	;
-1835)   0616 C8          		 RET Z	;
-1836)   0617 18 F5       		 JR STRA_AGN	;
-1839)   0619 CD F3 05    		STR_ADDCHAR: CALL STR_CALCADDR	;
-1840)   061C 12          		 LD (DE),A	;
-1841)   061D CD 03 06    		 CALL STR_NEXTPOS	;
-1842)   0620 13          		 INC DE	;
-1843)   0621 AF          		 XOR A	;
-1844)   0622 12          		 LD (DE),A	;
-1845)   0623 C9          		 RET	;
-1853)   0624 26 00       		@PRINTNUM: LD H,0	;
-1854)   0626 6F          		 LD L,A	;
-1855)   0627 F5          		@PRINTNUM16: PUSH AF	;
-1857)   0628 11 4B F2    		 LD DE,NUMBUF	;
-1858)   062B CD 7E 04    		 CALL Bcd2ASC  ;FOR HEX	;FOR HEX
-1859)   062E 3E 68       		 LD A,'h'	;
-1860)   0630 12          		 LD (DE),A  	;
-1861)   0631 13          		 INC DE	;
-1862)   0632 AF          		 XOR A	;
-1863)   0633 12          		 LD (DE),A  	;
-1865)   0634 21 4B F2    		 LD HL,NUMBUF	;
-1866)   0637 CD 4D 01    		 CALL RS_TXT	;
-1867)   063A CD AD 01    		 CALL RS_NEWLINE	;
-1868)   063D F1          		 POP AF	;
-1869)   063E C9          		 RET	;
-1877)   063F E5          		@NUM_ADDZERO: PUSH HL	;
-1878)   0640 0E 00       		 LD C,0	;
-1879)   0642 7E          		AZ_AGN: LD A,(HL)   	;
-1880)   0643 23          		 INC HL	;
-1881)   0644 0C          		 INC C	;
-1882)   0645 FE 00       		 CP 0	;
-1883)   0647 20 F9       		 JR NZ,AZ_AGN	;
-1884)   0649 0D          		 DEC C ;EXCLUDE ZERO TERM	;EXCLUDE ZERO TERM
-1885)   064A E1          		 POP HL	;
-1886)   064B 79          		 LD A,C	;
-1887)   064C B8          		 CP B	;
-1888)   064D C8          		 RET Z	;
-1890)   064E 78          		 LD A,B	;
-1891)   064F 91          		 SUB C	;
-1892)   0650 D8          		 RET C ;RETURN IF CARRY MEANS WE HAVE MORE DIGITS	;RETURN IF CARRY MEANS WE HAVE MORE DIGITS
-1893)   0651 47          		 LD B,A	;
-1894)   0652 3E 30       		 LD A,'0'	;
-1895)   0654 2B          		AZ_AGN2: DEC HL	;
-1896)   0655 77          		 LD (HL),A	;
-1897)   0656 10 FC       		 DJNZ AZ_AGN2 	;
-1898)   0658 C9          		 RET	;
-1904)   0659 11 02 F2    		@COPYFNAME: LD DE,STRGBUFF	;
-1905)   065C 7E          		@COPYSTRING:   LD A,(HL)	;
-1906)   065D 12          		 LD (DE),A	;
-1907)   065E FE 00       		 CP 0	;
-1908)   0660 C8          		 RET Z  	;
-1909)   0661 13          		 INC DE	;
-1910)   0662 23          		 INC HL	;
-1911)   0663 18 F7       		 JR COPYSTRING	;
-1915)   0665 16 00       		@Mul8b: ld d,0                         ; clearing D and L	; clearing D and L
-1916)   0667 6A          		   ld l,d	;
-1917)   0668 06 08       		   ld b,8                         ; we have 8 bits	; we have 8 bits
-1918)   066A 29          		Mul8bLoop:  add hl,hl                      ; advancing a bit	; advancing a bit
-1919)   066B D2 6F 06    		   jp nc,Mul8bSkip                ; if zero, we skip the addition (jp is used for speed)	; if zero, we skip the addition (jp is used for speed)
-1920)   066E 19          		   add hl,de                      ; adding to the product if necessary	; adding to the product if necessary
-1921)   066F 10 F9       		Mul8bSkip: djnz Mul8bLoop	;
-1922)   0671 C9          		   ret	;
-1925)   0672 21 00 00    		MUL: LD HL, 0             ; Clear HL	; Clear HL
-1926)   0675 57          		     LD D, A              ; D = A (number of microseconds)	; D = A (number of microseconds)
-1927)   0676 59          		     LD E, C              ; E = C (CPU speed)	; E = C (CPU speed)
-1928)   0677 19          		MUL_LOOP: ADD HL, DE          ; HL = HL + DE	; HL = HL + DE
-1929)   0678 15          		     DEC D                ; Decrement D	; Decrement D
-1930)   0679 20 FC       		     JR NZ, MUL_LOOP      ; Repeat until D is zero	; Repeat until D is zero
-1931)   067B C9          		     RET	;
-1934)   067C AF          		DIV:    XOR A                ; Clear A (quotient)	; Clear A (quotient)
-1935)   067D 06 10       		     LD B, 16             ; Set bit counter (16 bits)	; Set bit counter (16 bits)
-1936)   067F 29          		DIV_LOOP:      ADD HL, HL           ; Shift HL left	; Shift HL left
-1937)   0680 CB 17       		     RL A                 ; Shift A left through carry	; Shift A left through carry
-1938)   0682 BB          		     CP E                 ; Compare A with E	; Compare A with E
-1939)   0683 38 02       		     JR C, NO_SUB         ; If A < E, skip subtraction	; If A < E, skip subtraction
-1940)   0685 93          		     SUB E                ; A = A - E	; A = A - E
-1941)   0686 2C          		     INC L                ; Increment L (part of quotient)	; Increment L (part of quotient)
-1942)   0687 10 F6       		NO_SUB: DJNZ DIV_LOOP        ; Loop 16 times	; Loop 16 times
-1943)   0689 C9          		     RET                  ; Return with quotient in A	; Return with quotient in A
-1949)   F200 00          		BLSTACKP DEFS 1	;
-1952)   F201 00          		 @SERERR DEFS 1	;
-1953)   F202 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F206 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F20A 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F20E 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F212 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F216 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F21A 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F21E 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F222 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1953)   F226 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
-1955)   F22A 00 00 00 00 		 @B2DINV DEFS 8  ;BINARY NUMBER TO BE CONVERTED	;BINARY NUMBER TO BE CONVERTED
-1955)   F22E 00 00 00 00 		 @B2DINV DEFS 8  ;BINARY NUMBER TO BE CONVERTED	;BINARY NUMBER TO BE CONVERTED
-1956)   F232 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
-1956)   F236 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
-1956)   F23A 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
-1956)   F23E 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
-1956)   F242 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
-1957)   F246 00          		 @B2DEND DEFS 1  ;0 FOR TERMINATE THE STRING	;0 FOR TERMINATE THE STRING
-1958)   F247 00 00       		 @LINESTR: DEFS 2 ;ADDRESS OF LINEBUF FOR PRINTING ON STRING	;ADDRESS OF LINEBUF FOR PRINTING ON STRING
-1959)   F249 00          		 @LINEPOS DEFS 1	;
-1960)   F24A 00          		 @RNDseed DEFS 1  ;RANDOM SEED	;RANDOM SEED
-1961)   F24B 00 00 00 00 		 @NUMBUF DEFS 7	;
-1961)   F24F 00 00 00    		 @NUMBUF DEFS 7	;
-1962)   F252 00          		 @STRG_STAT DEFS 1	;
-1963)   F253 00 00       		 @PRGEX DEFS 2  ;PROGRAM EXECUTE ADDRESS	;PROGRAM EXECUTE ADDRESS
-1964)   F255 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
-1964)   F259 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
-1964)   F25D 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
-1964)   F261 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
-1964)   F265 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
-1967)   F269 00 00       		       DEFS 2	;
-1968)   F26B 00 00       		       DEFS 2	;
-1969)   F26D 00 00       		       DEFS 2	;
-1970)   F26F 00 00       		       DEFS 2	;
-1972)   F271 00          		       DEFS 1	;
-1973)   F272 00          		       DEFS 1	;
-1974)   F273 00          		       DEFS 1	;
-1975)   F274 00          		       DEFS 1	;
-1976)   F275 00          		 @CHANST        DEFS 1    ;CHANNEL STATUS  BITS 0-3 SET MEANS DISABLED        	;CHANNEL STATUS  BITS 0-3 SET MEANS DISABLED
+ 12)   0000 F3          		 DI	;
+ 13)   0001 C3 C6 00    		 JP DBMENUPRE	;
+ 15)   0004 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0008 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   000C 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0010 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0014 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0018 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   001C 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0020 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0024 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0028 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   002C 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0030 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0034 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0038 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   003C 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0040 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0044 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0048 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   004C 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0050 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0054 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0058 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   005C 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0060 00 00 00 00 		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 15)   0064 00 00       		 DS 0066H-$ ;THIS WORKS ONLY WHEN ORG IS 0	;THIS WORKS ONLY WHEN ORG IS 0
+ 17)   0066 C3 69 00    		 JP ENTRY ;NMI AT $0066	;NMI AT $0066
+ 20)   0069 F5          		               PUSH AF  ;save old regs on old sp	;save old regs on old sp
+ 21)   006A C5          		               PUSH BC	;
+ 22)   006B D5          		               PUSH DE	;
+ 23)   006C E5          		               PUSH HL	;
+ 24)   006D DD E5       		               PUSH IX	;
+ 25)   006F FD E5       		               PUSH IY	;
+ 26)   0071 DB E1       		 IN A,(DEVSYS)           ;current system should be saved and	;current system should be saved and
+ 27)   0073 57          		 LD D,A   ;SAVE TO D	;SAVE TO D
+ 28)   0074 AF          		               XOR A	;
+ 29)   0075 D3 E1       		               OUT (DEVSYS),A          ;SET NEW SYSTEM  0 AS BOOTLOADER     	;SET NEW SYSTEM  0 AS BOOTLOADER
+ 30)   0077 06 07       		 LD B,7  ;change page 7 to our ram	;change page 7 to our ram
+ 31)   0079 CD 11 F0    		 CALL MMU_READ ;A THE PAGE	;A THE PAGE
+ 32)   007C 5F          		 LD E,A   ;SAVE TO E	;SAVE TO E
+ 33)   007D 3E 7F       		 LD A,$7F ;LAST RAM PAGE IS OUR VAR PAGE ON BANK 7	;LAST RAM PAGE IS OUR VAR PAGE ON BANK 7
+ 34)   007F 06 E0       		 LD B,7.SHL.5	;
+ 35)   0081 0E 00       		 LD C,DEVMMU	;
+ 36)   0083 ED 79       		 OUT (C),A ;CANT USE MMU SET CALL HERE SAFELY	;CANT USE MMU SET CALL HERE SAFELY
+ 37)   0085 7B          		 LD A,E   ;RESTORE A AS OLD PAGE ON 7	;RESTORE A AS OLD PAGE ON 7
+ 38)   0086 32 01 E2    		 LD (OLDBNK7),A  ;SAVE AS VAR	;SAVE AS VAR
+ 39)   0089 7A          		               LD A,D 	;
+ 40)   008A 32 02 E2    		 LD (OLDSYS),A   ;SAVE SYS VAR 	;SAVE SYS VAR
+ 41)   008D 21 00 00    		 LD HL,0	;
+ 42)   0090 39          		 ADD HL,SP  ;HL HAS THE SP	;HL HAS THE SP
+ 43)   0091 22 03 E2    		 LD (OLDSP),HL	;
+ 44)   0094 31 00 E2    		 LD SP,BLSTACKP ;Stack pointer               	;Stack pointer
+ 45)   0097 C3 C6 00    		               JP DBMENUPRE	;
+ 47)   009A 3A 02 E2    		DBEXIT:        LD A,(OLDSYS) 	;
+ 48)   009D 57          		 LD D,A	;
+ 49)   009E 3A 01 E2    		 LD A,(OLDBNK7)	;
+ 50)   00A1 5F          		 LD E,A	;
+ 51)   00A2 2A 03 E2    		 LD HL,(OLDSP)	;
+ 52)   00A5 F9          		 LD SP,HL ;SP RESTORED VARS NO LONGER NEEDED	;SP RESTORED VARS NO LONGER NEEDED
+ 53)   00A6 7B          		 LD A,E	;
+ 54)   00A7 06 E0       		 LD B,7.SHL.5    	;
+ 55)   00A9 0E 00       		 LD C,DEVMMU	;
+ 56)   00AB ED 79       		 OUT (C),A       ;WE CAN'T USE CALL HERE SAFELY	;WE CAN'T USE CALL HERE SAFELY
+ 57)   00AD 7A          		 LD A,D    	;
+ 58)   00AE D3 E1       		               OUT (DEVSYS),A          ;SET SYSTEM BACK	;SET SYSTEM BACK
+ 59)   00B0 FD E1       		               POP IY	;
+ 60)   00B2 DD E1       		               POP IX	;
+ 61)   00B4 E1          		               POP HL	;
+ 62)   00B5 D1          		               POP DE	;
+ 63)   00B6 C1          		               POP BC	;
+ 64)   00B7 F1          		               POP AF	;
+ 65)   00B8 ED 45       		               RETN	;
+ 69)   00BA 21 73 08    		 LD HL,NMIEND+1	;
+ 70)   00BD 11 00 F0    		 LD DE,$F000	;
+ 71)   00C0 01 A7 01    		 LD BC,FLSHSIZE+1	;
+ 72)   00C3 ED B0       		 LDIR	;
+ 73)   00C5 C9          		 RET  	;
+ 76)   00C6 21 01 E2    		 LD HL,OSVARS	;
+ 77)   00C9 AF          		 XOR A 	;
+ 78)   00CA 77          		 LD (HL),A 	;
+ 79)   00CB 11 02 E2    		 LD DE, OSVARS+1	;
+ 80)   00CE 01 9C 00    		 LD BC, OSVARSEND-OSVARS	;
+ 81)   00D1 ED B0       		 LDIR	;
+ 82)   00D3 CD BA 00    		 CALL COPYFLCODE	;
+ 84)   00D6 21 6D 02    		DBMENU:        LD HL, MSG1	;
+ 85)   00D9 CD 13 03    		               CALL RS_TXT	;
+ 86)   00DC 21 7E 02    		 LD HL, MSG_MNU	;
+ 87)   00DF CD 13 03    		               CALL RS_TXT  	;
+ 89)   00E2 CD 3B 03    		 CALL RS_RX ; WAIT FOR A CHAR IN RS232	; WAIT FOR A CHAR IN RS232
+ 90)   00E5 F5          		 PUSH AF	;
+ 91)   00E6 CD 3B 04    		 CALL SND_BEEP	;
+ 92)   00E9 F1          		 POP AF	;
+ 93)   00EA FE 55       		 CP 'U'         ;UPLOAD PROGRAM	;UPLOAD PROGRAM
+ 94)   00EC CC 98 01    		 CALL Z, UPLOD	;
+ 95)   00EF FE 49       		 CP 'I' 	;
+ 96)   00F1 CC E4 01    		 CALL Z, SHOW_FLASH_ID	;
+ 97)   00F4 FE 46       		 CP 'F'        ;FLASH UPLOADED DATA	;FLASH UPLOADED DATA
+ 98)   00F6 CC 2F 02    		 CALL Z, FLASH_CMD	;
+ 99)   00F9 FE 58       		 CP 'X'	;
+100)   00FB CA 8F 01    		 JP Z, EXEC	;
+101)   00FE FE 4A       		 CP 'J'	;
+102)   0100 CC C9 01    		 CALL Z, DNLOD	;
+103)   0103 FE 52       		 CP 'R'	;
+104)   0105 CA 9A 00    		 JP Z, DBEXIT	;
+106)   0108 C3 D6 00    		 JP DBMENU	;
+108)   010B 4D 61 6E 75 		MANID: DEFM "Manufacturer ID: "	;
+108)   010F 66 61 63 74 		MANID: DEFM "Manufacturer ID: "	;
+108)   0113 75 72 65 72 		MANID: DEFM "Manufacturer ID: "	;
+108)   0117 20 49 44 3A 		MANID: DEFM "Manufacturer ID: "	;
+108)   011B 20          		MANID: DEFM "Manufacturer ID: "	;
+109)   011C 00          		 DB 0	;
+110)   011D 44 65 76 69 		DEVID: DEFM "Device ID: "	;
+110)   0121 63 65 20 49 		DEVID: DEFM "Device ID: "	;
+110)   0125 44 3A 20    		DEVID: DEFM "Device ID: "	;
+111)   0128 00          		 DB 0	;
+112)   0129 45 52 52 4F 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   012D 52 3A 20 55 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0131 6E 65 78 70 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0135 65 63 74 65 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0139 64 20 4D 61 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   013D 6E 75 66 61 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0141 63 74 75 72 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0145 65 72 20 2C 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0149 55 6E 65 78 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   014D 70 65 63 74 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0151 65 64 20 44 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0155 65 76 69 63 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+112)   0159 65 21 21 21 		FLSHERRID: DEFM "ERROR: Unexpected Manufacturer ,Unexpected Device!!!"	;
+113)   015D 00          		 DB 0	;
+114)   015E 43 4F 4E 46 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   0162 49 52 4D 45 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   0166 44 3A 20 53 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   016A 53 54 2F 4D 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   016E 69 63 72 6F 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   0172 63 68 69 70 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   0176 20 2C 53 53 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   017A 54 33 39 4C 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   017E 46 30 34 30 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   0182 2F 53 53 54 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   0186 33 39 56 46 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+114)   018A 30 34 30 20 		FLSHOKID DEFM "CONFIRMED: SST/Microchip ,SST39LF040/SST39VF040 "	;
+115)   018E 00          		 DB 0 	;
+118)   018F 11 57 E2    		EXEC: LD DE, PRGEX	;
+119)   0192 1A          		 LD A, (DE)	;
+120)   0193 6F          		 LD L, A	;
+121)   0194 13          		 INC DE	;
+122)   0195 1A          		 LD A, (DE)	;
+123)   0196 67          		 LD H, A	;
+124)   0197 E9          		 JP (HL)	;
+126)   0198 CD 3B 03    		UPLOD: CALL RS_RX        ;HL HAS RAM ADDRESS	;HL HAS RAM ADDRESS
+127)   019B 6F          		 LD L, A	;
+128)   019C CD 3B 03    		 CALL RS_RX	;
+129)   019F 67          		 LD H, A	;
+130)   01A0 22 7A E2    		 LD (UPLOAD_ADDR), HL       ;REMEMBER WHERE THE UPLOAD LANDED	;REMEMBER WHERE THE UPLOAD LANDED
+131)   01A3 CD 3B 03    		 CALL RS_RX        ;BC HAS TOTAL DATA TO BE SEND	;BC HAS TOTAL DATA TO BE SEND
+132)   01A6 4F          		 LD C, A	;
+133)   01A7 CD 3B 03    		 CALL RS_RX	;
+134)   01AA 47          		 LD B, A	;
+135)   01AB ED 43 7C E2 		 LD (UPLOAD_SIZE), BC       ;REMEMBER HOW MANY BYTES CAME IN	;REMEMBER HOW MANY BYTES CAME IN
+137)   01AF 11 57 E2    		 LD DE, PRGEX        ;SAVE TO PRGEX THE PROG EXEC ADDR=HL	;SAVE TO PRGEX THE PROG EXEC ADDR=HL
+138)   01B2 7D          		 LD A, L	;
+139)   01B3 12          		 LD (DE), A	;
+140)   01B4 13          		 INC DE	;
+141)   01B5 7C          		 LD A, H	;
+142)   01B6 12          		 LD (DE), A	;
+144)   01B7 E5          		 PUSH HL	;
+145)   01B8 CD 3B 03    		NXB: CALL RS_RX	;
+146)   01BB 77          		 LD (HL), A	;
+147)   01BC 23          		 INC HL	;
+148)   01BD 0B          		 DEC BC	;
+149)   01BE 78          		 LD A, B	;
+150)   01BF B1          		 OR C	;
+151)   01C0 20 F6       		 JR NZ, NXB        ;LOOP ALL BYTES	;LOOP ALL BYTES
+153)   01C2 E1          		 POP HL	;
+155)   01C3 3E FF       		 LD A, $FF	;
+156)   01C5 32 7E E2    		 LD (UPLOAD_VALID), A      ;MARK THE UPLOAD AS USABLE BY FLASH_CMD	;MARK THE UPLOAD AS USABLE BY FLASH_CMD
+158)   01C8 C9          		 RET	;
+161)   01C9 CD 3B 03    		DNLOD: CALL RS_RX        ;HL HAS RAM ADDRESS	;HL HAS RAM ADDRESS
+162)   01CC 6F          		 LD L, A	;
+163)   01CD CD 3B 03    		 CALL RS_RX	;
+164)   01D0 67          		 LD H, A	;
+165)   01D1 CD 3B 03    		 CALL RS_RX        ;BC HAS TOTAL DATA TO BE SEND	;BC HAS TOTAL DATA TO BE SEND
+166)   01D4 4F          		 LD C, A	;
+167)   01D5 CD 3B 03    		 CALL RS_RX	;
+168)   01D8 47          		 LD B, A	;
+170)   01D9 7E          		NXB3: LD A, (HL)	;
+171)   01DA CD 04 03    		 CALL RS_TX        ;SEND BYTE	;SEND BYTE
+172)   01DD 23          		 INC HL	;
+173)   01DE 0B          		 DEC BC	;
+174)   01DF 78          		 LD A, B	;
+175)   01E0 B1          		 OR C	;
+176)   01E1 20 F6       		 JR NZ, NXB3        ;LOOP ALL BYTES   	;LOOP ALL BYTES
+177)   01E3 C9          		 RET	;
+180)   01E4 CD 65 F0    		@SHOW_FLASH_ID: CALL FLASH_GET_ID;;HL THE ID ;THIS ONE SHOULD BE IN RAM	;;HL THE ID ;THIS ONE SHOULD BE IN RAM
+181)   01E7 7C          		 LD A, H 	;
+182)   01E8 FE BF       		 CP $BF	;
+183)   01EA 20 12       		 JR NZ, ERRF1	;
+184)   01EC 7D          		 LD A,L 	;
+185)   01ED FE D7       		 CP $D7	;
+186)   01EF 20 0D       		 JR NZ, ERRF1	;
+187)   01F1 E5          		 PUSH HL	;
+188)   01F2 21 5E 01    		 LD HL, FLSHOKID	;
+189)   01F5 CD 13 03    		 CALL RS_TXT	;
+190)   01F8 CD 73 03    		 CALL RS_NEWLINE	;
+191)   01FB E1          		 POP HL	;
+192)   01FC 18 0B       		 JR OKF1	;
+193)   01FE E5          		ERRF1: PUSH HL	;
+194)   01FF 21 29 01    		 LD HL,FLSHERRID	;
+195)   0202 CD 13 03    		 CALL RS_TXT	;
+196)   0205 CD 73 03    		 CALL RS_NEWLINE	;
+197)   0208 E1          		 POP HL  	;
+198)   0209 E5          		OKF1: PUSH HL	;
+199)   020A 21 0B 01    		 LD HL, MANID	;
+200)   020D CD 13 03    		 CALL RS_TXT 	;
+201)   0210 E1          		 POP HL	;
+202)   0211 E5          		 PUSH HL 	;
+203)   0212 7C          		 LD A,H 	;
+204)   0213 CD 50 08    		 CALL SOUTAS	;
+205)   0216 CD 73 03    		 CALL RS_NEWLINE  	;
+206)   0219 21 1D 01    		 LD HL, DEVID	;
+207)   021C CD 13 03    		 CALL RS_TXT 	;
+208)   021F E1          		 POP HL	;
+209)   0220 7D          		 LD A,L	;
+210)   0221 CD 50 08    		 CALL SOUTAS	;
+211)   0224 CD 73 03    		 CALL RS_NEWLINE	;
+212)   0227 CD 73 03    		 CALL RS_NEWLINE	;
+213)   022A CD 44 04    		 CALL SND_BEEP2	;
+214)   022D AF          		 XOR A	;
+215)   022E C9          		 RET	;
+227)   022F CD 3B 03    		FLASH_CMD: CALL RS_RX       ;A = TARGET FLASH PAGE	;A = TARGET FLASH PAGE
+228)   0232 32 7F E2    		 LD (FLASH_PAGE), A	;
+229)   0235 CD 50 08    		 CALL SOUTAS	;
+231)   0238 CD BA 00    		 CALL COPYFLCODE  ;;COPY FLASH CODE 	;;COPY FLASH CODE
+232)   023B 3A 7E E2    		 LD A, (UPLOAD_VALID)	;
+233)   023E B7          		 OR A	;
+234)   023F 28 25       		 JR Z, NO_UPLOAD	;
+236)   0241 21 DD 02    		 LD HL, MSG_FLASH_ST	;
+237)   0244 CD 13 03    		 CALL RS_TXT	;
+239)   0247 CD 05 F1    		 CALL FLASH_PROGRAM_PAGE      ;DOES ERASE + PROGRAM + VERIFY	;DOES ERASE + PROGRAM + VERIFY
+240)   024A B7          		 OR A 	;
+241)   024B 28 12       		 JR Z, OKFL	;
+243)   024D 2A 8E E2    		 LD HL, (FLASH_ERROR_ADDR)	;
+244)   0250 7C          		 LD A,H	;
+245)   0251 CD 50 08    		 CALL SOUTAS	;
+246)   0254 7D          		 LD A,L 	;
+247)   0255 CD 50 08    		 CALL SOUTAS  	;
+248)   0258 21 CF 02    		 LD HL,MSG_FLASH_ERR	;
+249)   025B CD 13 03    		 CALL RS_TXT	;
+250)   025E C9          		 RET  	;
+252)   025F 21 C1 02    		OKFL: LD HL, MSG_FLASH_OK	;
+253)   0262 CD 13 03    		 CALL RS_TXT	;
+254)   0265 C9          		 RET	;
+256)   0266 21 AE 02    		NO_UPLOAD: LD HL, MSG_NO_UPLOAD	;
+257)   0269 CD 13 03    		 CALL RS_TXT	;
+258)   026C C9          		 RET                  	;
+260)   026D 41 54 4C 41 		MSG1:          DEFM "ATLAS DEBUGGER"	;
+260)   0271 53 20 44 45 		MSG1:          DEFM "ATLAS DEBUGGER"	;
+260)   0275 42 55 47 47 		MSG1:          DEFM "ATLAS DEBUGGER"	;
+260)   0279 45 52       		MSG1:          DEFM "ATLAS DEBUGGER"	;
+261)   027B 0A 0D 00    		               DB 10,13,0	;
+262)   027E 55 3A 55 50 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   0282 4C 2C 49 3A 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   0286 46 4C 53 48 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   028A 49 44 2C 46 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   028E 3A 46 4C 41 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   0292 53 48 2C 58 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   0296 3A 52 55 4E 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   029A 2C 4A 3A 44 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   029E 4F 57 4E 4C 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   02A2 2C 52 3A 52 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   02A6 45 54 55 52 		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+262)   02AA 4E          		MSG_MNU:       DEFM "U:UPL,I:FLSHID,F:FLASH,X:RUN,J:DOWNL,R:RETURN"	;
+263)   02AB 0A 0D 00    		 DB 10,13,0	;
+265)   02AE 4E 4F 20 44 		MSG_NO_UPLOAD: DEFM "NO DATA UPLOADED"	;
+265)   02B2 41 54 41 20 		MSG_NO_UPLOAD: DEFM "NO DATA UPLOADED"	;
+265)   02B6 55 50 4C 4F 		MSG_NO_UPLOAD: DEFM "NO DATA UPLOADED"	;
+265)   02BA 41 44 45 44 		MSG_NO_UPLOAD: DEFM "NO DATA UPLOADED"	;
+266)   02BE 0A 0D 00    		               DB 10,13,0	;
+267)   02C1 46 4C 41 53 		MSG_FLASH_OK:  DEFM "FLASH ENDED"	;
+267)   02C5 48 20 45 4E 		MSG_FLASH_OK:  DEFM "FLASH ENDED"	;
+267)   02C9 44 45 44    		MSG_FLASH_OK:  DEFM "FLASH ENDED"	;
+268)   02CC 0A 0D 00    		               DB 10,13,0	;
+269)   02CF 46 4C 41 53 		MSG_FLASH_ERR: DEFM "FLASH ERROR"	;
+269)   02D3 48 20 45 52 		MSG_FLASH_ERR: DEFM "FLASH ERROR"	;
+269)   02D7 52 4F 52    		MSG_FLASH_ERR: DEFM "FLASH ERROR"	;
+270)   02DA 0A 0D 00    		               DB 10,13,0	;
+272)   02DD 46 4C 41 53 		MSG_FLASH_ST:  DEFM "FLASHing..."	;
+272)   02E1 48 69 6E 67 		MSG_FLASH_ST:  DEFM "FLASHing..."	;
+272)   02E5 2E 2E 2E    		MSG_FLASH_ST:  DEFM "FLASHing..."	;
+273)   02E8 0A 0D 00    		               DB 10,13,0	;
+347)   02EB F5          		RS_INI:        PUSH AF	;
+348)   02EC 3E 80       		               LD A, $80                 ; Mask to set DLAB on	; Mask to set DLAB on
+349)   02EE D3 23       		               OUT (LCR), A              ; Send to LINe Control Register	; Send to LINe Control Register
+350)   02F0 F1          		               POP AF	;
+351)   02F1 D3 20       		               OUT (DLL), A              ; Set LSB of divisor	; Set LSB of divisor
+352)   02F3 3E 00       		               LD A, 00                  ; This will be the MSB of the divisior	; This will be the MSB of the divisior
+353)   02F5 D3 21       		               OUT (DLM), A              ; Send to the MSB register	; Send to the MSB register
+354)   02F7 3E 03       		               LD A, $03                 ; 8 bits, 1 stop, no parity (and clear DLAB)	; 8 bits, 1 stop, no parity (and clear DLAB)
+355)   02F9 D3 23       		               OUT (LCR), A              ; Write new value to LCR	; Write new value to LCR
+356)   02FB 3E 00       		               LD A, 0	;
+357)   02FD D3 22       		               OUT (FCR), A	;
+358)   02FF 3E 00       		               LD A, $00                 ; Disable all interrupts	; Disable all interrupts
+359)   0301 D3 21       		               OUT (IER), A              ; Send to INterrupt Enable Register	; Send to INterrupt Enable Register
+360)   0303 C9          		               RET	;
+374)   0304 CD 0A 03    		RS_TX:         CALL RSTXRD	;
+375)   0307 D3 20       		               OUT (THR), A	;
+376)   0309 C9          		               RET	;
+390)   030A F5          		RSTXRD:        PUSH AF	;
+391)   030B DB 25       		RSTXLP:        IN A, (LSR)               ; fetch the control register	; fetch the control register
+392)   030D CB 6F       		               BIT 5, A                  ; bit will be set if UART is ready	; bit will be set if UART is ready
+393)   030F 28 FA       		               JR Z, RSTXLP	;
+394)   0311 F1          		               POP AF	;
+395)   0312 C9          		               RET	;
+410)   0313 7E          		RS_TXT:        LD A, (HL)	;
+411)   0314 23          		               INC HL	;
+412)   0315 FE 00       		               CP 0	;
+413)   0317 C8          		               RET Z	;
+414)   0318 CD 04 03    		               CALL RS_TX	;
+415)   031B 18 F6       		               JR RS_TXT	;
+432)   031D E5          		RS_MESG:       PUSH HL	;
+433)   031E C5          		               PUSH BC	;
+434)   031F D5          		               PUSH DE	;
+435)   0320 F5          		               PUSH AF	;
+436)   0321 21 09 00    		               LD HL,9 ;POINTS TO RET ADDRESS +10 FROM SP = OUR STRING	;POINTS TO RET ADDRESS +10 FROM SP = OUR STRING
+437)   0324 39          		               ADD HL,SP	;
+438)   0325 46          		               LD B,(HL)	;
+439)   0326 2B          		               DEC HL	;
+440)   0327 4E          		               LD C,(HL)	;
+441)   0328 60          		               LD H,B	;
+442)   0329 69          		               LD L,C	;
+443)   032A CD 13 03    		               CALL RS_TXT	;
+444)   032D F1          		               POP AF	;
+445)   032E D1          		               POP DE	;
+446)   032F 44          		               LD B,H        ;NEW RET ADDRESS	;NEW RET ADDRESS
+447)   0330 4D          		               LD C,L	;
+448)   0331 21 05 00    		               LD HL,5 ;POINTS TO RET ADDRESS +6 FROM SP	;POINTS TO RET ADDRESS +6 FROM SP
+449)   0334 39          		               ADD HL,SP	;
+450)   0335 70          		               LD (HL),B	;
+451)   0336 2B          		               DEC HL	;
+452)   0337 71          		               LD (HL),C	;
+453)   0338 C1          		               POP BC	;
+454)   0339 E1          		               POP HL	;
+455)   033A C9          		               RET	;
+473)   033B ED 57       		RS_RX:         LD A,I                    ;SETS PV IF INTS ARE ENABLED	;SETS PV IF INTS ARE ENABLED
+474)   033D F5          		               PUSH AF	;
+475)   033E D1          		               POP DE	;
+476)   033F F3          		               DI	;
+477)   0340 3E 01       		               LD A, 1                   ;ready to receive SIGNAL DSR 1	;ready to receive SIGNAL DSR 1
+478)   0342 D3 24       		               OUT (MCR), A	;
+479)   0344 CD 62 03    		               CALL RSRXRD	;
+480)   0347 AF          		RS_GTCH:       XOR A                     ;NOT ready to receive SIGNAL DSR 0	;NOT ready to receive SIGNAL DSR 0
+481)   0348 D3 24       		               OUT (MCR), A	;
+482)   034A DB 20       		               IN A, (RBR)	;
+483)   034C D5          		               PUSH DE	;
+484)   034D 57          		               LD D,A	;
+485)   034E F1          		               POP AF	;
+486)   034F 7A          		               LD A,D	;
+487)   0350 E0          		               RET PO	;
+488)   0351 FB          		               EI	;
+489)   0352 C9          		               RET	;
+507)   0353 3E 01       		RS_RXNW:       LD A, 1                   ;ready to receive SIGNAL DSR 1	;ready to receive SIGNAL DSR 1
+508)   0355 D3 24       		               OUT (MCR), A	;
+509)   0357 DB 25       		               IN A, (LSR)               ; fetch the conrtol register	; fetch the conrtol register
+510)   0359 CB 47       		               BIT 0, A	;
+511)   035B 28 03       		               JR Z, RS_NOCHAR	;
+512)   035D F3          		               DI	;
+513)   035E 18 E7       		               JR RS_GTCH	;
+514)   0360 AF          		RS_NOCHAR:     XOR A                     ;RETURN ZERO	;RETURN ZERO
+515)   0361 C9          		               RET	;
+531)   0362 F5          		RSRXRD:        PUSH AF	;
+532)   0363 DB 25       		RSRXLP:        IN A, (LSR)               ; fetch the control register	; fetch the control register
+533)   0365 CB 47       		               BIT 0, A                  ; bit will be set if UART has data	; bit will be set if UART has data
+534)   0367 28 FA       		               JR Z, RSRXLP	;
+535)   0369 F1          		RSRXEX:        POP AF	;
+536)   036A C9          		               RET	;
+554)   036B DB 25       		RS_KEYRD:      IN A, (LSR)               ; fetch the conrtol register	; fetch the conrtol register
+555)   036D CB 47       		               BIT 0, A                  ; bit will be set if UART has data	; bit will be set if UART has data
+556)   036F C9          		               RET	;
+559)   0370 F5          		SHLCD: PUSH AF	;
+560)   0371 F1          		       POP AF	;
+561)   0372 C9          		       RET	;
+575)   0373 F5          		RS_NEWLINE:    PUSH AF	;
+576)   0374 3E 0D       		               LD A,13	;
+577)   0376 CD 04 03    		               CALL RS_TX	;
+578)   0379 3E 0A       		               LD A,10	;
+579)   037B CD 04 03    		               CALL RS_TX	;
+580)   037E F1          		               POP AF	;
+581)   037F C9          		               RET	;
+598)   0380 F5          		CHKERR:        PUSH AF	;
+599)   0381 E5          		               PUSH HL	;
+600)   0382 C5          		               PUSH BC	;
+601)   0383 DB 25       		               IN A, (LSR)               ;FETCH LINE STATUS REGISTER	;FETCH LINE STATUS REGISTER
+602)   0385 CB 67       		               BIT 4, A	;
+603)   0387 28 04       		               JR Z, LBLPE	;
+604)   0389 3E 42       		               LD A, 'B'                 ;BREAK	;BREAK
+605)   038B 18 1A       		               JR EXIT	;
+606)   038D CB 57       		LBLPE:         BIT 2, A	;
+607)   038F 28 04       		               JR Z, LBLFE	;
+608)   0391 3E 50       		               LD A, 'P'                 ;PARITY	;PARITY
+609)   0393 18 12       		               JR EXIT	;
+610)   0395 CB 5F       		LBLFE:         BIT 3, A	;
+611)   0397 28 04       		               JR Z, LBLOE	;
+612)   0399 3E 46       		               LD A, 'F'                 ;FRAME	;FRAME
+613)   039B 18 0A       		               JR EXIT	;
+614)   039D CB 4F       		LBLOE:         BIT 1, A	;
+615)   039F 28 04       		               JR Z, LBLNE	;
+616)   03A1 3E 4F       		               LD A, 'O'                 ;OVERRUN	;OVERRUN
+617)   03A3 18 02       		               JR EXIT	;
+618)   03A5 3E 4E       		LBLNE:         LD A, 'N'                 ;NO ERROR	;NO ERROR
+619)   03A7 21 05 E2    		EXIT:          LD HL, SERERR	;
+620)   03AA 77          		               LD (HL), A	;
+621)   03AB C1          		               POP BC	;
+622)   03AC E1          		               POP HL	;
+623)   03AD F1          		               POP AF	;
+624)   03AE C9          		               RET	;
+764)   03AF ED 44       		DELAYABIT: NEG        ;8 CLOCK CYCLES	;8 CLOCK CYCLES
+765)   03B1 ED 44       		 NEG	;
+766)   03B3 ED 44       		 NEG	;
+767)   03B5 ED 44       		 NEG	;
+768)   03B7 ED 44       		 NEG	;
+769)   03B9 ED 44       		 NEG	;
+770)   03BB ED 44       		 NEG	;
+771)   03BD ED 44       		 NEG	;
+772)   03BF C9          		 RET	;
+791)   03C0 D3 40       		SND_OUT: OUT (DEVSND), A      ;SEND TO SOUND	;SEND TO SOUND
+807)   03C2 CD AF 03    		 CALL DELAYABIT	;
+808)   03C5 C9          		 RET	;
+825)   03C6 3E 9F       		SND_MUTEALL: LD A, $9F       ;MUTE CHANNEL 0	;MUTE CHANNEL 0
+826)   03C8 CD C0 03    		 CALL SND_OUT	;
+827)   03CB 3E BF       		 LD A, $BF        ;MUTE CHANNEL 1	;MUTE CHANNEL 1
+828)   03CD CD C0 03    		 CALL SND_OUT	;
+829)   03D0 3E DF       		 LD A, $DF        ;MUTE CHANNEL 2	;MUTE CHANNEL 2
+830)   03D2 CD C0 03    		 CALL SND_OUT	;
+831)   03D5 3E FF       		 LD A, $FF        ;MUTE CHANNEL NOISE	;MUTE CHANNEL NOISE
+832)   03D7 CD C0 03    		 CALL SND_OUT	;
+833)   03DA C9          		 RET	;
+852)   03DB CD C6 03    		SND_INIT: CALL SND_MUTEALL	;
+853)   03DE AF          		 XOR A	;
+854)   03DF 32 9C E2    		 LD (CHANST), A	;
+855)   03E2 AF          		SND_CLRDAT: XOR A	;
+856)   03E3 21 90 E2    		 LD HL, CHANDATA	;
+857)   03E6 77          		 LD (HL), A	;
+858)   03E7 54          		 LD D, H	;
+859)   03E8 5D          		 LD E, L	;
+860)   03E9 13          		 INC DE	;
+861)   03EA 01 0B 00    		 LD BC, 11	;
+862)   03ED ED B0       		 LDIR	;
+863)   03EF C9          		 RET	;
+889)   03F0 F5          		SND_NOTE:  PUSH AF	;
+890)   03F1 C5          		           PUSH BC	;
+891)   03F2 E5          		           PUSH HL             	;
+894)   03F3 E6 03       		           AND $03             ; Keep channel 0-3	; Keep channel 0-3
+895)   03F5 07          		           RLCA	;
+896)   03F6 07          		           RLCA	;
+897)   03F7 07          		           RLCA	;
+898)   03F8 07          		           RLCA	;
+899)   03F9 07          		           RLCA                ; Channel is now at bits 6 and 5	; Channel is now at bits 6 and 5
+900)   03FA F6 80       		           OR $80              ; Force Bit 7 to 1 (SN76489 Latch Command)	; Force Bit 7 to 1 (SN76489 Latch Command)
+901)   03FC 47          		           LD B, A             ; Save this base command byte in B	; Save this base command byte in B
+904)   03FD 7D          		           LD A, L	;
+905)   03FE E6 0F       		           AND $0F             ; Keep lowest 4 bits	; Keep lowest 4 bits
+906)   0400 B0          		           OR B                ; Merge with channel and Latch command flag	; Merge with channel and Latch command flag
+907)   0401 CD C0 03    		           CALL SND_OUT        ; Send 1st Byte (1 C1 C0 0 D3 D2 D1 D0)	; Send 1st Byte (1 C1 C0 0 D3 D2 D1 D0)
+911)   0404 E1          		           POP HL              ; Retrieve HL to read original value	; Retrieve HL to read original value
+912)   0405 E5          		           PUSH HL             ; Keep it pushed to satisfy "Preserved" constraint	; Keep it pushed to satisfy "Preserved" constraint
+914)   0406 CB 3C       		           SRL H               ; Shift HL right by 4 bits	; Shift HL right by 4 bits
+915)   0408 CB 1D       		           RR L	;
+916)   040A CB 3C       		           SRL H	;
+917)   040C CB 1D       		           RR L	;
+918)   040E CB 3C       		           SRL H	;
+919)   0410 CB 1D       		           RR L	;
+920)   0412 CB 3C       		           SRL H	;
+921)   0414 CB 1D       		           RR L                ; L now holds the upper 6 bits in its lower 6 slots	; L now holds the upper 6 bits in its lower 6 slots
+923)   0416 7D          		           LD A, L	;
+924)   0417 E6 3F       		           AND $3F             ; Ensure bits 6 and 7 are 0 (Bit 7 must be 0)	; Ensure bits 6 and 7 are 0 (Bit 7 must be 0)
+925)   0419 CD C0 03    		           CALL SND_OUT        ; Send 2nd Byte (0 0 D9 D8 D7 D6 D5 D4)	; Send 2nd Byte (0 0 D9 D8 D7 D6 D5 D4)
+927)   041C E1          		           POP HL	;
+928)   041D C1          		           POP BC	;
+929)   041E F1          		           POP AF	;
+930)   041F C9          		           RET	;
+949)   0420 F5          		SND_DOBEEP: PUSH AF	;
+950)   0421 C5          		       PUSH BC	;
+951)   0422 3E 02       		 LD A, DEFCHN	;
+952)   0424 0E 00       		 LD C, SNDVOLHI	;
+953)   0426 CD 4D 04    		 CALL SND_SETVOLUME	;
+954)   0429 3E 02       		 LD A, DEFCHN	;
+955)   042B CD F0 03    		 CALL SND_NOTE	;
+956)   042E C1          		 POP BC	;
+957)   042F CD A0 05    		 CALL DELAYMILI	;
+958)   0432 3E 02       		 LD A, DEFCHN	;
+959)   0434 0E 04       		 LD C, SNDMUTE	;
+960)   0436 CD 4D 04    		 CALL SND_SETVOLUME	;
+961)   0439 F1          		 POP AF	;
+962)   043A C9          		 RET	;
+979)   043B 21 9F 00    		SND_BEEP: LD HL, nG4       ;NOTE G4 ON CHANNEL2	;NOTE G4 ON CHANNEL2
+980)   043E 06 A0       		       LD B, 160	;
+981)   0440 CD 20 04    		 CALL SND_DOBEEP	;
+982)   0443 C9          		 RET	;
+999)   0444 21 35 00    		SND_BEEP2: LD HL, nD6       ;NOTE D6 ON CHANNEL2	;NOTE D6 ON CHANNEL2
+1000)   0447 06 3C       		       LD B, 60	;
+1001)   0449 CD 20 04    		 CALL SND_DOBEEP	;
+1002)   044C C9          		 RET	;
+1022)   044D F5          		SND_SETVOLUME: PUSH AF	;
+1023)   044E C5          		 PUSH BC	;
+1024)   044F D5          		 PUSH DE	;
+1025)   0450 07          		 RLCA         ;DOUBLE CHANNEL 0-3 --> 0,2,4,6	;DOUBLE CHANNEL 0-3 --> 0,2,4,6
+1026)   0451 3C          		 INC A         ;E=A+1	;E=A+1
+1027)   0452 5F          		 LD E, A        ;SAVE CHANNEL INFO	;SAVE CHANNEL INFO
+1028)   0453 79          		 LD A, C	;
+1029)   0454 FE 04       		 CP SNDMUTE	;
+1030)   0456 3E 0F       		 LD A, $F	;
+1031)   0458 28 09       		 JR Z, SV_DOIT        ;SNDMUTE=4 MEANS NO VOLUME = MUTE	;SNDMUTE=4 MEANS NO VOLUME = MUTE
+1032)   045A 3E 01       		 LD A, 1        ;VOLUME 0-3 --> 1,2,4,8 SET THE CORRESPONDING BIT 0-3	;VOLUME 0-3 --> 1,2,4,8 SET THE CORRESPONDING BIT 0-3
+1033)   045C 0C          		 INC C	;
+1034)   045D 0D          		SV_AGN: DEC C	;
+1035)   045E 28 03       		 JR Z, SV_DOIT	;
+1036)   0460 07          		 RLCA	;
+1037)   0461 18 FA       		 JR SV_AGN	;
+1038)   0463 57          		SV_DOIT: LD D, A       ;D THE VOLUME , E THE CHANNEL 1&CCC&VVVV	;D THE VOLUME , E THE CHANNEL 1&CCC&VVVV
+1039)   0464 3E 80       		 LD A, $80	;
+1040)   0466 CB 03       		 RLC E	;
+1041)   0468 CB 03       		 RLC E	;
+1042)   046A CB 03       		 RLC E	;
+1043)   046C CB 03       		 RLC E	;
+1044)   046E B2          		 OR D	;
+1045)   046F B3          		 OR E	;
+1046)   0470 CD C0 03    		 CALL SND_OUT 	;
+1047)   0473 D1          		 POP DE 	;
+1048)   0474 C1          		 POP BC      ;SET THE VOLUME	;SET THE VOLUME
+1049)   0475 F1          		 POP AF	;
+1050)   0476 C9          		 RET	;
+1069)   0477 F5          		SND_DISABLE: PUSH AF	;
+1070)   0478 CD A0 04    		 CALL SND_GETCHMASK	;
+1071)   047B 47          		 LD B, A	;
+1072)   047C 3A 9C E2    		 LD A, (CHANST)	;
+1073)   047F B0          		 OR B	;
+1074)   0480 32 9C E2    		 LD (CHANST), A	;
+1075)   0483 F1          		 POP AF	;
+1076)   0484 0E 04       		 LD C, SNDMUTE	;
+1077)   0486 CD 4D 04    		 CALL SND_SETVOLUME	;
+1078)   0489 C9          		 RET	;
+1097)   048A F5          		SND_ENABLE: PUSH AF	;
+1098)   048B CD A0 04    		 CALL SND_GETCHMASK	;
+1099)   048E ED 44       		 NEG	;
+1100)   0490 3D          		 DEC A	;
+1101)   0491 47          		 LD B, A	;
+1102)   0492 3A 9C E2    		 LD A, (CHANST)	;
+1103)   0495 A0          		 AND B	;
+1104)   0496 32 9C E2    		 LD (CHANST), A	;
+1105)   0499 F1          		 POP AF	;
+1106)   049A 0E 00       		 LD C, SNDVOLHI        ;TODO: KEEP RECORD OF THE VOLUME IN EACH CHANNEL	;TODO: KEEP RECORD OF THE VOLUME IN EACH CHANNEL
+1107)   049C CD 4D 04    		 CALL SND_SETVOLUME	;
+1108)   049F C9          		 RET	;
+1126)   04A0 3C          		SND_GETCHMASK: INC A	;
+1127)   04A1 4F          		 LD C, A	;
+1128)   04A2 AF          		 XOR A	;
+1129)   04A3 3C          		 INC A	;
+1130)   04A4 0D          		GMCAGN: DEC C	;
+1131)   04A5 C8          		 RET Z	;
+1132)   04A6 07          		 RLCA	;
+1133)   04A7 18 FB       		 JR GMCAGN	;
+1157)   04A9 FD 21 90 E2 		   LD IY, CHANDATA     ; IY points to current data address array	; IY points to current data address array
+1158)   04AD DD 21 98 E2 		   LD IX, CHANDEL      ; IX points to duration array	; IX points to duration array
+1159)   04B1 0E 00       		   LD C, 0             ; Start with Channel 0	; Start with Channel 0
+1160)   04B3 06 00       		   LD B, 0	;
+1162)   04B5 C5          		   PUSH BC	;
+1164)   04B6 FD 6E 00    		   LD L, (IY+0)	;
+1165)   04B9 FD 66 01    		   LD H, (IY+1)	;
+1167)   04BC 7C          		   LD A, H	;
+1168)   04BD B5          		   OR L	;
+1169)   04BE 28 06       		   JR Z, NEXT_CHANNEL	;
+1171)   04C0 CD D6 04    		   CALL PROCESS_CHANNEL	;
+1172)   04C3 C1          		   POP BC	;
+1173)   04C4 04          		   INC B	;
+1174)   04C5 C5          		   PUSH BC	;
+1177)   04C6 C1          		   POP BC	;
+1178)   04C7 FD 23       		   INC IY	;
+1179)   04C9 FD 23       		   INC IY              ; Advance CHANDATA by 2	; Advance CHANDATA by 2
+1180)   04CB DD 23       		   INC IX              ; Advance CHANDEL by 1	; Advance CHANDEL by 1
+1181)   04CD 0C          		   INC C	;
+1182)   04CE 79          		   LD A, C	;
+1183)   04CF FE 04       		   CP 4	;
+1184)   04D1 20 E2       		   JR NZ, PLAYER_LOOP	;
+1185)   04D3 78          		   LD A,B	;
+1186)   04D4 B7          		   OR A  ;ZF IF NO CHANNEL IS PLAYING CHECK TO STOP	;ZF IF NO CHANNEL IS PLAYING CHECK TO STOP
+1187)   04D5 C9          		   RET	;
+1195)   04D6 DD 7E 00    		   LD A, (IX+0)        	;
+1196)   04D9 B7          		   OR A	;
+1197)   04DA 28 05       		   JR Z, FETCH_NEXT	;
+1198)   04DC 3D          		   DEC A               	;
+1199)   04DD DD 77 00    		   LD (IX+0), A        	;
+1200)   04E0 C0          		   RET NZ              ; Return immediately if note is still sustaining. 	; Return immediately if note is still sustaining.
+1204)   04E1 7E          		   LD A, (HL)	;
+1205)   04E2 FE 09       		   CP $09              	;
+1206)   04E4 28 26       		   JR Z, HANDLE_COMMAND	;
+1209)   04E6 5F          		   LD E, A             	;
+1210)   04E7 23          		   INC HL	;
+1211)   04E8 E5          		   PUSH HL	;
+1212)   04E9 66          		   LD H, (HL)          	;
+1213)   04EA 6B          		   LD L, E            	;
+1215)   04EB 59          		   LD E,C 	;
+1216)   04EC 79          		   LD A, C ;CHANNEL NO	;CHANNEL NO
+1217)   04ED 0E 00       		   LD C, SNDVOLHI  ; TODO SAVE LAST VOLUME OF EACH CHANNEL	; TODO SAVE LAST VOLUME OF EACH CHANNEL
+1218)   04EF CD 4D 04    		   CALL SND_SETVOLUME 	;
+1219)   04F2 4B          		   LD C,E	;
+1222)   04F3 FD E5       		   PUSH IY             ; Protect IY array pointer from hardware corruption	; Protect IY array pointer from hardware corruption
+1223)   04F5 DD E5       		   PUSH IX             ; Protect IX duration pointer from hardware corruption	; Protect IX duration pointer from hardware corruption
+1224)   04F7 CD F0 03    		   CALL SND_NOTE       	;
+1225)   04FA DD E1       		   POP IX	;
+1226)   04FC FD E1       		   POP IY	;
+1228)   04FE E1          		   POP HL 	;
+1229)   04FF 23          		   INC HL    	;
+1231)   0500 7E          		   LD A, (HL)	;
+1232)   0501 DD 77 00    		   LD (IX+0), A        	;
+1233)   0504 23          		   INC HL	;
+1236)   0505 FD 75 00    		   LD (IY+0), L	;
+1237)   0508 FD 74 01    		   LD (IY+1), H	;
+1238)   050B C9          		   RET	;
+1242)   050C 23          		   INC HL	;
+1243)   050D 7E          		   LD A, (HL)          	;
+1244)   050E 23          		   INC HL	;
+1246)   050F FE 09       		   CP $09              ; nEND	; nEND
+1247)   0511 28 09       		   JR Z, CMD_END	;
+1248)   0513 FE 08       		   CP $08              ; nPAUSE	; nPAUSE
+1249)   0515 28 13       		   JR Z, CMD_PAUSE	;
+1250)   0517 FE 07       		   CP $07              ; nVOLUME	; nVOLUME
+1251)   0519 28 1F       		   JR Z, CMD_VOLUME	;
+1252)   051B C9          		   RET                 	;
+1255)   051C 21 00 00    		   LD HL, 0	;
+1256)   051F FD 75 00    		   LD (IY+0), L        ; Save the deactivated state immediately	; Save the deactivated state immediately
+1257)   0522 FD 74 01    		   LD (IY+1), H	;
+1258)   0525 79          		   LD A, C	;
+1259)   0526 CD 55 05    		   CALL APPL_MUTE	;
+1260)   0529 C9          		   RET	;
+1263)   052A 79          		   LD A, C	;
+1264)   052B CD 55 05    		   CALL APPL_MUTE	;
+1265)   052E 7E          		   LD A, (HL)	;
+1266)   052F DD 77 00    		   LD (IX+0), A	;
+1267)   0532 23          		   INC HL	;
+1270)   0533 FD 75 00    		   LD (IY+0), L	;
+1271)   0536 FD 74 01    		   LD (IY+1), H	;
+1272)   0539 C9          		   RET	;
+1275)   053A 7E          		   LD A, (HL)          	;
+1276)   053B 23          		   INC HL	;
+1278)   053C E5          		   PUSH HL	;
+1279)   053D 47          		   LD B, A             	;
+1280)   053E 79          		   LD A, C             	;
+1281)   053F 07          		   RLCA	;
+1282)   0540 07          		   RLCA	;
+1283)   0541 07          		   RLCA	;
+1284)   0542 07          		   RLCA	;
+1285)   0543 07          		   RLCA                	;
+1286)   0544 E6 60       		   AND 01100000b       	;
+1287)   0546 B0          		   OR B                	;
+1288)   0547 FD E5       		   PUSH IY	;
+1289)   0549 DD E5       		   PUSH IX	;
+1290)   054B CD C0 03    		   CALL SND_OUT        	;
+1291)   054E DD E1       		   POP IX	;
+1292)   0550 FD E1       		   POP IY	;
+1293)   0552 E1          		   POP HL	;
+1295)   0553 18 8C       		   JR FETCH_NEXT	;
+1301)   0555 07          		   RLCA	;
+1302)   0556 07          		   RLCA	;
+1303)   0557 07          		   RLCA	;
+1304)   0558 07          		   RLCA	;
+1305)   0559 07          		   RLCA                ; Shift channel index into bits 6 & 5	; Shift channel index into bits 6 & 5
+1306)   055A E6 60       		   AND 01100000b	;
+1307)   055C F6 04       		   OR SNDMUTE          ; Combine with attenuation mute bit pattern (%1xx11111)	; Combine with attenuation mute bit pattern (%1xx11111)
+1308)   055E C3 C0 03    		   JP SND_OUT          ; Deliver packet directly to hardware register	; Deliver packet directly to hardware register
+1352)   0561 00          		m18: nop         ; 4 cycles	; 4 cycles
+1353)   0562 00          		 nop         ; 4 cycles	; 4 cycles
+1354)   0563 00          		m16:    nop         ; 4 cycles	; 4 cycles
+1355)   0564 00          		      nop         ; 4 cycles	; 4 cycles
+1356)   0565 00          		      nop         ; 4 cycles	; 4 cycles
+1357)   0566 00          		m14:    nop         ; 4 cycles	; 4 cycles
+1358)   0567 00          		 nop         ; 4 cycles	; 4 cycles
+1359)   0568 00          		m12:    nop         ; 4 cycles	; 4 cycles
+1360)   0569 00          		      nop         ; 4 cycles	; 4 cycles
+1361)   056A 00          		      nop         ; 4 cycles	; 4 cycles
+1362)   056B 00          		m10:    nop         ; 4 cycles	; 4 cycles
+1363)   056C 00          		      nop         ; 4 cycles	; 4 cycles
+1364)   056D 00          		m8:    nop         ; 4 cycles	; 4 cycles
+1365)   056E 00          		      nop         ; 4 cycles	; 4 cycles
+1366)   056F 00          		    nop         ; 4 cycles	; 4 cycles
+1367)   0570 00          		m6:     nop         ; 4 cycles	; 4 cycles
+1368)   0571 00          		    nop         ; 4 cycles	; 4 cycles
+1369)   0572 00          		m4: nop         ; 4 cycles	; 4 cycles
+1370)   0573 00          		     nop         ; 4 cycles	; 4 cycles
+1371)   0574 00          		      nop         ; 4 cycles	; 4 cycles
+1372)   0575 C3 9D 05    		 JP DM3CONT	;
+1378)   0578 00 14 13 12 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
+1378)   057C 12 11 10 10 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
+1378)   0580 0D 0D 0B 0B 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
+1378)   0584 0B 08 06 06 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
+1378)   0588 03 03 01 00 		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
+1378)   058C 00          		DMHELPIDX: DB 0,20,19,18,18,17,16,16,13,13,11,11,11,08,06,06,03,03,01,00,00 ;FIXED FOR DELAYS 	;FIXED FOR DELAYS
+1382)   058D DB 80       		DELAY5MICS: IN A, (128)         ; THE CPU SPEED IN MHZ e.g. 12	; THE CPU SPEED IN MHZ e.g. 12
+1383)   058F 21 78 05    		 LD HL,DMHELPIDX	;
+1384)   0592 5F          		 LD E,A	;
+1385)   0593 16 00       		 LD D,0	;
+1386)   0595 19          		 ADD HL,DE	;
+1387)   0596 7E          		 LD A,(HL)	;
+1388)   0597 5F          		 LD E,A	;
+1389)   0598 21 61 05    		 LD HL,DELAYRTN	;
+1390)   059B 19          		 ADD HL,DE	;
+1391)   059C E9          		DM3AGN: JP (HL)	;
+1392)   059D 10 FD       		DM3CONT: DJNZ DM3AGN	;
+1393)   059F C9          		 RET	;
+1402)   05A0 C5          		NXTMS: PUSH BC	;
+1404)   05A1 06 BE       		 LD B,950/5  ;FIX SHOULD BE 1000	;FIX SHOULD BE 1000
+1405)   05A3 CD 8D 05    		 CALL DELAY5MICS	;
+1406)   05A6 C1          		 POP BC	;
+1407)   05A7 10 F7       		 DJNZ NXTMS	;
+1411)   05A9 C9          		 RET	;
+1416)   05AA C5          		DELAYSEC: PUSH BC	;
+1417)   05AB 06 FA       		 LD B,250	;
+1418)   05AD CD A0 05    		 CALL DELAYMILI	;
+1419)   05B0 06 FA       		 LD B,250	;
+1420)   05B2 CD A0 05    		 CALL DELAYMILI	;
+1421)   05B5 06 FA       		 LD B,250	;
+1422)   05B7 CD A0 05    		 CALL DELAYMILI	;
+1423)   05BA 06 FA       		 LD B,250	;
+1424)   05BC CD A0 05    		 CALL DELAYMILI	;
+1425)   05BF C1          		 POP BC	;
+1426)   05C0 10 E8       		 DJNZ DELAYSEC	;
+1427)   05C2 C9          		 RET	;
+1433)   05C3 F5          		OUTASC: PUSH AF	;
+1434)   05C4 D5          		 PUSH DE	;
+1435)   05C5 CD F8 05    		 CALL B2Bcd	;
+1436)   05C8 D1          		 POP DE	;
+1437)   05C9 CD 1E 06    		 CALL BCD2HA	;
+1438)   05CC F1          		 POP AF	;
+1439)   05CD C9          		 RET	;
+1453)   05CE B7          		BCD2BN: OR A	;
+1454)   05CF 47          		 LD B, A	;
+1455)   05D0 E6 F0       		 AND $F0	;
+1456)   05D2 0F          		 RRCA	;
+1457)   05D3 4F          		 LD C, A	;
+1458)   05D4 0F          		 RRCA	;
+1459)   05D5 0F          		 RRCA	;
+1460)   05D6 81          		 ADD A, C	;
+1461)   05D7 4F          		 LD C, A	;
+1462)   05D8 78          		 LD A, B	;
+1463)   05D9 E6 0F       		 AND $0F	;
+1464)   05DB 81          		 ADD A, C	;
+1465)   05DC C9          		 RET	;
+1480)   05DD 26 FF       		BN2BCD: LD H, $FF	;
+1481)   05DF 24          		D100LP: INC H	;
+1482)   05E0 D6 64       		 SUB 100	;
+1483)   05E2 30 FB       		 JR NC, D100LP	;
+1484)   05E4 C6 64       		 ADD A, 100	;
+1485)   05E6 2E FF       		 LD L, $FF	;
+1486)   05E8 2C          		D10LP: INC L	;
+1487)   05E9 D6 0A       		 SUB 10	;
+1488)   05EB 30 FB       		 JR NC, D10LP	;
+1489)   05ED C6 0A       		 ADD A, 10	;
+1490)   05EF 4F          		 LD C, A	;
+1491)   05F0 7D          		 LD A, L	;
+1492)   05F1 07          		 RLCA	;
+1493)   05F2 07          		 RLCA	;
+1494)   05F3 07          		 RLCA	;
+1495)   05F4 07          		 RLCA	;
+1496)   05F5 B1          		 OR C	;
+1497)   05F6 6F          		 LD L, A	;
+1498)   05F7 C9          		 RET	;
+1512)   05F8 01 00 10    		 LD BC, 16 * 256 + 0       ; handle 16 bits, one bit per iteration	; handle 16 bits, one bit per iteration
+1513)   05FB 11 00 00    		 LD DE, 0	;
+1515)   05FE 29          		 ADD HL, HL	;
+1516)   05FF 7B          		 LD A, E	;
+1517)   0600 8F          		 ADC A, A	;
+1518)   0601 27          		 DAA	;
+1519)   0602 5F          		 LD E, A	;
+1520)   0603 7A          		 LD A, D	;
+1521)   0604 8F          		 ADC A, A	;
+1522)   0605 27          		 DAA	;
+1523)   0606 57          		 LD D, A	;
+1524)   0607 79          		 LD A, C	;
+1525)   0608 8F          		 ADC A, A	;
+1526)   0609 27          		 DAA	;
+1527)   060A 4F          		 LD C, A	;
+1528)   060B 10 F1       		 DJNZ cvtLp	;
+1529)   060D EB          		 EX DE, HL	;
+1530)   060E C9          		 RET	;
+1544)   060F B7          		BCD2BN: OR A	;
+1545)   0610 47          		 LD B, A	;
+1546)   0611 E6 F0       		 AND $F0	;
+1547)   0613 0F          		 RRCA	;
+1548)   0614 4F          		 LD C, A	;
+1549)   0615 0F          		 RRCA	;
+1550)   0616 0F          		 RRCA	;
+1551)   0617 81          		 ADD A, C	;
+1552)   0618 4F          		 LD C, A	;
+1553)   0619 78          		 LD A, B	;
+1554)   061A E6 0F       		 AND $0F	;
+1555)   061C 81          		 ADD A, C	;
+1556)   061D C9          		 RET	;
+1568)   061E 79          		 LD A, C	;
+1569)   061F CD 4B 06    		 CALL cvtUN	;
+1570)   0622 79          		 LD A, C	;
+1571)   0623 CD 4F 06    		 CALL cvtLN	;
+1572)   0626 7C          		 LD A, H	;
+1573)   0627 CD 4B 06    		 CALL cvtUN	;
+1574)   062A 7C          		 LD A, H	;
+1575)   062B CD 4F 06    		 CALL cvtLN	;
+1576)   062E 7D          		 LD A, L	;
+1577)   062F CD 4B 06    		 CALL cvtUN	;
+1578)   0632 7D          		 LD A, L	;
+1579)   0633 18 1A       		 JR cvtLN	;
+1581)   0635 1F          		 RRA         ; move upper nibble into lower nibble	; move upper nibble into lower nibble
+1582)   0636 1F          		 RRA	;
+1583)   0637 1F          		 RRA	;
+1584)   0638 1F          		 RRA	;
+1586)   0639 E6 0F       		 AND 0Fh        ; isolate lower nibble	; isolate lower nibble
+1587)   063B C6 90       		 ADD A, 90h        ; old trick	; old trick
+1588)   063D 27          		 DAA         ; for converting	; for converting
+1589)   063E CE 40       		 ADC A, 40h        ; one nibble	; one nibble
+1590)   0640 27          		 DAA         ; to hex ASCII	; to hex ASCII
+1591)   0641 12          		 LD (DE), A	;
+1592)   0642 13          		 INC DE	;
+1593)   0643 C9          		 RET	;
+1605)   0644 7D          		 LD A, L	;
+1606)   0645 CD 35 06    		 CALL cvtUN	;
+1607)   0648 7D          		 LD A, L	;
+1608)   0649 18 EE       		 JR cvtLN	;
+1610)   064B 1F          		 RRA         ; move upper nibble into lower nibble	; move upper nibble into lower nibble
+1611)   064C 1F          		 RRA	;
+1612)   064D 1F          		 RRA	;
+1613)   064E 1F          		 RRA	;
+1615)   064F E6 0F       		 AND 0Fh        ; isolate lower nibble	; isolate lower nibble
+1616)   0651 C6 90       		 ADD A, 90h        ; old trick	; old trick
+1617)   0653 27          		 DAA         ; for converting	; for converting
+1618)   0654 CE 40       		 ADC A, 40h        ; one nibble	; one nibble
+1619)   0656 27          		 DAA         ; to hex ASCII	; to hex ASCII
+1620)   0657 12          		 LD (DE), A	;
+1621)   0658 13          		 INC DE	;
+1622)   0659 C9          		 RET	;
+1653)   065A 26 00       		@B2D8: LD H, 0	;
+1654)   065C 6F          		 LD L, A	;
+1655)   065D 1E 00       		@B2D16: LD E, 0	;
+1656)   065F 16 00       		@B2D24: LD D, 0	;
+1657)   0661 01 00 00    		@B2D32: LD BC, 0	;
+1658)   0664 DD 21 00 00 		@B2D48: LD IX, 0        ; zero all non-used bits	; zero all non-used bits
+1659)   0668 22 2E E2    		@B2D64: LD (B2DINV), HL	;
+1660)   066B ED 53 30 E2 		 LD (B2DINV + 2), DE	;
+1661)   066F ED 43 32 E2 		 LD (B2DINV + 4), BC	;
+1662)   0673 DD 22 34 E2 		 LD (B2DINV + 6), IX       ; place full 64-bit input value in buffer	; place full 64-bit input value in buffer
+1663)   0677 21 36 E2    		 LD HL, B2DBUF	;
+1664)   067A 11 37 E2    		 LD DE, B2DBUF + 1	;
+1665)   067D 36 20       		 LD (HL), ' '	;
+1667)   067F 01 12 00    		 LD BC, 18	;
+1668)   0682 ED B0       		 LDIR         ; fill 1st 19 bytes of buffer with spaces	; fill 1st 19 bytes of buffer with spaces
+1669)   0684 ED 43 49 E2 		 LD (B2DEND - 1), BC       ;set BCD value to "0" & place terminating 0	;set BCD value to "0" & place terminating 0
+1670)   0688 1E 01       		 LD E, 1        ; no. of bytes in BCD value	; no. of bytes in BCD value
+1671)   068A 21 36 E2    		 LD HL, B2DINV + 8       ; (address MSB input)+1	; (address MSB input)+1
+1672)   068D 01 09 09    		 LD BC, 0x0909	;
+1673)   0690 AF          		 XOR A	;
+1674)   0691 05          		B2DSKP0: DEC B	;
+1675)   0692 28 29       		 JR Z, B2DSIZ        ; all 0: continue with postprocessing	; all 0: continue with postprocessing
+1676)   0694 2B          		 DEC HL	;
+1677)   0695 B6          		 OR (HL)        ; find first byte <>0	; find first byte <>0
+1678)   0696 28 F9       		 JR Z, B2DSKP0	;
+1679)   0698 0D          		B2DFND1: DEC C	;
+1680)   0699 17          		 RLA	;
+1681)   069A 30 FC       		 JR NC, B2DFND1        ; determine no. of most significant 1-bit	; determine no. of most significant 1-bit
+1682)   069C 1F          		 RRA	;
+1683)   069D 57          		 LD D, A        ; byte from binary input value	; byte from binary input value
+1684)   069E E5          		B2DLUS2: PUSH HL	;
+1685)   069F C5          		 PUSH BC	;
+1686)   06A0 21 49 E2    		B2DLUS1: LD HL, B2DEND - 1      ; address LSB of BCD value	; address LSB of BCD value
+1687)   06A3 43          		 LD B, E        ; current length of BCD value in bytes	; current length of BCD value in bytes
+1688)   06A4 CB 12       		 RL D         ; highest bit from input value -> carry	; highest bit from input value -> carry
+1689)   06A6 7E          		B2DLUS0: LD A, (HL)	;
+1690)   06A7 8F          		 ADC A, A	;
+1691)   06A8 27          		 DAA	;
+1692)   06A9 77          		 LD (HL), A        ; double 1 BCD byte from intermediate result	; double 1 BCD byte from intermediate result
+1693)   06AA 2B          		 DEC HL	;
+1694)   06AB 10 F9       		 DJNZ B2DLUS0        ; and go on to double entire BCD value (+carry!)	; and go on to double entire BCD value (+carry!)
+1695)   06AD 30 03       		 JR NC, B2DNXT	;
+1696)   06AF 1C          		 INC E         ; carry at MSB -> BCD value grew 1 byte larger	; carry at MSB -> BCD value grew 1 byte larger
+1697)   06B0 36 01       		 LD (HL), 1        ; initialize new MSB of BCD value	; initialize new MSB of BCD value
+1698)   06B2 0D          		B2DNXT: DEC C	;
+1699)   06B3 20 EB       		 JR NZ, B2DLUS1        ; repeat for remaining bits from 1 input byte	; repeat for remaining bits from 1 input byte
+1700)   06B5 C1          		 POP BC         ; no. of remaining bytes in input value	; no. of remaining bytes in input value
+1701)   06B6 0E 08       		 LD C, 8        ; reset bit-counter	; reset bit-counter
+1702)   06B8 E1          		 POP HL         ; pointer to byte from input value	; pointer to byte from input value
+1703)   06B9 2B          		 DEC HL	;
+1704)   06BA 56          		 LD D, (HL)        ; get next group of 8 bits	; get next group of 8 bits
+1705)   06BB 10 E1       		 DJNZ B2DLUS2        ; and repeat until last byte from input value	; and repeat until last byte from input value
+1706)   06BD 21 4A E2    		B2DSIZ: LD HL, B2DEND        ; address of terminating 0	; address of terminating 0
+1707)   06C0 4B          		 LD C, E        ; size of BCD value in bytes	; size of BCD value in bytes
+1708)   06C1 B7          		 OR A	;
+1709)   06C2 ED 42       		 SBC HL, BC        ; calculate address of MSB BCD	; calculate address of MSB BCD
+1710)   06C4 54          		 LD D, H	;
+1711)   06C5 5D          		 LD E, L	;
+1712)   06C6 ED 42       		 SBC HL, BC	;
+1713)   06C8 EB          		 EX DE, HL        ; HL=address BCD value, DE=start of decimal value	; HL=address BCD value, DE=start of decimal value
+1714)   06C9 41          		 LD B, C        ; no. of bytes BCD	; no. of bytes BCD
+1715)   06CA CB 21       		 SLA C         ; no. of bytes decimal (possibly 1 too high)	; no. of bytes decimal (possibly 1 too high)
+1716)   06CC 3E 30       		 LD A, '0'	;
+1717)   06CE ED 6F       		 RLD         ; shift bits 4-7 of (HL) into bit 0-3 of A	; shift bits 4-7 of (HL) into bit 0-3 of A
+1718)   06D0 FE 30       		 CP '0'         ; (HL) was > 9h?	; (HL) was > 9h?
+1719)   06D2 20 06       		 JR NZ, B2DEXPH        ; if yes, start with recording high digit	; if yes, start with recording high digit
+1720)   06D4 0D          		 DEC C         ; correct number of decimals	; correct number of decimals
+1721)   06D5 13          		 INC DE         ; correct start address	; correct start address
+1722)   06D6 18 04       		 JR B2DEXPL        ; continue with converting low digit	; continue with converting low digit
+1723)   06D8 ED 6F       		B2DEXP: RLD         ; shift high digit (HL) into low digit of A	; shift high digit (HL) into low digit of A
+1724)   06DA 12          		B2DEXPH: LD (DE), A       ; record resulting ASCII-code	; record resulting ASCII-code
+1725)   06DB 13          		 INC DE	;
+1726)   06DC ED 6F       		B2DEXPL: RLD	;
+1727)   06DE 12          		 LD (DE), A	;
+1728)   06DF 13          		 INC DE	;
+1729)   06E0 23          		 INC HL         ; next BCD-byte	; next BCD-byte
+1730)   06E1 10 F5       		 DJNZ B2DEXP        ; and go on to convert each BCD-byte into 2 ASCII	; and go on to convert each BCD-byte into 2 ASCII
+1731)   06E3 ED 42       		 SBC HL, BC        ; return with HL pointing to 1st decimal	; return with HL pointing to 1st decimal
+1732)   06E5 C9          		 RET	;
+1736)   06E6 EB          		 ex de, hl        ; Get destination into DE	; Get destination into DE
+1737)   06E7 21 36 E2    		 ld hl, B2DBUF	;
+1738)   06EA CD F1 06    		 call SkipWhitespace	;
+1739)   06ED ED B0       		 ldir	;
+1740)   06EF EB          		 ex de, hl        ; Get destination into DE	; Get destination into DE
+1741)   06F0 C9          		 ret	;
+1746)   06F1 7E          		 ld a, (hl)	;
+1747)   06F2 FE 20       		 cp ' '	;
+1748)   06F4 C0          		 ret nz	;
+1749)   06F5 23          		 inc hl	;
+1750)   06F6 18 F9       		 jr SkipWhitespace	;
+1754)   06F8 06 08       		@REVBITS: ld b, 8	;
+1755)   06FA 6F          		 ld l, a	;
+1757)   06FB CB 15       		 rl l	;
+1758)   06FD 1F          		 rra	;
+1759)   06FE 10 FB       		 djnz REVLOOP	;
+1760)   0700 C9          		 RET	;
+1770)   0701 E5          		 push hl	;
+1772)   0702 7E          		 ld a, (hl)	;
+1774)   0703 FE 00       		 cp  0	;
+1775)   0705 28 0E       		 jr z, IsStrDecTrue	;
+1777)   0707 FE 30       		 cp  '0'	;
+1778)   0709 38 06       		 jr c, IsStrDecFalse	;
+1780)   070B FE 3A       		 cp  '9'+1	;
+1781)   070D 38 09       		 jr c, IsStrDecContinue	;
+1782)   070F FE 39       		 cp  '9'	;
+1785)   0711 F6 01       		 or 1         ; Reset zero flag	; Reset zero flag
+1786)   0713 E1          		 pop hl	;
+1787)   0714 C9          		 ret	;
+1789)   0715 BF          		 cp a         ; Set zero flag	; Set zero flag
+1790)   0716 E1          		 pop hl	;
+1791)   0717 C9          		 ret	;
+1793)   0718 23          		 inc hl	;
+1794)   0719 18 E7       		 jr IsStrDec00	;
+1801)   071B E5          		 push hl	;
+1803)   071C 7E          		 ld a, (hl)	;
+1805)   071D FE 00       		 cp  0	;
+1806)   071F 28 14       		 jr z, IsStrHexTrue	;
+1808)   0721 FE 30       		 cp  '0'	;
+1809)   0723 38 0C       		 jr c, IsStrHexFalse	;
+1811)   0725 FE 3A       		 cp  '9'+1	;
+1812)   0727 38 0F       		 jr c, IsStrHexContinue	;
+1814)   0729 FE 30       		 cp  '0'	;
+1815)   072B 38 04       		 jr c, IsStrHexFalse	;
+1817)   072D FE 47       		 cp  'F'+1	;
+1818)   072F 38 07       		 jr c, IsStrHexContinue	;
+1821)   0731 F6 01       		 or 1         ; Reset zero flag	; Reset zero flag
+1822)   0733 E1          		 pop hl	;
+1823)   0734 C9          		 ret	;
+1825)   0735 BF          		 cp a         ; Set zero flag	; Set zero flag
+1826)   0736 E1          		 pop hl	;
+1827)   0737 C9          		 ret	;
+1829)   0738 23          		 inc hl	;
+1830)   0739 18 E1       		 jr IsStrHex00	;
+1837)   073B AF          		 xor a	;
+1838)   073C CD 41 07    		 call loop	;
+1839)   073F 7A          		 ld a, d	;
+1840)   0740 C9          		 ret	;
+1842)   0741 57          		 ld d, a	;
+1843)   0742 7E          		 ld a, (hl)	;
+1844)   0743 23          		 inc hl	;
+1845)   0744 D6 3A       		 sub '9' + 1	;
+1846)   0746 C6 0A       		 add 10	;
+1847)   0748 D0          		 ret nc	;
+1848)   0749 5F          		 ld e, a	;
+1849)   074A 7A          		 ld a, d	;
+1850)   074B 87          		 add a, a        ;double our accumulator	;double our accumulator
+1851)   074C 87          		 add a, a        ;double again (now x4)	;double again (now x4)
+1852)   074D 82          		 add a, d        ;add the original (now x5)	;add the original (now x5)
+1853)   074E 87          		 add a, a        ;double again (now x10)	;double again (now x10)
+1854)   074F 83          		 add a, e        ;add in the incoming digit	;add in the incoming digit
+1855)   0750 18 EF       		 jr loop	;
+1863)   0752 7E          		 ld a, (hl)        ; Copy first char to A	; Copy first char to A
+1864)   0753 CD 63 07    		 call Hex12        ; Convert first char	; Convert first char
+1865)   0756 87          		 add a, a        ; Multiply by 16...	; Multiply by 16...
+1866)   0757 87          		 add a, a        ; ...	; ...
+1867)   0758 87          		 add a, a        ; ...	; ...
+1868)   0759 87          		 add a, a        ; ...done!	; ...done!
+1869)   075A 57          		 ld d, a        ; Store top 4 bits in D	; Store top 4 bits in D
+1870)   075B 23          		 inc hl         ; Advance to next char	; Advance to next char
+1871)   075C 7E          		 ld a, (hl)	;
+1872)   075D CD 63 07    		 call Hex12        ; Convert second char	; Convert second char
+1873)   0760 B2          		 or d         ; Add back top bits	; Add back top bits
+1874)   0761 23          		 inc hl         ; Advance for next guy	; Advance for next guy
+1875)   0762 C9          		 ret	;
+1876)   0763 D6 30       		Hex12: sub  '0'	;
+1877)   0765 FE 0A       		 cp 10	;
+1878)   0767 D8          		 ret c	;
+1879)   0768 D6 07       		 sub 'A' - '0' - 10	;
+1880)   076A C9          		 ret	;
+1887)   076B CD 52 07    		 call Read8bit	;
+1888)   076E 47          		 ld b, a	;
+1889)   076F CD 52 07    		 call Read8bit	;
+1890)   0772 4F          		 ld c, a	;
+1891)   0773 C9          		 ret	;
+1899)   0774 7E          		 ld a, (hl)	;
+1900)   0775 23          		 inc hl	;
+1901)   0776 D6 30       		 sub '0'	;
+1902)   0778 CB 27       		 sla a	;
+1903)   077A CB 27       		 sla a	;
+1904)   077C CB 27       		 sla a	;
+1905)   077E CB 27       		 sla a	;
+1906)   0780 47          		 ld b, a	;
+1907)   0781 7E          		 ld a, (hl)	;
+1908)   0782 23          		 inc hl	;
+1909)   0783 D6 30       		 sub '0'	;
+1910)   0785 B0          		 or b	;
+1911)   0786 C9          		 ret	;
+1916)   0787 4F          		 ld c, a        ; a = number to convert	; a = number to convert
+1917)   0788 CD 94 07    		 call Num1	;
+1918)   078B 77          		 ld (hl), a	;
+1919)   078C 23          		 inc hl	;
+1920)   078D 79          		 ld a, c	;
+1921)   078E CD 98 07    		 call Num2	;
+1922)   0791 77          		 ld (hl), a	;
+1923)   0792 23          		 inc hl	;
+1924)   0793 C9          		 ret	;
+1925)   0794 1F          		Num1: rra	;
+1926)   0795 1F          		 rra	;
+1927)   0796 1F          		 rra	;
+1928)   0797 1F          		 rra	;
+1929)   0798 F6 F0       		Num2: or $F0	;
+1930)   079A 27          		 daa	;
+1931)   079B C6 A0       		 add a, $A0	;
+1932)   079D CE 40       		 adc a, $40        ; Ascii hex at this point (0 to F)	; Ascii hex at this point (0 to F)
+1933)   079F C9          		 ret	;
+1944)   07A0 22 4B E2    		STR_SET: LD (LINESTR),HL	;
+1945)   07A3 C9          		 RET	;
+1948)   07A4 AF          		STR_CLR: XOR A	;
+1949)   07A5 32 4D E2    		 LD (LINEPOS),A	;
+1950)   07A8 32 4B E2    		 LD (LINESTR),A	;
+1951)   07AB 32 4C E2    		 LD (LINESTR+1),A	;
+1952)   07AE C9          		 RET	;
+1955)   07AF 3A 4B E2    		STR_VALID: LD A,(LINESTR)	;
+1956)   07B2 47          		 LD B,A	;
+1957)   07B3 3A 4C E2    		 LD A,(LINESTR+1)	;
+1958)   07B6 80          		 ADD B	;
+1959)   07B7 B7          		 OR A	;
+1960)   07B8 C9          		 RET	;
+1966)   07B9 F5          		STR_CALCADDR: PUSH AF	;
+1967)   07BA ED 5B 4B E2 		 LD DE,(LINESTR)	;
+1968)   07BE EB          		 EX DE,HL	;
+1969)   07BF 3A 4D E2    		 LD A,(LINEPOS)	;
+1970)   07C2 4F          		 LD C,A	;
+1971)   07C3 06 00       		 LD B,0	;
+1972)   07C5 09          		 ADD HL,BC	;
+1973)   07C6 EB          		 EX DE,HL	;
+1974)   07C7 F1          		 POP AF	;
+1975)   07C8 C9          		 RET	;
+1979)   07C9 3A 4D E2    		STR_NEXTPOS: LD A,(LINEPOS)	;
+1980)   07CC 3C          		 INC A	;
+1981)   07CD 32 4D E2    		 LD (LINEPOS),A	;
+1982)   07D0 C9          		 RET	;
+1986)   07D1 CD B9 07    		STR_ADD: CALL STR_CALCADDR	;
+1987)   07D4 CD C9 07    		STRA_AGN: CALL STR_NEXTPOS	;
+1988)   07D7 7E          		 LD A,(HL)	;
+1989)   07D8 12          		 LD (DE),A	;
+1990)   07D9 23          		 INC HL	;
+1991)   07DA 13          		 INC DE	;
+1992)   07DB B7          		 OR A	;
+1993)   07DC C8          		 RET Z	;
+1994)   07DD 18 F5       		 JR STRA_AGN	;
+1997)   07DF CD B9 07    		STR_ADDCHAR: CALL STR_CALCADDR	;
+1998)   07E2 12          		 LD (DE),A	;
+1999)   07E3 CD C9 07    		 CALL STR_NEXTPOS	;
+2000)   07E6 13          		 INC DE	;
+2001)   07E7 AF          		 XOR A	;
+2002)   07E8 12          		 LD (DE),A	;
+2003)   07E9 C9          		 RET	;
+2011)   07EA 26 00       		@PRINTNUM: LD H,0	;
+2012)   07EC 6F          		 LD L,A	;
+2013)   07ED F5          		@PRINTNUM16: PUSH AF	;
+2015)   07EE 11 4F E2    		 LD DE,NUMBUF	;
+2016)   07F1 CD 44 06    		 CALL Bcd2ASC  ;FOR HEX	;FOR HEX
+2017)   07F4 3E 68       		 LD A,'h'	;
+2018)   07F6 12          		 LD (DE),A  	;
+2019)   07F7 13          		 INC DE	;
+2020)   07F8 AF          		 XOR A	;
+2021)   07F9 12          		 LD (DE),A  	;
+2023)   07FA 21 4F E2    		 LD HL,NUMBUF	;
+2024)   07FD CD 13 03    		 CALL RS_TXT	;
+2025)   0800 CD 73 03    		 CALL RS_NEWLINE	;
+2026)   0803 F1          		 POP AF	;
+2027)   0804 C9          		 RET	;
+2035)   0805 E5          		@NUM_ADDZERO: PUSH HL	;
+2036)   0806 0E 00       		 LD C,0	;
+2037)   0808 7E          		AZ_AGN: LD A,(HL)   	;
+2038)   0809 23          		 INC HL	;
+2039)   080A 0C          		 INC C	;
+2040)   080B FE 00       		 CP 0	;
+2041)   080D 20 F9       		 JR NZ,AZ_AGN	;
+2042)   080F 0D          		 DEC C ;EXCLUDE ZERO TERM	;EXCLUDE ZERO TERM
+2043)   0810 E1          		 POP HL	;
+2044)   0811 79          		 LD A,C	;
+2045)   0812 B8          		 CP B	;
+2046)   0813 C8          		 RET Z	;
+2048)   0814 78          		 LD A,B	;
+2049)   0815 91          		 SUB C	;
+2050)   0816 D8          		 RET C ;RETURN IF CARRY MEANS WE HAVE MORE DIGITS	;RETURN IF CARRY MEANS WE HAVE MORE DIGITS
+2051)   0817 47          		 LD B,A	;
+2052)   0818 3E 30       		 LD A,'0'	;
+2053)   081A 2B          		AZ_AGN2: DEC HL	;
+2054)   081B 77          		 LD (HL),A	;
+2055)   081C 10 FC       		 DJNZ AZ_AGN2 	;
+2056)   081E C9          		 RET	;
+2062)   081F 11 06 E2    		@COPYFNAME: LD DE,STRGBUFF	;
+2063)   0822 7E          		@COPYSTRING:   LD A,(HL)	;
+2064)   0823 12          		 LD (DE),A	;
+2065)   0824 FE 00       		 CP 0	;
+2066)   0826 C8          		 RET Z  	;
+2067)   0827 13          		 INC DE	;
+2068)   0828 23          		 INC HL	;
+2069)   0829 18 F7       		 JR COPYSTRING	;
+2073)   082B 16 00       		@Mul8b: ld d,0                         ; clearing D and L	; clearing D and L
+2074)   082D 6A          		   ld l,d	;
+2075)   082E 06 08       		   ld b,8                         ; we have 8 bits	; we have 8 bits
+2076)   0830 29          		Mul8bLoop:  add hl,hl                      ; advancing a bit	; advancing a bit
+2077)   0831 D2 35 08    		   jp nc,Mul8bSkip                ; if zero, we skip the addition (jp is used for speed)	; if zero, we skip the addition (jp is used for speed)
+2078)   0834 19          		   add hl,de                      ; adding to the product if necessary	; adding to the product if necessary
+2079)   0835 10 F9       		Mul8bSkip: djnz Mul8bLoop	;
+2080)   0837 C9          		   ret	;
+2083)   0838 21 00 00    		MUL: LD HL, 0             ; Clear HL	; Clear HL
+2084)   083B 57          		     LD D, A              ; D = A (number of microseconds)	; D = A (number of microseconds)
+2085)   083C 59          		     LD E, C              ; E = C (CPU speed)	; E = C (CPU speed)
+2086)   083D 19          		MUL_LOOP: ADD HL, DE          ; HL = HL + DE	; HL = HL + DE
+2087)   083E 15          		     DEC D                ; Decrement D	; Decrement D
+2088)   083F 20 FC       		     JR NZ, MUL_LOOP      ; Repeat until D is zero	; Repeat until D is zero
+2089)   0841 C9          		     RET	;
+2092)   0842 AF          		DIV:    XOR A                ; Clear A (quotient)	; Clear A (quotient)
+2093)   0843 06 10       		     LD B, 16             ; Set bit counter (16 bits)	; Set bit counter (16 bits)
+2094)   0845 29          		DIV_LOOP:      ADD HL, HL           ; Shift HL left	; Shift HL left
+2095)   0846 CB 17       		     RL A                 ; Shift A left through carry	; Shift A left through carry
+2096)   0848 BB          		     CP E                 ; Compare A with E	; Compare A with E
+2097)   0849 38 02       		     JR C, NO_SUB         ; If A < E, skip subtraction	; If A < E, skip subtraction
+2098)   084B 93          		     SUB E                ; A = A - E	; A = A - E
+2099)   084C 2C          		     INC L                ; Increment L (part of quotient)	; Increment L (part of quotient)
+2100)   084D 10 F6       		NO_SUB: DJNZ DIV_LOOP        ; Loop 16 times	; Loop 16 times
+2101)   084F C9          		     RET                  ; Return with quotient in A	; Return with quotient in A
+2107)   0850 E5          		@SOUTAS: PUSH HL	;
+2108)   0851 C5          		 PUSH BC	;
+2109)   0852 D5          		 PUSH DE	;
+2110)   0853 F5          		 PUSH AF        ;SERIAL PRINT ASCII IN DECIMAL	;SERIAL PRINT ASCII IN DECIMAL
+2111)   0854 26 00       		 LD H, 0	;
+2112)   0856 6F          		 LD L, A	;
+2113)   0857 11 6D E2    		 LD DE, MYNUM	;
+2114)   085A CD C3 05    		 CALL OUTASC	;
+2116)   085D 3E 0A       		 LD A, 10	;
+2117)   085F 12          		 LD (DE), A	;
+2118)   0860 13          		 INC DE	;
+2119)   0861 3E 0D       		 LD A, 13	;
+2120)   0863 12          		 LD (DE), A	;
+2121)   0864 13          		 INC DE	;
+2122)   0865 AF          		 XOR A	;
+2123)   0866 12          		 LD (DE), A	;
+2125)   0867 21 6D E2    		 LD HL, MYNUM	;
+2126)   086A CD 13 03    		 CALL RS_TXT	;
+2127)   086D F1          		 POP AF	;
+2128)   086E D1          		 POP DE 	;
+2129)   086F C1          		 POP BC	;
+2130)   0870 E1          		 POP HL	;
+2131)   0871 C9          		 RET	;
+2132)   0872 00          		NMIEND: NOP ;THIS ALONG WITH FLSHSIZE WILL BE USED TO COPY THE FLASH TO F000	;THIS ALONG WITH FLSHSIZE WILL BE USED TO COPY THE FLASH TO F000
+2135)   E200 00          		BLSTACKP DEFS 1	;
+2137)   E201 00          		 @OLDBNK7 DEFS 1	;
+2138)   E202 00          		 @OLDSYS DEFS 1	;
+2139)   E203 00 00       		 @OLDSP DEFS 2	;
+2141)   E205 00          		 @SERERR DEFS 1	;
+2142)   E206 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E20A 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E20E 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E212 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E216 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E21A 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E21E 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E222 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E226 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2142)   E22A 00 00 00 00 		       @STRGBUFF  DEFS 40       ;USED FOR DIRECTORY AND FILENAME	;USED FOR DIRECTORY AND FILENAME
+2144)   E22E 00 00 00 00 		 @B2DINV DEFS 8  ;BINARY NUMBER TO BE CONVERTED	;BINARY NUMBER TO BE CONVERTED
+2144)   E232 00 00 00 00 		 @B2DINV DEFS 8  ;BINARY NUMBER TO BE CONVERTED	;BINARY NUMBER TO BE CONVERTED
+2145)   E236 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
+2145)   E23A 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
+2145)   E23E 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
+2145)   E242 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
+2145)   E246 00 00 00 00 		 @B2DBUF DEFS 20  ;ASCCI STRING OF THE NUMBER 	;ASCCI STRING OF THE NUMBER
+2146)   E24A 00          		 @B2DEND DEFS 1  ;0 FOR TERMINATE THE STRING	;0 FOR TERMINATE THE STRING
+2147)   E24B 00 00       		 @LINESTR: DEFS 2 ;ADDRESS OF LINEBUF FOR PRINTING ON STRING	;ADDRESS OF LINEBUF FOR PRINTING ON STRING
+2148)   E24D 00          		 @LINEPOS DEFS 1	;
+2149)   E24E 00          		 @RNDseed DEFS 1  ;RANDOM SEED	;RANDOM SEED
+2150)   E24F 00 00 00 00 		 @NUMBUF DEFS 7	;
+2150)   E253 00 00 00    		 @NUMBUF DEFS 7	;
+2151)   E256 00          		 @STRG_STAT DEFS 1	;
+2152)   E257 00 00       		 @PRGEX DEFS 2  ;PROGRAM EXECUTE ADDRESS	;PROGRAM EXECUTE ADDRESS
+2153)   E259 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
+2153)   E25D 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
+2153)   E261 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
+2153)   E265 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
+2153)   E269 00 00 00 00 		 @DIRNM DEFS 20  ;DIRECTORY NAME	;DIRECTORY NAME
+2154)   E26D 00 00 00 00 		 @MYNUM DEFS 13       ;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED	;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED
+2154)   E271 00 00 00 00 		 @MYNUM DEFS 13       ;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED	;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED
+2154)   E275 00 00 00 00 		 @MYNUM DEFS 13       ;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED	;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED
+2154)   E279 00          		 @MYNUM DEFS 13       ;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED	;10CHARS MESSAGE FOR NUMBER AND 3 TERMINATED
+2156)   E27A 00 00       		 @UPLOAD_ADDR DEFS 2 ;RAM ADDRESS WHERE LAST UPLOAD WAS WRITTEN	;RAM ADDRESS WHERE LAST UPLOAD WAS WRITTEN
+2157)   E27C 00 00       		 @UPLOAD_SIZE DEFS 2 ;SIZE IN BYTES OF LAST UPLOAD	;SIZE IN BYTES OF LAST UPLOAD
+2158)   E27E 00          		 @UPLOAD_VALID DEFS 1 ;$FF = LAST UPLOAD IS VALID/USABLE,0 = NONE	;$FF = LAST UPLOAD IS VALID/USABLE, 0 = NONE
+2159)   E27F 00          		 @FLASH_PAGE DEFS 1 ;TARGET FLASH PAGE REQUESTED BY 'F' COMMAND	;TARGET FLASH PAGE REQUESTED BY 'F' COMMAND
+2166)   E280 00          		 FLASH_OLD_BANK1:   DEFS 1	;
+2167)   E281 00          		 FLASH_OLD_BANK2:   DEFS 1	;
+2169)   E282 00 00       		 FLASH_UPLOAD_ADDR: DEFS 2       ;copy of @UPLOAD_ADDR at the time programming starts	;copy of @UPLOAD_ADDR at the time programming starts
+2170)   E284 00 00       		 FLASH_UPLOAD_SIZE: DEFS 2       ;copy of @UPLOAD_SIZE at the time programming starts	;copy of @UPLOAD_SIZE at the time programming starts
+2171)   E286 00          		 FLASH_TARGET_PAGE: DEFS 1       ;copy of @FLASH_PAGE at the time programming starts	;copy of @FLASH_PAGE at the time programming starts
+2173)   E287 00 00       		 FLASH_SOURCE_PTR:  DEFS 2       ;current RAM read pointer while programming/verifying	;current RAM read pointer while programming/verifying
+2174)   E289 00 00       		 FLASH_DEST_ADDR:   DEFS 2       ;current Flash-relative destination address (within page)	;current Flash-relative destination address (within page)
+2175)   E28B 00 00       		 FLASH_BYTES_LEFT:  DEFS 2       ;bytes still to program	;bytes still to program
+2177)   E28D 00          		 FLASH_VERIFY_ERROR: DEFS 1      ;0 = ok,$FF = mismatch found	;0 = ok, $FF = mismatch found
+2178)   E28E 00 00       		 FLASH_ERROR_ADDR:  DEFS 2       ;address of first verify mismatch,if any	;address of first verify mismatch, if any
+2181)   E290 00 00       		       DEFS 2	;
+2182)   E292 00 00       		       DEFS 2	;
+2183)   E294 00 00       		       DEFS 2	;
+2184)   E296 00 00       		       DEFS 2	;
+2186)   E298 00          		       DEFS 1	;
+2187)   E299 00          		       DEFS 1	;
+2188)   E29A 00          		       DEFS 1	;
+2189)   E29B 00          		       DEFS 1	;
+2190)   E29C 00          		 @CHANST        DEFS 1    ;CHANNEL STATUS  BITS 0-3 SET MEANS DISABLED        	;CHANNEL STATUS  BITS 0-3 SET MEANS DISABLED
+2266)   F000 C5          		 PUSH BC	;
+2267)   F001 CB 20       		               SLA B   ;PUT IT ON HIGH BYTES	;PUT IT ON HIGH BYTES
+2268)   F003 CB 20       		               SLA B	;
+2269)   F005 CB 20       		               SLA B	;
+2270)   F007 CB 20       		               SLA B	;
+2271)   F009 CB 20       		               SLA B                    	;
+2272)   F00B 0E 00       		 LD C,MMU_PORT	;
+2273)   F00D ED 79       		 OUT (C),A	;
+2274)   F00F C1          		 POP BC	;
+2275)   F010 C9          		 RET	;
+2281)   F011 C5          		 PUSH BC	;
+2282)   F012 CB 20       		               SLA B   ;PUT IT ON HIGH BYTES	;PUT IT ON HIGH BYTES
+2283)   F014 CB 20       		               SLA B	;
+2284)   F016 CB 20       		               SLA B	;
+2285)   F018 CB 20       		               SLA B	;
+2286)   F01A CB 20       		               SLA B  	;
+2287)   F01C 0E 00       		               LD C,MMU_READ_PORT              	;
+2288)   F01E ED 78       		 IN A,(C)	;
+2289)   F020 C1          		 POP BC	;
+2290)   F021 C9          		 RET	;
+2302)   F022 06 01       		 LD B,FLASH_BANK1	;
+2303)   F024 CD 11 F0    		 CALL MMU_READ	;
+2304)   F027 32 80 E2    		 LD (FLASH_OLD_BANK1),A	;
+2306)   F02A 06 02       		 LD B,FLASH_BANK2	;
+2307)   F02C CD 11 F0    		 CALL MMU_READ	;
+2308)   F02F 32 81 E2    		 LD (FLASH_OLD_BANK2),A	;
+2309)   F032 C9          		 RET	;
+2312)   F033 3A 80 E2    		 LD A,(FLASH_OLD_BANK1)	;
+2313)   F036 06 01       		 LD B,FLASH_BANK1	;
+2314)   F038 CD 00 F0    		 CALL MMU_MAP	;
+2316)   F03B 3A 81 E2    		 LD A,(FLASH_OLD_BANK2)	;
+2317)   F03E 06 02       		 LD B,FLASH_BANK2	;
+2318)   F040 CD 00 F0    		 CALL MMU_MAP	;
+2320)   F043 C9          		 RET	;
+2329)   F044 3E 82       		 LD A,FLASH_CMD1_PAGE	;
+2330)   F046 06 02       		 LD B,FLASH_BANK2	;
+2331)   F048 CD 00 F0    		 CALL MMU_MAP	;
+2332)   F04B C9          		 RET	;
+2336)   F04C 3E 81       		 LD A,FLASH_CMD2_PAGE	;
+2337)   F04E 06 01       		 LD B,FLASH_BANK1	;
+2338)   F050 CD 00 F0    		 CALL MMU_MAP	;
+2339)   F053 C9          		 RET	;
+2346)   F054 CD 44 F0    		 CALL MAP_CMD_5555	;
+2347)   F057 21 55 55    		 LD HL,FLASH_CMD1_ADDR	;
+2348)   F05A 36 AA       		 LD (HL),$AA	;
+2350)   F05C CD 4C F0    		 CALL MAP_CMD_2AAA	;
+2351)   F05F 21 AA 2A    		 LD HL,FLASH_CMD2_ADDR	;
+2352)   F062 36 55       		 LD (HL),$55	;
+2353)   F064 C9          		 RET	;
+2361)   F065 CD 54 F0    		 CALL FLASH_UNLOCK	;
+2362)   F068 CD 44 F0    		 CALL MAP_CMD_5555	;
+2363)   F06B 21 55 55    		 LD HL,FLASH_CMD1_ADDR	;
+2364)   F06E 36 90       		 LD (HL),$90	;
+2366)   F070 3E 80       		 LD A,FLASH_FIRST_PAGE	;
+2367)   F072 06 02       		 LD B,FLASH_BANK2	;
+2368)   F074 CD 00 F0    		 CALL MMU_MAP	;
+2369)   F077 21 00 40    		 LD HL,$4000	;
+2370)   F07A 7E          		 LD A,(HL)      ;MANUFACTURER ID (BF)	;MANUFACTURER ID (BF)
+2371)   F07B 5F          		 LD E,A	;
+2372)   F07C 23          		 INC HL	;
+2373)   F07D 7E          		 LD A,(HL)      ;DEVICE ID (D7)	;DEVICE ID (D7)
+2374)   F07E 6F          		 LD L,A	;
+2375)   F07F 63          		               LD H,E	;
+2377)   F080 E5          		 PUSH HL	;
+2378)   F081 CD 54 F0    		 CALL FLASH_UNLOCK	;
+2379)   F084 CD 44 F0    		 CALL MAP_CMD_5555	;
+2380)   F087 21 55 55    		 LD HL,FLASH_CMD1_ADDR	;
+2381)   F08A 36 F0       		 LD (HL),$F0      ;EXIT ID MODE	;EXIT ID MODE
+2382)   F08C E1          		 POP HL	;
+2383)   F08D C9          		 RET	;
+2392)   F08E E5          		 PUSH HL	;
+2393)   F08F F5          		 PUSH AF	;
+2395)   F090 CD 54 F0    		 CALL FLASH_UNLOCK	;
+2396)   F093 CD 44 F0    		 CALL MAP_CMD_5555	;
+2397)   F096 21 55 55    		 LD HL,FLASH_CMD1_ADDR	;
+2398)   F099 36 80       		 LD (HL),$80	;
+2400)   F09B CD 54 F0    		 CALL FLASH_UNLOCK	;
+2402)   F09E F1          		               POP AF	;
+2403)   F09F 06 05       		 LD B,FLASH_BANK5	;
+2404)   F0A1 CD 00 F0    		 CALL MMU_MAP      ;MAP THE PAGE BEING ERASED INTO BANK2	;MAP THE PAGE BEING ERASED INTO BANK2
+2406)   F0A4 E1          		 POP HL                	;
+2407)   F0A5 36 30       		 LD (HL),$30      ;SECTOR ERASE COMMAND	;SECTOR ERASE COMMAND
+2410)   F0A7 7E          		 LD A,(HL)	;
+2411)   F0A8 47          		 LD B,A	;
+2412)   F0A9 7E          		 LD A,(HL)	;
+2413)   F0AA A8          		 XOR B	;
+2414)   F0AB E6 40       		 AND FLASH_DQ6_MASK	;
+2415)   F0AD 20 F8       		 JR NZ,FLASH_ERASE_WAIT     ;DQ6 TOGGLING = STILL BUSY	;DQ6 TOGGLING = STILL BUSY
+2417)   F0AF 06 64       		               LD B,100	;
+2418)   F0B1 CD A0 05    		               CALL DELAYMILI	;
+2419)   F0B4 C9          		 RET	;
+2428)   F0B5 F5          		 PUSH AF	;
+2429)   F0B6 21 00 A0    		 LD HL,BANK5_BASE+0000H	;
+2430)   F0B9 CD 8E F0    		 CALL FLASH_ERASE_SECTOR	;
+2431)   F0BC F1          		 POP AF	;
+2432)   F0BD F5          		 PUSH AF	;
+2433)   F0BE 21 00 B0    		 LD HL,BANK5_BASE+1000H	;
+2434)   F0C1 CD 8E F0    		 CALL FLASH_ERASE_SECTOR	;
+2435)   F0C4 F1          		          POP AF	;
+2436)   F0C5 C9          		 RET	;
+2446)   F0C6 E5          		 PUSH HL	;
+2447)   F0C7 D5          		 PUSH DE	;
+2448)   F0C8 CD 54 F0    		 CALL FLASH_UNLOCK	;
+2449)   F0CB CD 44 F0    		 CALL MAP_CMD_5555	;
+2450)   F0CE 21 55 55    		 LD HL,FLASH_CMD1_ADDR	;
+2451)   F0D1 36 A0       		 LD (HL),$A0	;
+2452)   F0D3 D1          		 POP DE	;
+2453)   F0D4 E1          		 POP HL	;
+2454)   F0D5 7B          		 LD A,E	;
+2455)   F0D6 77          		 LD (HL),A	;
+2458)   F0D7 7E          		               LD A, (HL)              ; Read 1	; Read 1
+2459)   F0D8 47          		               LD B, A	;
+2460)   F0D9 7E          		               LD A, (HL)              ; Read 2	; Read 2
+2461)   F0DA A8          		               XOR B                   ; Compare consecutive reads	; Compare consecutive reads
+2462)   F0DB E6 40       		               AND FLASH_DQ6_MASK      ; Check if DQ6 toggling ($40)	; Check if DQ6 toggling ($40)
+2463)   F0DD 20 F8       		               JR NZ, FLASH_PROGRAM_WAIT	;
+2464)   F0DF C9          		               RET	;
+2467)   F0E0 45 52 41 53 		MSG_ERASE_PAGE DEFM "ERASING PAGE..."	;
+2467)   F0E4 49 4E 47 20 		MSG_ERASE_PAGE DEFM "ERASING PAGE..."	;
+2467)   F0E8 50 41 47 45 		MSG_ERASE_PAGE DEFM "ERASING PAGE..."	;
+2467)   F0EC 2E 2E 2E    		MSG_ERASE_PAGE DEFM "ERASING PAGE..."	;
+2468)   F0EF 0A 0D 00    		               DB 10,13,0	;
+2470)   F0F2 46 4C 41 53 		MSG_FLASH_PAGE DEFM "FLASHING PAGE..."	;
+2470)   F0F6 48 49 4E 47 		MSG_FLASH_PAGE DEFM "FLASHING PAGE..."	;
+2470)   F0FA 20 50 41 47 		MSG_FLASH_PAGE DEFM "FLASHING PAGE..."	;
+2470)   F0FE 45 2E 2E 2E 		MSG_FLASH_PAGE DEFM "FLASHING PAGE..."	;
+2471)   F102 0A 0D 00    		               DB 10,13,0	;
+2480)   F105 CD 22 F0    		 CALL FLASH_SAVE_CONTEXT	;
+2482)   F108 3A 7F E2    		 LD A,(@FLASH_PAGE)	;
+2483)   F10B 32 86 E2    		 LD (FLASH_TARGET_PAGE),A	;
+2485)   F10E 2A 7A E2    		 LD HL,(@UPLOAD_ADDR)	;
+2486)   F111 22 82 E2    		 LD (FLASH_UPLOAD_ADDR),HL	;
+2487)   F114 2A 7C E2    		 LD HL,(@UPLOAD_SIZE)	;
+2488)   F117 22 84 E2    		 LD (FLASH_UPLOAD_SIZE),HL	;
+2490)   F11A AF          		 XOR A	;
+2491)   F11B 32 8D E2    		 LD (FLASH_VERIFY_ERROR),A	;
+2493)   F11E 21 E0 F0    		               LD HL, MSG_ERASE_PAGE	;
+2494)   F121 CD 13 03    		               CALL RS_TXT	;
+2495)   F124 3A 86 E2    		               LD A,(FLASH_TARGET_PAGE)	;
+2496)   F127 CD 50 08    		 CALL SOUTAS	;
+2497)   F12A B7          		               OR A	;
+2498)   F12B 20 08       		               JR NZ, DOFLER	;
+2499)   F12D 3E 63       		               LD A,99	;
+2500)   F12F 32 8D E2    		               LD (FLASH_VERIFY_ERROR),A	;
+2501)   F132 C3 9D F1    		               JP FLASH_PROG_DONE	;
+2503)   F135 CD B5 F0    		DOFLER: CALL FLASH_ERASE_PAGE	;
+2505)   F138 21 F2 F0    		               LD HL, MSG_FLASH_PAGE	;
+2506)   F13B CD 13 03    		               CALL RS_TXT	;
+2509)   F13E 2A 82 E2    		 LD HL,(FLASH_UPLOAD_ADDR)	;
+2510)   F141 22 87 E2    		 LD (FLASH_SOURCE_PTR),HL	;
+2511)   F144 2A 84 E2    		 LD HL,(FLASH_UPLOAD_SIZE)	;
+2512)   F147 22 8B E2    		 LD (FLASH_BYTES_LEFT),HL	;
+2513)   F14A 21 00 00    		 LD HL,0000H	;
+2514)   F14D 22 89 E2    		 LD (FLASH_DEST_ADDR),HL	;
+2517)   F150 2A 8B E2    		 LD HL,(FLASH_BYTES_LEFT)	;
+2518)   F153 7C          		 LD A,H	;
+2519)   F154 B5          		 OR L	;
+2520)   F155 28 46       		 JR Z,FLASH_PROG_DONE	;
+2522)   F157 2A 87 E2    		 LD HL,(FLASH_SOURCE_PTR)	;
+2523)   F15A 5E          		 LD E,(HL)      ;E = BYTE TO WRITE	;E = BYTE TO WRITE
+2524)   F15B 23          		 INC HL	;
+2525)   F15C 22 87 E2    		 LD (FLASH_SOURCE_PTR),HL	;
+2527)   F15F 2A 89 E2    		 LD HL,(FLASH_DEST_ADDR)	;
+2529)   F162 7C          		 LD A,H	;
+2530)   F163 E6 1F       		 AND $1F       ;KEEP OFFSET WITHIN AN 8K PAGE	;KEEP OFFSET WITHIN AN 8K PAGE
+2531)   F165 F6 A0       		 OR $A0       ;+ $A000 WINDOW BASE	;+ $A000 WINDOW BASE
+2532)   F167 67          		 LD H,A	;
+2534)   F168 3A 86 E2    		 LD A,(FLASH_TARGET_PAGE)	;
+2535)   F16B 06 05       		 LD B,FLASH_BANK5	;
+2536)   F16D CD 00 F0    		 CALL MMU_MAP      ;MAP TARGET PAGE INTO BANK2 FOR THE WRITE	;MAP TARGET PAGE INTO BANK2 FOR THE WRITE
+2538)   F170 3A 86 E2    		 LD A,(FLASH_TARGET_PAGE)	;
+2539)   F173 CD C6 F0    		 CALL FLASH_PROGRAM_BYTE	;
+2542)   F176 3A 86 E2    		 LD A,(FLASH_TARGET_PAGE)	;
+2543)   F179 06 05       		 LD B,FLASH_BANK5	;
+2544)   F17B CD 00 F0    		 CALL MMU_MAP	;
+2545)   F17E 7E          		 LD A,(HL)	;
+2546)   F17F BB          		 CP E	;
+2547)   F180 28 0B       		 JR Z,FLASH_PROG_NEXT	;
+2549)   F182 3E FF       		 LD A,$FF	;
+2550)   F184 32 8D E2    		 LD (FLASH_VERIFY_ERROR),A	;
+2551)   F187 2A 89 E2    		 LD HL,(FLASH_DEST_ADDR)	;
+2552)   F18A 22 8E E2    		 LD (FLASH_ERROR_ADDR),HL	;
+2555)   F18D 2A 89 E2    		 LD HL,(FLASH_DEST_ADDR)	;
+2556)   F190 23          		 INC HL	;
+2557)   F191 22 89 E2    		 LD (FLASH_DEST_ADDR),HL	;
+2559)   F194 2A 8B E2    		 LD HL,(FLASH_BYTES_LEFT)	;
+2560)   F197 2B          		 DEC HL	;
+2561)   F198 22 8B E2    		 LD (FLASH_BYTES_LEFT),HL	;
+2563)   F19B 18 B3       		 JR FLASH_PROG_LOOP	;
+2566)   F19D CD 33 F0    		 CALL FLASH_RESTORE_CONTEXT	;
+2568)   F1A0 3A 8D E2    		 LD A,(FLASH_VERIFY_ERROR)	;
+2569)   F1A3 B7          		 OR A	;
+2570)   F1A4 C8          		 RET Z       ;RETURN Z-FLAG SET = OK	;RETURN Z-FLAG SET = OK
+2572)   F1A5 C9          		 RET	;

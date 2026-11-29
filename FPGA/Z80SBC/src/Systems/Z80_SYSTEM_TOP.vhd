@@ -89,10 +89,25 @@ architecture Structural of System_TOP is
     signal reg_system_sel_n : std_logic; --register for system selection
     signal system_selection : unsigned(3 downto 0) := (others => '0');  --Main System
     signal system_subtype   : unsigned(3 downto 0) := (others => '0');  --System Variation
+    signal SVD_sys_subtype   : unsigned(3 downto 0) := (others => '0');  --System Variation
 
     signal sAmstradEN       : std_logic :='0'; --active high 
     signal sAmstradTry      : std_logic :='0'; --active high this go high to signal we want to set amstrad sys
     signal amstrad_booted_flag : std_logic :='0'; --active high
+
+-- Save REGS
+signal RegSave : std_logic := '0';
+signal RegOut : std_logic_vector(7 downto 0) := x"00";
+signal Reg1   : std_logic_vector(7 downto 0) := x"00";
+signal Reg2   : std_logic_vector(7 downto 0) := x"00";
+signal Reg3   : std_logic_vector(7 downto 0) := x"00";
+signal Reg4   : std_logic_vector(7 downto 0) := x"00";
+signal Reg5   : std_logic_vector(7 downto 0) := x"00";
+signal Reg6   : std_logic_vector(7 downto 0) := x"00";
+signal Reg7   : std_logic_vector(7 downto 0) := x"00";
+signal Reg8   : std_logic_vector(7 downto 0) := x"00";
+
+SIGNAL Z80_IO_ADDR      : STD_LOGIC_VECTOR(7 DOWNTO 0);
 
 begin
 
@@ -213,7 +228,7 @@ begin
     ------------------------------------------------------------------
     -- 3. Output Multiplexer (Driven by OTSigs_in.SYS_SEL)
     ------------------------------------------------------------------
-    process(system_selection, video_selection, system_subtype,
+    process(system_selection, video_selection, system_subtype, regsave, OTSigs_in, Z80_in, RegOut,
             boot_z80_out, boot_ot_out, boot_v_out, boot_vram_addr, boot_mmu_intf,
             atla_z80_out, atla_ot_out, atla_v_out, atla_vram_addr, atla_mmu_intf,
             newb_z80_out, newb_ot_out, newb_v_out, newb_vram_addr, newb_mmu_intf,
@@ -286,6 +301,12 @@ begin
         else
           OTSigs_out.LDIntceptAct <= '0'; 
         end if;
+
+        if RegSave='1' and OTSigs_in.ToolActive='1' and Z80_In.Z80_RD_N='0' then -- only on nmi
+            Z80_out.isDOut  <= '0'; 
+            Z80_out.DataOut <= RegOut;
+        end if;
+
     end process;
 
 
@@ -330,7 +351,7 @@ begin
                     -- High nibble check for initial selection if needed
                     if Z80_In.Z80_Data(7 downto 4) /= "1111" then
                         video_selection <= "0100";                        
-                        system_subtype <= unsigned(Z80_In.Z80_Data(7 downto 4));
+                        SVD_sys_subtype <= unsigned(Z80_In.Z80_Data(7 downto 4)); --save subtype to be used later
                     end if;
                 end if;
                 
@@ -339,12 +360,59 @@ begin
                 if Z80_in.Z80_IORQ_N = '0' and Z80_in.Z80_WR_N = '0' and Z80_In.Z80_ADDR = x"7F89" then
                     system_selection    <= "0100";
                     video_selection <= "0100";    
-                    system_subtype <= unsigned(Z80_In.Z80_Data(7 downto 4));                
+                    system_subtype <= SVD_sys_subtype;                
                     amstrad_booted_flag <= '1'; -- Mark that the first-time boot sequence is complete                    
                     sAmstradTry <= '0'; 
                 end if;
             end if;            
         end if;
     end process;
+
+
+-- global ports
+
+       -- Map lower 8 bits of Z80 address bus for I/O decoding
+    Z80_IO_ADDR <= Z80_In.Z80_ADDR(7 DOWNTO 0);
+
+   --FOR SAVING REGISTERS ON NMI so 
+    RegSave <= '1' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR >= x"E6" and Z80_IO_ADDR <= x"EF") else '0'; --8 registers
+
+    PROCESS (CLK_FPGA)
+    BEGIN
+        IF rising_edge(CLK_FPGA) THEN
+            IF (Z80_In.Z80_IORQ_N = '0' and Z80_In.Z80_WR_N = '0') THEN
+                CASE Z80_IO_ADDR IS
+                    WHEN x"E6"  => Reg1 <= Z80_In.Z80_Data;
+                    WHEN x"E7"  => Reg2 <= Z80_In.Z80_Data;
+                    WHEN x"E8"  => Reg3 <= Z80_In.Z80_Data;
+                    WHEN x"E9"  => Reg4 <= Z80_In.Z80_Data;
+                    WHEN x"EA"  => Reg5 <= Z80_In.Z80_Data;
+                    WHEN x"EB"  => Reg6 <= Z80_In.Z80_Data;
+                    WHEN x"EC"  => Reg7 <= Z80_In.Z80_Data;
+                    WHEN x"ED"  => Reg8 <= Z80_In.Z80_Data;
+                    WHEN OTHERS => NULL;
+                END CASE;
+            END IF;
+        END IF;
+    END PROCESS;
+
+    PROCESS (Z80_IO_ADDR, Reg1, Reg2, Reg3, Reg4, Reg5, Reg6, Reg7, Reg8, OTSigs_in.Z80_SP )
+    BEGIN
+        RegOut <= (OTHERS => '0');
+        CASE Z80_IO_ADDR IS
+            WHEN x"E6"  => RegOut <= Reg1;
+            WHEN x"E7"  => RegOut <= Reg2;
+            WHEN x"E8"  => RegOut <= Reg3;
+            WHEN x"E9"  => RegOut <= Reg4;
+            WHEN x"EA"  => RegOut <= Reg5;
+            WHEN x"EB"  => RegOut <= Reg6;
+            WHEN x"EC"  => RegOut <= Reg7;
+            WHEN x"ED"  => RegOut <= Reg8;
+            WHEN x"EE"  => RegOut <= OTSigs_in.Z80_SP(15 downto 8);
+            WHEN x"EF"  => RegOut <= OTSigs_in.Z80_SP(7 downto 0);
+            WHEN OTHERS => NULL;
+        END CASE;
+    END PROCESS;
+
 
 end architecture Structural;

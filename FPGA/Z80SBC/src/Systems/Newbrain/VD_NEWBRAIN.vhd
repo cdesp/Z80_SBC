@@ -27,6 +27,9 @@ end entity NewbrainVideo;
 
 architecture RTL of NewbrainVideo is
 
+    constant Start_Video_Page : std_logic_vector(7 downto 0) := x"C1";--Video Buffer Starting Page 
+    signal page_offset : unsigned(15 downto 0);
+
     constant COLOR_FORE_R : std_logic_vector(7 downto 0) := x"FF"; 
     constant COLOR_FORE_G : std_logic_vector(7 downto 0) := x"FF";
     constant COLOR_FORE_B : std_logic_vector(7 downto 0) := x"FF";
@@ -97,6 +100,7 @@ architecture RTL of NewbrainVideo is
 
     signal addrcol : std_logic_vector(6 downto 0);
    
+    signal System_Subtype:std_logic_vector(3 downto 0);
 
     -- debug
     signal vdcapture :std_logic :='0';
@@ -109,6 +113,7 @@ begin
     s3240    <= VDRegs.Reg2(2);
     sUCR     <= VDRegs.Reg2(3);
     s80L     <= VDRegs.Reg2(6);
+    System_Subtype <= VDRegs.Reg5(7 downto 4);
     
  --   sVideo9  <= VDRegs.Reg3(0);
 --    addrrow  <= VDRegs.Reg4;
@@ -141,12 +146,18 @@ begin
 
 
     process (V_IN.clk_pixel)
+        variable v_addr : unsigned(latched_video_addr'range);
     begin
         if rising_edge(V_IN.clk_pixel) then
             -- Only grab the Z80 ports when the beam is at the very top of the screen
             if V_IN.v_cnt = 0 and V_IN.h_cnt = 0 then
                 -- sVideo9 from Port 8 automatically provides the +64 byte offset when set
-                latched_video_addr <= unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
+                v_addr := unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
+                --latched_video_addr <= unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
+                if System_Subtype = "0001" then -- 1st page is not C0
+                    v_addr := v_addr + resize(page_offset, v_addr'length);
+                end if;
+                latched_video_addr <= v_addr;
             end if;
         end if;
     end process;
@@ -242,6 +253,10 @@ begin
                     when S_INIT =>
                         
                         base_temp := unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
+                        if  System_Subtype="0001" then -- 1st page is not C0
+                          base_temp := base_temp + page_offset;
+                        end if;
+
 
                         -- Apply the mode offset (+4 or +2)
                         if s80L = '1' then
@@ -325,6 +340,8 @@ begin
                     when S_DONE => null;
                 end case;
 
+
+
             -- =================================================================
             -- 3. ACTIVE DISPLAY PIPELINE
             -- =================================================================
@@ -380,7 +397,7 @@ begin
                         end if;
                         
                         graph_addr := graph_base + to_unsigned(graph_y * bytes_per_line, 16) + to_unsigned(fetch_col, 16);
-                        
+
                         case fetch_phase is
                             when 0 => memaddr_reg <= graph_addr;
                             when 3 => 
@@ -486,6 +503,8 @@ begin
     V_OUT.h_sync <= V_IN.h_sync ;
     V_OUT.v_sync <= V_IN.h_sync ;
 
-    VRAM_ADDR <= std_logic_vector(memaddr_reg);
+    page_offset <= resize(unsigned(Start_Video_Page) - x"C0", 16) sll 13; --used for getting bytes of the screen video buffer only not the chars
+
+    VRAM_ADDR  <=  std_logic_vector(memaddr_reg);  --start from C0
 
 end architecture RTL;

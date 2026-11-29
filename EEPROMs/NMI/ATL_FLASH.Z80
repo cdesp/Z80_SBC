@@ -42,7 +42,7 @@ FLASH_SECTOR_SIZE EQU $1000
 
 FLASH_BANK1       EQU 1          ; Z80 $2000-$3FFF -> used for the $2AAA / page $81 window
 FLASH_BANK2       EQU 2          ; Z80 $4000-$5FFF -> used for the $5555 / page $82 window
-FLASH_BANK5       EQU 5          ; Z80 $A000-$BFFF -> used for the $5555 / page $82 window
+FLASH_BANK5       EQU 5          ; Z80 $A000-$BFFF -> used for writing the PAGE
 
 FLASH_CMD1_ADDR   EQU $5555      ; lives in bank 2's window ($4000 + $1555)
 FLASH_CMD2_ADDR   EQU $2AAA      ; lives in bank 1's window ($2000 + $0AAA)
@@ -299,6 +299,7 @@ FLASH_PROGRAM_PAGE:
                 LD HL, MSG_ERASE_PAGE
                 CALL RS_TXT
                 LD A,(FLASH_TARGET_PAGE)
+	CALL SOUTAS
                 OR A
                 JR NZ, DOFLER
                 LD A,99

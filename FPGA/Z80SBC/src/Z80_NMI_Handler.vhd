@@ -81,9 +81,13 @@ entity Z80_NMI_Handler is
         CPU_M1_n      : in  std_logic;
         CPU_MREQ_n    : in  std_logic;
         CPU_RD_n      : in  std_logic;
+        CPU_WR_n      : in  std_logic;
 
         -- NMI output to Z80
         NMI_n         : out std_logic;
+
+        --Stack Pointer
+        Z80_SP        : out std_logic_vector(15 downto 0);
 
         -- High from the moment a tool key (F2/F3/F4) is accepted until
         -- the MMU restore sequence completes and the module returns to
@@ -123,7 +127,7 @@ architecture rtl of Z80_NMI_Handler is
     constant C_PS2_F4          : std_logic_vector(7 downto 0) := x"0C";
     constant C_PS2_F5          : std_logic_vector(7 downto 0) := x"03";
 
-    constant C_TOOL_PAGE_F2    : std_logic_vector(7 downto 0) := x"85";  --flash address for Atlas Debugger
+    constant C_TOOL_PAGE_F2    : std_logic_vector(7 downto 0) := x"85";  --flash page for Atlas Debugger
     constant C_TOOL_PAGE_F3    : std_logic_vector(7 downto 0) := x"8A";  --flash page for spectrum $8A-$8E (5 Pages)
     constant C_TOOL_PAGE_F4    : std_logic_vector(7 downto 0) := x"8F";  --flash page for FILESELECT  
     constant C_TOOL_PAGE_F5    : std_logic_vector(7 downto 0) := x"94";  --flash page for amstrad   
@@ -196,6 +200,12 @@ architecture rtl of Z80_NMI_Handler is
     signal restore_done    : std_logic := '0';
 
     signal ps2_toolkey_held : std_logic;  -- add near ps2_break_pending
+
+    signal sp_cap_reg       : std_logic_vector(15 downto 0) := (others => '0');
+    signal nmi_armed : std_logic := '0';
+    signal push_cnt : integer range 0 to 2 := 0;
+    signal cpu_wr_n_d : std_logic;
+
     
 begin
 
@@ -454,6 +464,32 @@ begin
         end if;
     end process;
 
+    -- Latching pre-NMI SP (CPU_A on the second NMI push write)
+    process (CLK_IN, reset_n)
+    begin
+        if reset_n = '0' then
+            nmi_armed  <= '0';
+            push_cnt   <= 0;
+            cpu_wr_n_d <= '1';
+            sp_cap_reg <= (others => '0');
+        elsif rising_edge(CLK_IN) then
+            cpu_wr_n_d <= CPU_WR_n;
+
+            if nmi_request = '1' and nmi_active = '0' then
+                nmi_armed <= '1';
+                push_cnt  <= 0;
+            elsif nmi_vector_hit = '1' then
+                nmi_armed <= '0';
+            elsif nmi_armed = '1' and CPU_MREQ_n = '0' and CPU_WR_n = '0' and cpu_wr_n_d = '1' then
+                if push_cnt = 1 then
+                    -- Second push writes to SP_initial - 2, so +2 restores original SP
+                    sp_cap_reg <= CPU_A;
+                end if;
+                push_cnt <= push_cnt + 1;
+            end if;
+        end if;
+    end process;
+    Z80_SP <= sp_cap_reg;
     ----------------------------------------------------------------------
     -- MMU restore sequencer
     --   On entry to SEQ_RESTORE, writes all 8 saved bank values back to
