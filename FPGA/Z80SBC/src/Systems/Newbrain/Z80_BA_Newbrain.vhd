@@ -49,19 +49,15 @@ SIGNAL FRMint       :  STD_LOGIC:='1';  --drive the main INT z80 signal
 SIGNAL COPint       :  STD_LOGIC:='1';  --drive the main INT z80 signal
 
 --REGISTERS
-signal COPCTL :  std_logic_vector(8-1 downto 0);    
 signal COPCTL2 :  std_logic_vector(8-1 downto 0);  --COP STATUS
 signal COPCMD :  std_logic_vector(8-1 downto 0);    --COP COMMAND
 signal ENABLEREG :  std_logic_vector(8-1 downto 0);
 signal VIDCTRsig :  std_logic_vector(8-1 downto 0);
 signal staddr :  std_logic_vector(8-1 downto 0);
 Signal svideo9:std_logic:='0'; 
-Signal CLRCOP:std_logic:='1';                      --
-Signal CLRCOPnxt:std_logic:='1'; 
 Signal CLRFRM:std_logic:='1';                      --
 Signal INTEN:std_logic:='1';    
 Signal NBEN:std_logic:='1';                       --
-signal COPcount : std_logic_vector(7 DOWNTO 0);      -- counter to receive bytes for cop (lcd)
 
 Signal KB_Stop:std_logic:='0';                      --STOP KEY PRESSED FROM KEYB
 Signal KBint:std_logic:='1';                      --
@@ -84,7 +80,6 @@ SIGNAL MYCPUCLK:std_logic:='0';  --Main Cpu Clock
 SIGNAL cpu_speed : integer range 0 to 255:=4;  --cpu_speed set by out 128,n
 
 signal s_20ms_ce : std_logic;
-signal s_13ms_ce : std_logic;
 signal COPReady  : std_logic;
 
 
@@ -93,90 +88,6 @@ CONSTANT MAINCLOCK:INTEGER :=12; --CHANGE IT ON CPU_OSC.VHD ALSO
 signal io_strobe : std_logic;
 signal sVideo9_pre : std_logic;
 
--- Keyboard & Cassette internal signals
-signal ps2_rd_req_sig : std_logic;
-signal ps2_data_byte  : std_logic_vector(7 downto 0);
-signal key_byte_sig   : std_logic_vector(7 downto 0);
-signal key_avail_sig  : std_logic;
-signal key_taken_sig  : std_logic;
-signal KBintReal      : std_logic := '0'; --for regular NB keyboard interrupt
-type t_kbd_state is (KBD_NOKEY, KBD_SIGKEY, KBD_RMKEY, KBD_SEND);
-signal KBStatus       : t_kbd_state := KBD_NOKEY;
-signal KBDOUT   : std_logic_vector(7 downto 0);
-type port_state_t is (PORT_IDLE, PORT_RD6, PORT_WR6);--port 6 state
-signal port_state : port_state_t := PORT_IDLE;
-
-type KB_FSM_TYPE is (
-    KB_IDLE,
-    KB_WAIT_E227,
-    KB_WAIT_E280,
-    KB_WAIT_E285,
-    KB_WAIT_REMOVE
-);
-
-signal KB_FSM : KB_FSM_TYPE := KB_IDLE;
-
--- Architecture declarative part (NBTAB constant unchanged from before)
-type t_nbtab is array (0 to 127) of integer range 0 to 255;
-constant NBTAB : t_nbtab := (
-    0,0,0,0,0,0,0,0,0,0,                    --   0-  9
-    0,0,0,36+128,0,0,0,0,0,0,               --  10- 19
-    0,14,9,0,0,0,60,45,46,13,               --  20- 29
-    8,0,0,58,59,44,12,6,7,0,                --  30- 39
-    0,15,57,43,10,11,5,0,0,52,              --  40- 49
-    56,41,42,37,4,0,0,0,53,51,              --  50- 59
-    35,3,19,0,0,54,62,36,38,21,             --  60- 69
-    20,0,0,55,47,39,40,26,28,0,             --  70- 79
-    0,0,67,0,86,27,0,0,0,0,                 --  80- 89
-    30,0,0,0,0,0,0,0,0,0,                   --  90- 99
-    0,0,64,0,0,26+128,0,2,63,0,             -- 100-109
-    0,0,61,37+128,34,0,18,50,31,25,         -- 110-119
-    0,29,7,28,24,20,0,0                     -- 120-127
-);
-
--- ASCII -> NewBrain code (+64 SHIFT, +128 CTRL, +192 GRAPH), indices 0..127
-constant NBRSTAB : t_nbtab := (
-    0,61,18+64,18,2,0,64,0,64,27+128,                                 --   0-  9
-    34,50,0,30,0,0,0,0,0,0,                                          --  10- 19
-    0,0,0,0,0,0,0,31,28+128,29+128,                                   --  20- 29
-    0,0,15,9+64,8+64,7+64,6+64,5+64,0,3+64,                           --  30- 39
-    22,23,24,29,54,28,55,47,21,9,                                     --  40- 49
-    8,7,6,5,4,3,19,20,40+64,40,                                       --  50- 59
-    54+64,27,55+64,47+64,0,46+64,56+64,58+64,44+64,12+64,             --  60- 69
-    43+64,42+64,41+64,36+64,51+64,62+64,39+64,53+64,52+64,38+64,      --  70- 79
-    26+64,14+64,11+64,45+64,10+64,35+64,57+64,13+64,59+64,37+64,      --  80- 89
-    60+64,22+64,92,23+64,29+64,0,0,46,56,58,                          --  90- 99
-    44,12,43,42,41,36,51,62,39,53,                                    -- 100-109
-    52,38,26,14,11,45,10,35,57,13,                                    -- 110-119
-    59,37,60,0,0,0,0,0                                                -- 120-127
-);
-
-
-
--- Cassette state machine & signals
-type t_cass_state is (CASS_IDLE, CASS_START_LOAD, CASS_START_LOAD_END, CASS_IN_PENDING, CASS_IN_PENDING_END, CASS_IN_ACK, CASS_IN_DATA_GET, CASS_IN_DATA_GET1, CASS_IN_DATA_GET2, CASS_IN_DATA_GET3, CASS_IN_DATA, CASS_IN_DONE, CASS_OUT_PENDING, CASS_OUT_ACK, CASS_OUT_DATA);
-signal cass_state : t_cass_state := CASS_IDLE;
-signal cassette_data_byte : std_logic_vector(7 downto 0) := (others => '0');
-signal cassette_active_vector : std_logic_vector(7 downto 0) := x"00";
-signal cass_byte : std_logic_vector(7 downto 0) := (others => '0');
-signal cass_addr : std_logic_vector(19 downto 0);
-constant cass_Start_Page: std_logic_vector(7 downto 0) := x"1A"; --starting page in ram File is saved
-signal cass_page_offset : unsigned(19 downto 0);
-signal prvTapeLoaded : std_logic := '0';
-signal sByteSet  : std_logic := '0';
-signal sBlockEnd : std_logic := '0';
-signal sTapeEnd : std_logic := '0';
-signal sEjectTape : std_logic := '0';
-signal sStreamReset : std_logic := '0';
-signal onLoading  : std_logic := '0';
-signal newCOPCMD :  std_logic_vector(8-1 downto 0);  --cop command to the cop via out 6
-signal ISCMD :  std_logic_vector(8-1 downto 0); --interrupt service command from cop via in 6
-signal IS_CassErr  : std_logic := '0';
-signal start_pend  : std_logic := '0';
-signal isMotorOn  : std_logic := '0';
-constant START_DELAY_CLKS : std_logic_vector(16-1 downto 0) := x"C350"; --50000
-signal start_delay : std_logic_vector(16-1 downto 0);
-
 
 --NB Versions
 signal NB_patched: std_logic :='0';
@@ -184,9 +95,24 @@ signal NB_patched: std_logic :='0';
 --DEBUG
 Signal capture: std_logic :='1';
 
---memory access
-signal nbMemAccess: std_logic := '0';
-signal nbMemRD    : std_logic := '0';
+
+
+
+
+-- signals coming from NB_COP (keyboard / tape)
+signal KBintReal          : std_logic;
+signal KBDOUT             : std_logic_vector(7 downto 0);
+signal ps2_rd_req_sig     : std_logic;
+signal nbMemAccess        : std_logic;
+signal nbMemRD            : std_logic;
+signal cass_addr          : std_logic_vector(19 downto 0);
+signal cass_page_offset   : unsigned(19 downto 0);
+signal cassette_data_byte : std_logic_vector(7 downto 0);
+signal onLoading          : std_logic;
+signal sEjectTape         : std_logic;
+signal IS_CassErr         : std_logic;
+signal cass_rd_data_flag       : std_logic;
+signal cass_out_pend_flag   : std_logic;
 
 --WHEN BITS 4-6 IS 000=REGINT, 001=CASSERR, 010=CASSIN, 011=KBD, 100=CASSOUT 
 constant REGINT  : std_logic_vector(2 downto 0) := "000";
@@ -195,18 +121,6 @@ constant CASSIN  : std_logic_vector(2 downto 0) := "010";
 constant KBD     : std_logic_vector(2 downto 0) := "011";
 constant CASSOUT : std_logic_vector(2 downto 0) := "100";
 
-constant COP_CASSCOM : std_logic_vector(7 downto 0) := x"80";
-constant COP_PASSCOM : std_logic_vector(7 downto 0) := x"90";
-constant COP_DISPCOM : std_logic_vector(7 downto 0) := x"A0";
-constant COP_TIMCOM  : std_logic_vector(7 downto 0) := x"B0";
-constant COP_PDNCOM  : std_logic_vector(7 downto 0) := x"C0";
-constant COP_NULLCOM : std_logic_vector(7 downto 0) := x"D0";
-constant COP_RESCOM  : std_logic_vector(7 downto 0) := x"F0";
-
-type dispbuff_array_t is array (0 to 17) of std_logic_vector(7 downto 0);
-
-signal dispbuff     : dispbuff_array_t := (others => (others => '0'));
-signal dispbuff_idx : integer range 0 to 17 := 0;
 
 component Clock_Divider
    generic (
@@ -221,8 +135,45 @@ end component;
 
 
 BEGIN
-    cass_page_offset <= resize(unsigned(cass_Start_Page), 20) sll 13;-- starting address in RAM for cassette data
+   
     
+
+    ---------------------------------------------------------------------------
+    -- INT 6 = COP (command/interrupt) + PS/2 keyboard + cassette
+    ---------------------------------------------------------------------------
+    U_COP : entity work.NB_COP
+        port map (
+            CLK_FPGA           => CLK_FPGA,
+            MYCPUCLK           => MYCPUCLK,
+            nRESET             => nRESET,
+            NB_PATCHED         => NB_PATCHED,
+            nIORQin            => nIORQin,
+            nWRin              => nWRin,
+            nRDin              => nRDin,
+            ADDRin             => ADDRin,
+            DATAin             => DATAin,
+            DATAout            => DATAout,
+            Z80_In             => Z80_In,
+            Z80_In_raw         => Z80_In_raw,
+            OTSigs_in          => OTSigs_in,
+            COPint             => COPint,
+            COPCMD             => COPCMD,
+            ps2_rd_req_sig     => ps2_rd_req_sig,
+            KB_Stop            => KB_Stop,
+            KBintReal          => KBintReal,
+            KBDOUT             => KBDOUT,
+            nbMemAccess        => nbMemAccess,
+            nbMemRD            => nbMemRD,
+            cass_addr          => cass_addr,
+            cass_page_offset   => cass_page_offset,
+            cassette_data_byte => cassette_data_byte,
+            onLoading          => onLoading,
+            sEjectTape         => sEjectTape,
+            IS_CassErr         => IS_CassErr,
+            cass_rd_data_flag       => cass_rd_data_flag,
+            cass_out_pend_flag   => cass_out_pend_flag
+        );
+
     Z80_Out.Z80_BUSREQ_N <= '1';
 
 
@@ -312,292 +263,6 @@ BEGIN
         end if;
     end process;       
 
-    CLK13: Clock_Divider
-    generic map ( CYCLE_COUNT => 650000 )
-    port map (
-        clk => clk_FPGA,
-        reset => nReset,
-        clock_out => s_13ms_ce  
-    );        
-
-    process (CLK_FPGA, nRESET) -- Driven by the real, hardware global 50MHz clock
-    begin
-        if nRESET = '0' then
-            COPint <= '0';
-            
-        elsif rising_edge(CLK_FPGA) then -- Checks 50 million times per second
-        
-            -- 1. Your override conditions (Check every single 50MHz cycle)
-            if CLRCOP = '0' then
-                COPint <= '1';
-            -- 2. This replaces falling_edge(NB13_clk). 
-            -- It only evaluates true once every 20ms!
-            elsif s_13ms_ce = '1' then  
-                COPint <= '0';
-            end if;            
-        end if;
-    end process;       
- 
-
-     --------------------------------------------------------------------------------
-    -- NewBrain PS/2 Keyboard Translator 
-    --------------------------------------------------------------------------------
-     process(CLK_FPGA, nRESET, NB_PATCHED)
-        type t_ps2_state is (IDLE, DECODE_BYTE);
-        variable dec_state     : t_ps2_state := IDLE;
-        variable release_flag  : std_logic := '0';
-        variable extended_flag : std_logic := '0';
-        variable cur_byte      : std_logic_vector(7 downto 0);
-
-        variable shift_st      : std_logic := '0';
-        variable ctrl_st       : std_logic := '0';
-        variable graph_st      : std_logic := '0';
-
-        variable nb_code       : integer range 0 to 255;
-        variable code_vec      : std_logic_vector(7 downto 0);
-        variable mod_bits      : std_logic_vector(1 downto 0);
-        variable ascii : integer range 0 to 255; 
-        variable nb_byte : std_logic_vector(7 downto 0);
-        variable skip_cnt : integer range 0 to 7 := 0;
-
-
-       -- PS/2 set 2 scancode -> ASCII (US layout); 0 = no printable character
-        function ps2_ascii(sc : std_logic_vector(7 downto 0); sh : std_logic) return integer is
-            variable n, s : character := NUL;
-        begin
-            case sc is
-                when X"0E" => n := '`';  s := '~';
-                when X"16" => n := '1';  s := '!';
-                when X"1E" => n := '2';  s := '@';
-                when X"26" => n := '3';  s := '#';
-                when X"25" => n := '4';  s := '$';
-                when X"2E" => n := '5';  s := '%';
-                when X"36" => n := '6';  s := '^';
-                when X"3D" => n := '7';  s := '&';
-                when X"3E" => n := '8';  s := '*';
-                when X"46" => n := '9';  s := '(';
-                when X"45" => n := '0';  s := ')';
-                when X"4E" => n := '-';  s := '_';
-                when X"55" => n := '=';  s := '+';
-                when X"5D" => n := '\';  s := '|';
-                when X"15" => n := 'q';  s := 'Q';
-                when X"1D" => n := 'w';  s := 'W';
-                when X"24" => n := 'e';  s := 'E';
-                when X"2D" => n := 'r';  s := 'R';
-                when X"2C" => n := 't';  s := 'T';
-                when X"35" => n := 'y';  s := 'Y';
-                when X"3C" => n := 'u';  s := 'U';
-                when X"43" => n := 'i';  s := 'I';
-                when X"44" => n := 'o';  s := 'O';
-                when X"4D" => n := 'p';  s := 'P';
-                when X"54" => n := '[';  s := '{';
-                when X"5B" => n := ']';  s := '}';
-                when X"1C" => n := 'a';  s := 'A';
-                when X"1B" => n := 's';  s := 'S';
-                when X"23" => n := 'd';  s := 'D';
-                when X"2B" => n := 'f';  s := 'F';
-                when X"34" => n := 'g';  s := 'G';
-                when X"33" => n := 'h';  s := 'H';
-                when X"3B" => n := 'j';  s := 'J';
-                when X"42" => n := 'k';  s := 'K';
-                when X"4B" => n := 'l';  s := 'L';
-                when X"4C" => n := ';';  s := ':';
-                when X"52" => n := ''';  s := '"'; --"
-                when X"1A" => n := 'z';  s := 'Z';
-                when X"22" => n := 'x';  s := 'X';
-                when X"21" => n := 'c';  s := 'C';
-                when X"2A" => n := 'v';  s := 'V';
-                when X"32" => n := 'b';  s := 'B';
-                when X"31" => n := 'n';  s := 'N';
-                when X"3A" => n := 'm';  s := 'M';
-                when X"41" => n := ',';  s := '<';
-                when X"49" => n := '.';  s := '>';
-                when X"4A" => n := '/';  s := '?';
-                when X"29" => n := ' ';  s := ' ';
-                when others => null;
-            end case;
-            if sh = '1' then
-                return character'pos(s);
-            else
-                return character'pos(n);
-            end if;
-        end function;
-
-
-    begin
-        if nRESET = '0' or  NB_PATCHED='1' then
-            dec_state      := IDLE;
-            release_flag   := '0';
-            extended_flag  := '0';
-            shift_st       := '0';
-            ctrl_st        := '0';
-            graph_st       := '0';
-            ps2_rd_req_sig <= '0';
-            key_avail_sig  <= '0';
-            key_byte_sig   <= (others => '0');
-            KB_Stop        <= '0';
-        elsif rising_edge(CLK_FPGA) then
-            ps2_rd_req_sig <= '0';
-
-            if key_taken_sig = '1' then
-                key_avail_sig <= '0';
-            end if;
-
-            case dec_state is
-                when IDLE =>
-                    if OTSigs_in.PS2_BT_Avail = '1' then
-                        ps2_data_byte  <= OTSigs_in.PS2_DATA;
-                        ps2_rd_req_sig <= '1';
-                        dec_state      := DECODE_BYTE;
-                    end if;
-
-                when DECODE_BYTE =>
-                    cur_byte := ps2_data_byte;
-
-                    if skip_cnt > 0 then                       -- swallowing Pause/Break sequence
-                        skip_cnt := skip_cnt - 1;
-                        if skip_cnt = 0 then
-                            KB_Stop <= '0';                    -- Pause has no release code
-                        end if;
-
-                    elsif cur_byte = X"E1" then                -- Pause/Break prefix
-                        skip_cnt := 7;                         -- 14 77 E1 F0 14 F0 77 follow
-                        KB_Stop  <= '1';
-                        key_byte_sig  <= x"19";                -- NewBrain key 25
-                        key_avail_sig <= '1';
-
-                    elsif cur_byte = X"E0" then
-                        extended_flag := '1';
-
-                    elsif cur_byte = X"F0" then
-                        release_flag := '1';
-
-                    else
-                        if graph_st = '1' then
-                            mod_bits := "11";
-                        else
-                            mod_bits := ctrl_st & shift_st;    -- bit7=CTRL, bit6=SHIFT
-                        end if;
-
-                        if extended_flag = '1' and (cur_byte = X"69" or cur_byte = X"7E") then --End / Ctrl+Break (E0 69 and E0 7E):
-                            KB_Stop <= not release_flag;       -- End or Ctrl+Break = STOP
-                            if release_flag = '0' then             -- key 25 only on press
-                                key_byte_sig  <= x"19";
-                                key_avail_sig <= '1';
-                            end if;
-
-                        else
-                            case cur_byte is
-                                when X"12" | X"59" =>          -- Shift
-                                    if extended_flag = '0' then
-                                        shift_st := not release_flag;
-                                    end if;
-                                when X"14" =>                  -- Ctrl
-                                    ctrl_st  := not release_flag;
-                                when X"11" =>                  -- Alt = Graphics
-                                    graph_st := not release_flag;
-                                when X"76" =>                  -- ESC -> NewBrain ESC (31)
-                                    if release_flag = '0' then
-                                        key_byte_sig  <= std_logic_vector(to_unsigned(31, 8)) or (mod_bits & "000000");
-                                        key_avail_sig <= '1';
-                                    end if;
-                                when others =>
-                                    if release_flag = '0' and cur_byte(7) = '0' then
-                                        ascii := 0;
-                                        if extended_flag = '0' and ctrl_st = '0' and graph_st = '0' then
-                                            ascii := ps2_ascii(cur_byte, shift_st);
-                                        end if;
-
-                                        if ascii /= 0 then
-                                            nb_code  := NBRSTAB(ascii);
-                                            mod_bits := "00";  -- already inside the table value
-                                        else
-                                            nb_code := NBTAB(to_integer(unsigned(cur_byte(6 downto 0))));
-                                        end if;
-
-                                        if nb_code /= 0 then
-                                            nb_byte       := std_logic_vector(to_unsigned(nb_code, 8));
-                                            key_byte_sig  <= nb_byte or (mod_bits & "000000");
-                                            key_avail_sig <= '1';
-                                        end if;
-                                    end if;
-                            end case;
-                        end if;
-
-                        release_flag  := '0';
-                        extended_flag := '0';
-                    end if;
-
-                    dec_state := IDLE;
-
-                when others =>
-                    dec_state := IDLE;
-            end case;
-        end if;
-    end process;
-
-    process (MYCPUCLK, nRESET)
-        variable in6Active : boolean := false;
-    begin
-        if nRESET = '0' then
-            KB_FSM <= KB_IDLE;
-            KBSTATUS <= KBD_NOKEY;
-            KBintReal <= '1';
-            key_taken_sig <= '0';
-            in6Active := false;
-
-        elsif rising_edge(MYCPUCLK) then
-
-            key_taken_sig <= '0';
-
-            if NB_PATCHED = '1' then
-                KB_FSM <= KB_IDLE;
-                KBSTATUS <= KBD_NOKEY;
-                KBintReal <= '1';
-                in6Active := false;
-
-            else
-
-                if nIORQin = '0' and nRDin = '0' and ADDRin = x"06" then
-                    in6Active := true;
-                end if;
-
-                if in6Active and nIORQin = '1' then
-                    in6Active := false;
-
-                    case KB_FSM is
-
-                        when KB_IDLE =>
-                            if key_avail_sig = '1' then
-                                KBSTATUS <= KBD_NOKEY;
-                                KBintReal <= '0';
-                                KB_FSM <= KB_WAIT_E227;
-                            end if;
-
-                        when KB_WAIT_E227 =>
-                            KBSTATUS <= KBD_SIGKEY;
-                            KB_FSM <= KB_WAIT_E280;
-
-                        when KB_WAIT_E280 =>
-                            KBSTATUS <= KBD_SEND;
-                            KB_FSM <= KB_WAIT_E285;
-
-                        when KB_WAIT_E285 =>
-                            KBSTATUS <= KBD_RMKEY;
-                            KB_FSM <= KB_WAIT_REMOVE;
-
-                        when KB_WAIT_REMOVE =>
-                            KBSTATUS <= KBD_NOKEY;
-                            KBintReal <= '1';
-                            key_taken_sig <= '1';
-                            KB_FSM <= KB_IDLE;
-
-                    end case;
-                end if;
-            end if;
-        end if;
-    end process;
- 
     NB_Patched <= '0' when (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
 
     PROCESS (CLK_FPGA, nRESET) -- was cpu clock 
@@ -605,14 +270,8 @@ BEGIN
         IF nRESET='0' THEN
             INTEN      <= '1';
             NBEN       <= '1';
-            CLRCOP     <= '1';
             CLRKBD     <= '1';
-            CLRCOPnxt  <= '1';
             CLRKBDnxt  <= '1';
-            COPCMD     <= COP_NULLCOM;            
-            COPcount   <= x"00";
-            dispbuff_idx <= 0;
-            COPCTL      <= x"00";
         ELSIF rising_edge(CLK_FPGA) THEN
 
             -----------------------------------------------------------------
@@ -630,19 +289,11 @@ BEGIN
             -- Delay clear signals one clock
             -----------------------------------------------------------------
             IF nIORQin='1' THEN
-                CLRCOP <= CLRCOPnxt;
                 CLRKBD <= CLRKBDnxt;
             END IF;
 
-            CLRCOPnxt <= '1';
-
-            IF nIORQin='0' AND nWRin='0' AND
-               ADDRin=x"06" AND DATAIN=x"D0" THEN
-                CLRCOPnxt <= '0';
-            END IF;
 
             CLRKBDnxt <= '1';
-
             IF nIORQin='0' AND nRDin='0' AND
                ADDRin=x"06" THEN
                 CLRKBDnxt <= '0';
@@ -690,147 +341,20 @@ BEGIN
 
             END IF;
 
-            -----------------------------------------------------------------
-            -- COP command register
-            -----------------------------------------------------------------
-            IF nIORQin='0' AND nWRin='0' AND ADDRin=x"06" THEN
-
-                if (COPCMD and x"F0") = COP_CASSCOM THEN --ALL 8X COMMANDS
-                   IF (COPCMD and x"0F") =  x"0C" THEN 
-                        --LOAD
-                   END IF;
-                   IF (COPCMD and x"0F") =  x"08" THEN 
-                        --SAVE 
-                        COPcount <= x"01"; -- it will send 1 byte to be saved
-                   END IF;
-                END IF;
-
-                IF COPCMD= COP_CASSCOM THEN
-                    
-                END IF;
-
-
-                IF COPCMD= COP_DISPCOM THEN
-                    COPcount <= x"12";
-                    --VF DISPLAY
-                    --18 BYTES TRANSFER FIRST 2 DISCARD THEN 16 FOR LCD
-                END IF;
-
-                IF COPCMD= COP_NULLCOM THEN
-
-                END IF;
-
-                IF COPCMD= COP_PASSCOM THEN
-
-                END IF;
-
-                IF COPCMD= COP_PDNCOM THEN
-                    --POWER DOWN
-                END IF;
-
-                IF COPCMD= COP_RESCOM THEN
-
-                END IF;
-
-                IF COPCMD= COP_TIMCOM THEN
-                    --6 BYTES TRANSFER 2 MIDDLE ARE THE TIMBUFF
-                     COPcount <= x"06";
-                END IF;
-
-                IF COPCMD= COP_PASSCOM THEN
-
-                END IF;
-
-
-                IF  COPcount>0 THEN
-                    if COPCMD= COP_DISPCOM then
-                      dispbuff(dispbuff_idx) <= DATAIN;
-                      dispbuff_idx <= dispbuff_idx + 1;
-                    end if;
-                    COPcount <= COPcount - 1;
-                ELSE
-                    COPcount <= (OTHERS=>'0');
-                    dispbuff_idx <= 0;
-                END IF;
-
-                IF COPcount=0 then --and DATAIN /= COP_NULLCOM THEN
-                    COPCMD <= DATAIN;
-                END IF;
-
-                IF COPCMD/=COP_DISPCOM AND COPCMD/=COP_TIMCOM THEN
-                    COPCTL <= DATAIN;
-                END IF;
-
-            END IF;
-            
-            if onloading='0' and sBlockEnd='1' then
-              COPCMD <= COP_NULLCOM;
-            end if;
-
         END IF;
     END PROCESS;
 
-   Cass_Strm : entity work.cassette_stream_parser 
-        port map (
-            clk => CLK_FPGA,
-            rst => sStreamReset,
-            byteset => sByteSet,
-            cassbyte => cassette_data_byte,
-            at_trailer => sBlockEnd,
-            Last_Block => sTapeEnd
-    );
+
     
 
 
-   -- Run COP and Keyboard Interrupt Management
-    process (CLK_FPGA, nRESET, OTSigs_in, cass_page_offset) --was MYCPUCLK
+   -- Run RS232 Keyboard Interrupt Management
+    process (MYCPUCLK, nRESET) --was MYCPUCLK
     begin
         if nRESET = '0' then
             KBint   <= '1'; --for Patched roms
             KBcount <= (others => '0');           
-            cass_state  <= CASS_IDLE;
-            cassette_active_vector <= x"00";            
-            prvTapeLoaded <= '0';
-            nbMemAccess <= '0';
-            nbMemRD <= '0';
-            sByteSet <='0';
-            cass_addr <= std_logic_vector(cass_page_offset); --reset tape addr 
-            sStreamReset <= '1'; -- reset the stream too
-            onLoading <= '0';
-            newCOPCMD <= x"00";
-            ISCMD <= x"00";
-            sEjectTape <= '0'; 
-            IS_CassErr <= '0';   
-            start_pend <= '0';
-            isMotorOn  <= '0';
-        elsif rising_edge(CLK_FPGA) then
-            sStreamReset <= '0';           
-            prvTapeLoaded <= OTSigs_in.TapeReg(0);
-
-            if OTSigs_in.TapeReg(0) = '1' and prvTapeLoaded = '0' then -- when new tape is loaded 
-               --newtape loaded
-               cass_addr <= std_logic_vector(cass_page_offset); --reset tape addr 
-               sByteSet <='0';
-               sStreamReset <= '1'; 
-               cassette_active_vector <= x"00"; 
-               onLoading <= '0'; 
-               newCOPCMD <= x"00";
-               sEjectTape <= '0'; 
-               IS_CassErr <= '0'; 
-               start_pend <= '0';    
-               isMotorOn <= '0';    
-            elsif sBlockEnd = '1' and cass_state=CASS_IDLE  then -- only when the last byte is delivered 
-                start_pend <= '0';    
-                isMotorOn <= '0';    
-                cass_addr <= cass_addr + 9;
-                sStreamReset <= '1'; --this set block end to 0
-                cassette_active_vector <= x"00";    
-                onLoading <= '0';
-                newCOPCMD <= x"00";                
-                if sTapeEnd='1' then
-                   sEjectTape <= '1';
-                end if;
-            end if;
+        elsif rising_edge(MYCPUCLK) then
 
             --rs232 keyboard support
             if CLRKBD = '0' then  --Patched
@@ -841,138 +365,11 @@ BEGIN
                 if KBcount = "000" then 
                     KBint <= '0';
                 end if;               
-            end if;
-
-            -- Cassette State Machine & COP Interface Handshake
-            case cass_state is
-                when CASS_IDLE =>
-                      if sBlockEnd='0' then
-                        if COPCMD = x"8C" and start_pend='0' then
-                            if sEjectTape='1' then
-                                IS_CassErr <= '1';
-                            else
-                                start_pend  <= '1';
-                                start_delay <= (others => '0');
-                                isMotorOn <= '0';
-                            end if;
-                        elsif COPCMD = x"D0" and start_pend='1' then -- is should return regint
-                           isMotorOn <= '1';
-                        elsif  COPCMD= X"8C" and isMotorOn = '1' then   -- here goes when copcmd=x"8c" and start_pend ='1' so after delivering the regint
-                            start_pend <= '0';
-                            cass_state <= CASS_START_LOAD;
-                            onLoading  <= '1';  -- only cassin returns from this point on                              
-                            cassette_active_vector <= COPCMD;
-                        end if;
-                      end if;
-
-                when CASS_START_LOAD => --wait for next in then proceed -- block load?                                     
-                    if nIORQin = '0' and nRDin = '0' and ADDRin = x"06" then -- e227 in
-                        cass_state <= CASS_START_LOAD_END;
-                    end if;  
-
-                when CASS_START_LOAD_END => --wait in to end Pending is changing the output
-                    ISCMD <= DATAout;
-                    if nIORQin = '1' or nRDin = '1'  then -- e227 in ended
-                        if ISCMD(6 downto 4)= CASSIN then
-                           cass_state <= CASS_IN_PENDING;
-                        else
-                           cass_state <= CASS_START_LOAD;  --COP do not have a cass in byte yet 
-                        end if;
-                    end if;  
-
-                when CASS_IN_PENDING =>
-                    -- Await ROM acknowledgment write to port 06 e22d out
-                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then                         
-                        cass_state <= CASS_IN_PENDING_END;
-                    end if;
-
-                when CASS_IN_PENDING_END => 
-                    newCOPCMD <= DATAIN;
-                    if nIORQin = '1' or nWRin = '1'  then
-                        cass_state <= CASS_IN_ACK;
-                    end if;
-
-                when CASS_IN_ACK =>
-                    -- Await ROM access to port 07  e272 out
-                    if nIORQin = '0' and  nWRin = '0' and ADDRin = x"07"  then
-                        cass_state <= CASS_IN_DATA_GET;                                           
-                    end if;
-
-                when CASS_IN_DATA_GET=>
-                        nbMemAccess <= '1'; --request memory data                        
-                        nbMemRD <= '0'; --request to read
-                        --wait for bus ack then get byte
-                        if Z80_In.BUS_ACK_N='0' then  
-                          cass_state <= CASS_IN_DATA_GET1;
-                        end if;    
-
-                when CASS_IN_DATA_GET1=> -- wait
-                           cass_state <= CASS_IN_DATA_GET2;                                                   
-
-                when CASS_IN_DATA_GET2=> -- wait ram to stabilize  
-                           cassette_data_byte <= Z80_In_raw.Z80_Data_raw; --faster on fpga clock                           
-                           cass_state <= CASS_IN_DATA_GET3;                         
-                
-                when CASS_IN_DATA_GET3=> --to set the byte on cass stream we need a clock to set cassette_data_byte
-                           cassette_data_byte <= Z80_In_raw.Z80_Data_raw; --faster on fpga clock 
-                           sByteSet <='1';
-                           cass_state <= CASS_IN_DATA;                         
-
-                when CASS_IN_DATA =>                           
-                           nbMemAccess <= '0'; --NOT request memory data                                                    
-                           sByteSet <='0';
-                    -- ROM reads port 06 to obtain cassette data byte e255 in
-                    if nIORQin = '0' and nRDin = '0' and ADDRin = x"06" then                        
-                        cass_addr <= cass_addr + 1; --set next address   
-                        cass_state <= CASS_IN_DONE;
-                    end if;
-
-                when CASS_IN_DONE =>  
-                        if nIORQin = '1' or nRDin = '1' then -- wait for the iorq to finish
-                           if sBlockEnd='1' then 
-                              onLoading <= '0'; 
-                              cass_state <= CASS_IDLE;                             
-                           else
-                               cass_state <= CASS_START_LOAD;
-                           end if;
-                        end if;     
-                        
-
-                when CASS_OUT_PENDING =>
-                    -- Await ROM acknowledgment write to port 06
-                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
-                        cass_state <= CASS_OUT_ACK;                      
-                    end if;
-
-
-                when CASS_OUT_ACK =>
-                    -- Await ROM access to port 07
-                    if nIORQin = '0' and (nRDin = '0' or nWRin = '0') and ADDRin = x"07"   then
-                        cass_state <= CASS_OUT_DATA;
-                    end if;
-
-                when CASS_OUT_DATA =>
-                    -- ROM writes actual cassette data byte to port 06
-                    if nIORQin = '0' and nWRin = '0' and ADDRin = x"06" then
-                        cassette_data_byte <= DATAin;
-                        -- TODO CASSETTE OUTPUT:
-                        -- Insert memory/tape-buffer write operation here.
-                        -- The byte to store is cassette_data_byte.
-                        cass_state <= CASS_IDLE;
-                    end if;
-
-                when others =>
-                    cass_state <= CASS_IDLE;
-            end case;
-            
+            end if;            
         end if;
     end process;
 
 
-    KBDOUT <= '0' & KBD & '1' & KB_Stop & "00" WHEN KBStatus = KBD_NOKEY
-         ELSE x"85"         WHEN KBStatus = KBD_SIGKEY or KBStatus = KBD_RMKEY
-         ELSE key_byte_sig  WHEN KBStatus = KBD_SEND
-         ELSE x"00";
 
     -- kbintIN is the PS/2 keyboard input interrupt low enabled
     -- kbint is for rs232 keyboard input fires every several ms low enabled    
@@ -990,7 +387,7 @@ BEGIN
         ELSE  KBDOUT                                WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND KBintReal='0'  AND NB_patched='0'  -- Keyboard vector (0x30 range)
         ELSE  '0' & CASSERR  & '1' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND IS_CassErr='1' and  OTSigs_in.TapeReg(0)='0'   and NB_patched='0'  -- Cassette error vector (0x10) if no tape
         ELSE  '0' & CASSIN   & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND onLoading='1'    and NB_patched='0'  -- Cassette Input vector (0x20)
-        ELSE  '0' & CASSOUT  & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_state = CASS_OUT_PENDING   and NB_patched='0'  -- Cassette Output vector (0x40)
+        ELSE  '0' & CASSOUT  & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_out_pend_flag='1'   and NB_patched='0'  -- Cassette Output vector (0x40)
         ELSE  '0' & REGINT   & '0' & KB_Stop & "00" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"06" AND NB_patched='0'	        --0X  0 at bits 4-7 means regint IN 6
         ELSE  "00000000";
  
@@ -1019,7 +416,7 @@ BEGIN
 --UPTINTBAR	EQU 4       ;1 NOT INT
 --POWTEST	EQU 1       ;0 FOR POWER
 --EXTEST	EQU 0       ;1 MEANS 24
-    DATAout <= cassette_data_byte WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND (cass_state = CASS_IN_DATA or cass_state = CASS_IN_DONE) -- Cassette data byte
+    DATAout <= cassette_data_byte WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_rd_data_flag='1' -- Cassette data byte
        ELSE   COPCTL2 WHEN nIORQin='0' and nRDin='0'  AND  ADDRin=x"06"
 	   ELSE COPint&'1'&FRMint& "11101" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"14" --IN 20 STATUS REGISTER 9/9/2016
        ELSE std_logic_vector(to_unsigned(MAINCLOCK /(2**cpu_speed), DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
