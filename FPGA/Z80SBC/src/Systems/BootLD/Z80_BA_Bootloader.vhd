@@ -53,6 +53,36 @@ BEGIN
     -- Map lower 8 bits of Z80 address bus for I/O decoding
     Z80_IO_ADDR <= Z80_In.Z80_ADDR(7 DOWNTO 0);
     
+
+--   PROCESS (MYCPUCLK, nRESET) -- NOT USED YET IF WE CHANGE THE ADDRESS REGISTERS WITH PORT OUT 
+--    BEGIN
+--        IF nRESET='0' THEN
+
+--        ELSIF rising_edge(MYCPUCLK) THEN
+
+
+
+--             Video registers
+            ---------------------------------------------------------------
+--            IF nIORQin='0' AND nWRin='0' THEN
+
+--                CASE Z80_IO_ADDR IS
+
+--                    WHEN C_VD_PORT_ADDR =>
+--                        VDRegs_out.Reg1 <= Z80In.Z80_Data;
+
+--                    WHEN std_logic_vector(unsigned(C_VD_PORT_ADDR) + 1) ) =>
+--                        VDRegs_out.Reg2 <= Z80In.Z80_Data;
+
+--                    WHEN OTHERS =>
+--                        NULL;
+
+--                END CASE;
+
+--            END IF;
+
+--        END IF;
+--    END PROCESS;
                        
     -- ***************************************************************
     -- ** 1. 74LS138 INPUTS (DEV0-DEV2) - Configurable for Emulation **

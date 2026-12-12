@@ -19,7 +19,11 @@ ENTITY Z80_BA_Newbrain IS
         OTSigs_in           : IN t_ot_sigs_to_system;
         OTSigs_out          : OUT t_ot_sigs_from_system;
         -- Video registers
-        VDRegs_out          : OUT t_video_regs
+        VDRegs_out          : OUT t_video_regs;
+        -- MMU interface to set pages in banks
+        MMU_INTF            : out t_mmu_intf; 
+        -- MMU Banks info
+        MMU_Banks           : in t_mmu_banks
     );
 END Z80_BA_Newbrain;
 
@@ -34,6 +38,7 @@ ARCHITECTURE behavioral OF Z80_BA_Newbrain IS
     -- 2-bit vector to hold the calculated BA inputs for the 74LS139 (B=DEV2, A=DEV1)
     SIGNAL LS139_BA_OUT : STD_LOGIC_VECTOR(1 DOWNTO 0);
     SIGNAL ISLS139 : STD_LOGIC :='1';
+
 
 signal DATAin       :std_logic_vector(8-1 downto 0);
 SIGNAL DATAout      : std_logic_vector(8-1 downto 0); --byte to be read by the CPU in cmd
@@ -90,14 +95,13 @@ signal sVideo9_pre : std_logic;
 
 
 --NB Versions
-signal NB_patched: std_logic :='0';
+signal NB_patched   : std_logic :='0';
+signal NB_HASCPM    :std_logic := '0';
+signal NB_HASEIM    :std_logic := '0';
+
 
 --DEBUG
 Signal capture: std_logic :='1';
-
-
-
-
 
 -- signals coming from NB_COP (keyboard / tape)
 signal KBintReal          : std_logic;
@@ -121,6 +125,23 @@ constant CASSIN  : std_logic_vector(2 downto 0) := "010";
 constant KBD     : std_logic_vector(2 downto 0) := "011";
 constant CASSOUT : std_logic_vector(2 downto 0) := "100";
 
+--cpm signals
+signal cpm_get_ready_pls : std_logic := '0';
+signal cpm_do_cmd_pls    : std_logic := '0';
+signal cpm_npaged_s      : std_logic := '1'; -- ή σήμα από MMU/ROM
+signal cpm_page_s        : std_logic_vector(7 downto 0);
+signal cpm_base_addr_s   : std_logic_vector(15 downto 0);
+signal cpm_mem_access_s  : std_logic;
+signal cpm_mem_rd_s      : std_logic;
+signal cpm_mem_addr_s    : std_logic_vector(19 downto 0);
+signal cpm_mem_wdata_s   : std_logic_vector(7 downto 0);
+signal cpm_cmd_busy_s    : std_logic;
+signal cpm_result_s      : std_logic_vector(7 downto 0);
+signal s_slot4page       : std_logic_vector(7 downto 0);
+signal s_slot7page       : std_logic_vector(7 downto 0);
+
+
+
 
 component Clock_Divider
    generic (
@@ -135,8 +156,69 @@ end component;
 
 
 BEGIN
-   
+
+    MMU_Intf.FPGA_MMU_BANK <= "000";
+    MMU_Intf.FPGA_MMU_PAGE <= x"00";
+    MMU_Intf.FPGA_MMU_WE   <= '0'; --disabled
+
+    NB_Patched <= '0' when (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
+    NB_HASCPM <= '1' when OTSigs_in.SYS_SUBTYPE="0010" OR OTSigs_in.SYS_SUBTYPE="0011" else '0'; --CPM and EIM
+    NB_HASEIM <= '1' when OTSigs_in.SYS_SUBTYPE="0011" else '0'; -- EIM
+
     
+   
+    -- CPM Commands
+
+    cpm_npaged_s <= '1' when NB_HASEIM='0' else '0'; --not paged means no EIM
+
+    process (CLK_FPGA, nRESET, NB_HASCPM)
+    begin
+      if nRESET = '0' or NB_HASCPM = '0' then
+        cpm_get_ready_pls <= '0';
+        cpm_do_cmd_pls    <= '0';
+      elsif rising_edge(CLK_FPGA) then
+        cpm_get_ready_pls <= '0';
+        cpm_do_cmd_pls    <= '0';
+
+        if Z80_In.Z80_IORQ_N = '0' and Z80_In.Z80_WR_N = '0' and
+           Z80_In.Z80_ADDR(7 downto 0) = x"FF" and Z80_In.Z80_ADDR(9) = '1' then
+          s_slot4page <= MMU_Banks.BANK4;
+          s_slot7page <= MMU_Banks.BANK7;
+          if Z80_In.Z80_Data(7) = '1' then
+            cpm_get_ready_pls <= '1';
+          elsif Z80_In.Z80_Data(5) = '1' then
+            cpm_do_cmd_pls <= '1';
+          end if;
+        end if;
+      end if;
+    end process;
+
+    
+    
+     -- Instantiation CPM
+     U_NB_CPM : entity work.NB_CPM
+      generic map (
+        CPM_DISK_START_PAGE     => x"1A"
+      )
+      port map (
+        clk_fpga      => CLK_FPGA,
+        nreset        => nRESET,
+        get_ready_pls => cpm_get_ready_pls,
+        do_cmd_pls    => cpm_do_cmd_pls,
+        npaged        => cpm_npaged_s,
+        cpm_page      => cpm_page_s,
+        cpm_base_addr => cpm_base_addr_s,
+        bus_ack_n     => Z80_In.BUS_ACK_N,
+        z80_data_raw  => Z80_In_raw.Z80_Data_raw,
+        slot4page     => s_slot4page,
+        slot7page     => s_slot7page,
+        mem_access    => cpm_mem_access_s,
+        mem_rd        => cpm_mem_rd_s,
+        mem_addr      => cpm_mem_addr_s,
+        mem_wdata     => cpm_mem_wdata_s,
+        cmd_busy      => cpm_cmd_busy_s,
+        cpm_result    => cpm_result_s
+      );
 
     ---------------------------------------------------------------------------
     -- INT 6 = COP (command/interrupt) + PS/2 keyboard + cassette
@@ -147,11 +229,7 @@ BEGIN
             MYCPUCLK           => MYCPUCLK,
             nRESET             => nRESET,
             NB_PATCHED         => NB_PATCHED,
-            nIORQin            => nIORQin,
-            nWRin              => nWRin,
-            nRDin              => nRDin,
             ADDRin             => ADDRin,
-            DATAin             => DATAin,
             DATAout            => DATAout,
             Z80_In             => Z80_In,
             Z80_In_raw         => Z80_In_raw,
@@ -174,7 +252,7 @@ BEGIN
             cass_out_pend_flag   => cass_out_pend_flag
         );
 
-    Z80_Out.Z80_BUSREQ_N <= '1';
+    
 
 
     process(all)
@@ -184,14 +262,26 @@ BEGIN
         v_out.SYS_SEL := OTSigs_in.SYS_SEL;
         --to get another key from ps/2 keyboard
         v_out.PS2_KEYB_READ := ps2_rd_req_sig;
-        v_out.MEM_Access := nbMemAccess;
-        v_out.MEM_Addr := cass_addr;
-        v_out.MEM_RD := nbMemRD;
+        -- Memory access arbitration (1 = write, 0 = read on MEM_RD)
+        if cpm_mem_access_s = '1' then
+            v_out.MEM_Access := '1';
+            v_out.MEM_Addr   := cpm_mem_addr_s;
+            v_out.MEM_RD     := cpm_mem_rd_s; -- '1' = write, '0' = read            
+        elsif nbMemAccess = '1' then
+            v_out.MEM_Access := '1';
+            v_out.MEM_Addr   := cass_addr;
+            v_out.MEM_RD     := nbMemRD;
+        end if;
         if sEjectTape='1' then
           v_out.TapeReg(0) := '0'; -- tape finished eject
         end if;    
         OTSigs_out <= v_out;
     end process;
+
+    Z80_out.isDOut  <=   outputData;
+    Z80_out.DataOut <=  cpm_mem_wdata_s when cpm_mem_access_s = '1' and cpm_mem_rd_s = '1' --RAM Write frpm fpga
+                   else DATAout; -- IORQ RD from cpu
+
 
 
     Datain <= Z80_In.Z80_Data;
@@ -204,10 +294,8 @@ BEGIN
     MYCPUCLK <= CLK;
     cpu_speed <= to_integer(unsigned(otsigs_in.CPU_SPEED));
 
-    Z80_out.isDOut  <= outputData;
-    Z80_out.DataOut <= DATAout;
+    
 
- 
 --    VDRegs_out.Reg1 <= ENABLEREG;
 --    VDRegs_out.Reg2 <= VidCTRsig;
 --    VDRegs_out.Reg3 <= "0000000"&sVideo9;
@@ -263,16 +351,15 @@ BEGIN
         end if;
     end process;       
 
-    NB_Patched <= '0' when (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
 
-    PROCESS (CLK_FPGA, nRESET) -- was cpu clock 
+    PROCESS (MYCPUCLK, nRESET) -- was fpga clock 
     BEGIN
         IF nRESET='0' THEN
             INTEN      <= '1';
             NBEN       <= '1';
             CLRKBD     <= '1';
             CLRKBDnxt  <= '1';
-        ELSIF rising_edge(CLK_FPGA) THEN
+        ELSIF rising_edge(MYCPUCLK) THEN
 
             -----------------------------------------------------------------
             -- Port E0
@@ -343,10 +430,6 @@ BEGIN
 
         END IF;
     END PROCESS;
-
-
-    
-
 
    -- Run RS232 Keyboard Interrupt Management
     process (MYCPUCLK, nRESET) --was MYCPUCLK
@@ -544,6 +627,7 @@ BEGIN
     internal_wait_n <= '1';
     
     Z80_Out.Z80_WAIT_N <= internal_wait_n;
+    Z80_Out.Z80_BUSREQ_N <= '1';
 
 
     -- ***************************************************************

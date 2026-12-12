@@ -8,8 +8,11 @@ MAINADDR EQU $0000
 		@DEV376 EQU $30
 		@DEVKBI EQU $48
 
-		@FONT_ADDR EQU $00	;FONT ALREADY LOADED 
-		@VIDPG 	EQU $C0		;WAS 8 DPVRAM START PAGE TOTAL 8 64KB ON 2 BUFFERS 0 AND 1
+		@VIDPG EQU $C0 							;WAS 8 DPVRAM START PAGE TOTAL 8 64KB ON 2 BUFFERS 0 AND 1
+		@CONFPG EQU VIDPG						;was VGPG+3 on atl_vga where the color registers reside address 1ff8
+		@FONT_OFFSET EQU $0C00						;was $1000 on atl_vga the offset on the confpg
+
+		@FONT_ADDR EQU $00	;FONT ALREADY LOADED 		
 
                 @MMU_PORT EQU DEVMMU
                 @MMU_READ_PORT EQU DEVMMU

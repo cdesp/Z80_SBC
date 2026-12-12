@@ -9,11 +9,7 @@ ENTITY NB_COP_TAPE IS
         CLK_FPGA            : IN  std_logic;
         nRESET              : IN  std_logic;
         -- Z80 bus (decoded by top level)
-        nIORQin             : IN  std_logic;
-        nWRin               : IN  std_logic;
-        nRDin               : IN  std_logic;
         ADDRin              : IN  std_logic_vector(7 downto 0);
-        DATAin              : IN  std_logic_vector(7 downto 0);
         DATAout             : IN  std_logic_vector(7 downto 0);   -- byte the system drives to the CPU
         COPCMD              : IN  std_logic_vector(7 downto 0);   -- current COP command (from NB_COP)
         Z80_In              : IN  t_z80_to_system;
@@ -38,6 +34,11 @@ END NB_COP_TAPE;
 
 ARCHITECTURE behavioral OF NB_COP_TAPE IS
 
+
+signal DATAin       :std_logic_vector(8-1 downto 0);
+signal nIORQin      : STD_LOGIC; 
+signal nWRin        : std_logic;
+signal nRDin        : std_logic;
 --WHEN BITS 4-6 IS 000=REGINT, 001=CASSERR, 010=CASSIN, 011=KBD, 100=CASSOUT 
 constant CASSIN  : std_logic_vector(2 downto 0) := "010";
 
@@ -61,13 +62,14 @@ signal start_delay : std_logic_vector(16-1 downto 0);
 
 BEGIN
 
+    Datain  <= Z80_In.Z80_Data;
+    nIORQin <= Z80_In.Z80_IORQ_N;
+    nWRin   <= Z80_In.Z80_WR_N;
+    nRDin   <= Z80_In.Z80_RD_N;
+
     cass_rd_data_flag     <= '1' when (cass_state = CASS_IN_DATA or cass_state = CASS_IN_DONE) else '0';
     cass_out_pend_flag <= '1' when (cass_state = CASS_OUT_PENDING) else '0';
-
- cass_page_offset <= resize(unsigned(cass_Start_Page), 20) sll 13;-- starting address in RAM for cassette data
-
-
-
+    cass_page_offset <= resize(unsigned(cass_Start_Page), 20) sll 13;-- starting address in RAM for cassette data
 
    Cass_Strm : entity work.cassette_stream_parser 
         port map (

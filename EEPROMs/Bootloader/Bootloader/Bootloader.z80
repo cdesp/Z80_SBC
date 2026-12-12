@@ -34,9 +34,10 @@
 ;D7=1 THEN SN76489, D7=0 THEN AY38912
 		
 		CH376_ERROR EQU RS_MESG
-		@FONT_ADDR EQU $4000						;
+		@FONT_ADDR EQU $4000						; Where in ram we load the font vgainit copies it to video ram
 		@VIDPG EQU $C0 							;WAS 8 DPVRAM START PAGE TOTAL 8 64KB ON 2 BUFFERS 0 AND 1
-		
+		@CONFPG EQU VIDPG						;was VGPG+3 on atl_vga where the color registers reside address 1ff8
+		@FONT_OFFSET EQU $0C00						;was $1000 on atl_vga the offset on the confpg
 		SYSPG1	EQU $80		;$80,$81 for MAIN
 		SYSPG2  EQU $81     	;$82,$83 for TEST
 
@@ -48,9 +49,9 @@
 		
 OSVERMES:	DEFM "ATLAS BOOTLOADER "
 		DEFM "Version "
-		DEFM "0.21"
+		DEFM "0.22"
 		DEFB 0AH, 0DH
-		DEFM "CDesp 2022-26"		
+		DEFM "CDesp 2022-26  @(11/12/2026)"		
 		DEFB 00H
 		
 ; OS_PRINTMSG:	;TEMP UNTIL ROM COMPILE

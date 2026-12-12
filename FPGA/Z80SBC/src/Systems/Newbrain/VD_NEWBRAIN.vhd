@@ -154,7 +154,7 @@ begin
                 -- sVideo9 from Port 8 automatically provides the +64 byte offset when set
                 v_addr := unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
                 --latched_video_addr <= unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
-                if System_Subtype = "0001" then -- 1st page is not C0
+                if System_Subtype = "0001" or System_Subtype = "0010" or System_Subtype = "0011" then -- 1st page is not C0
                     v_addr := v_addr + resize(page_offset, v_addr'length);
                 end if;
                 latched_video_addr <= v_addr;
@@ -210,10 +210,18 @@ begin
 
             if sUCR = '1' then
                 font_height := 8;  char_row := native_y / 8;  font_row := native_y mod 8;
-                font_base := x"8000"; --C4 PAGE
+                if System_Subtype = "0000" or System_Subtype = "0100" then -- patched
+                  font_base := x"8000"; --C4 PAGE
+                else 
+                  font_base := x"1600";--C0 PAGE
+                end if;
             else
                 font_height := 10; char_row := native_y / 10; font_row := native_y mod 10;
-                font_base := x"9000"; --C4 PAGE
+                if System_Subtype = "0000" or System_Subtype = "0100" then -- patched
+                  font_base := x"9000"; --C4 PAGE
+                else 
+                  font_base := x"0C00"; --C0 PAGE
+                end if;
             end if;
 
             -- 1. DECOUPLE TEXT AND GRAPHICS GEOMETRY
@@ -253,7 +261,7 @@ begin
                     when S_INIT =>
                         
                         base_temp := unsigned(std_logic_vector'("0" & sync_addrrow & sync_sVideo9 & "000000"));
-                        if  System_Subtype="0001" then -- 1st page is not C0
+                        if  System_Subtype="0001" or System_Subtype = "0010" or System_Subtype = "0011" then -- 1st page is not C0
                           base_temp := base_temp + page_offset;
                         end if;
 

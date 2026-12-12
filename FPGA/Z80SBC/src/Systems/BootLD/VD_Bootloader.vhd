@@ -59,8 +59,8 @@ type state_t is (
 
 signal state : state_t := RUN;
 
-constant REG_VIDSET : integer := 32760;
-constant REG_COLOR  : integer := 32761;
+constant REG_VIDSET : integer := 16#1FF8#; --page C0 of video buffer
+constant REG_COLOR  : integer := 16#1FF9#;
 
 --------------------------------------------------------------------
 -- PIXEL PIPE
@@ -169,9 +169,9 @@ if rising_edge(V_IN.clk_pixel) then
             --------------------------------------------------------
             when "00" =>
                 addr := (fetch_y * 160) + (fetch_x / 2);
-                if vidbuf = '1' then
-                    addr := addr + 32768;
-                end if;
+--                if vidbuf = '1' then
+--                    addr := addr + 32768;
+--                end if;
                 vram_addr_pxl <= addr;
 
                 if (fetch_x mod 2) = 0 then
@@ -187,20 +187,21 @@ if rising_edge(V_IN.clk_pixel) then
                 case (x_rel mod 16) is
                     when 2 =>
                         addr := (fetch_y / 10) * 40 + (((fetch_x / 8) + 1) mod 40);
-                        if vidbuf = '1' then
-                            addr := addr + 32768;
-                        end if;
+                        --always buffer 0
+                       -- if vidbuf = '1' then 
+                       --     addr := addr + 32768; -- buffer 1
+                       -- end if;
                         vram_addr_pxl <= addr;
 
                     when 6 =>
                         var_textchar := to_integer(unsigned(vram_data_reg));
                         textchar     <= var_textchar; 
                         txfontline   <= fetch_y mod 10;
-                        vram_addr_pxl <= 4096 + var_textchar + ((fetch_y mod 10) * 256);
+                        vram_addr_pxl <=  16#0C00# + var_textchar + ((fetch_y mod 10) * 256); --Font Address on the Video Mem here C0
 
                     when 10 =>
                         next_pxltext := vram_data_reg;
-                        addr := 1024 + (fetch_y / 10) * 40 + (((fetch_x / 8) + 1) mod 40);
+                        addr := 16#400# + (fetch_y / 10) * 40 + (((fetch_x / 8) + 1) mod 40); -- color table for text
                         vram_addr_pxl <= addr;
 
                     when 14 =>
@@ -227,9 +228,9 @@ if rising_edge(V_IN.clk_pixel) then
             --------------------------------------------------------
             when "10" =>
                 addr := (fetch_y * 80) + (fetch_x / 8);
-                if vidbuf = '1' then
-                    addr := addr + 32768;
-                end if;
+--                if vidbuf = '1' then
+--                    addr := addr + 32768;
+--                end if;
                 vram_addr_pxl <= addr;
 
                 if vram_data_reg(7 - (fetch_x mod 8)) = '1' then

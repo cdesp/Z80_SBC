@@ -10,11 +10,7 @@ ENTITY NB_COP IS
         MYCPUCLK            : IN  std_logic;
         nRESET              : IN  std_logic;
         NB_PATCHED          : IN  std_logic;
-        nIORQin             : IN  std_logic;
-        nWRin               : IN  std_logic;
-        nRDin               : IN  std_logic;
         ADDRin              : IN  std_logic_vector(7 downto 0);
-        DATAin              : IN  std_logic_vector(7 downto 0);
         DATAout             : IN  std_logic_vector(7 downto 0);
         Z80_In              : IN  t_z80_to_system;
         Z80_In_raw          : IN  t_z80_to_sys_raw;
@@ -42,6 +38,12 @@ ENTITY NB_COP IS
 END NB_COP;
 
 ARCHITECTURE behavioral OF NB_COP IS
+
+signal DATAin       :std_logic_vector(8-1 downto 0);
+signal nIORQin      : STD_LOGIC; 
+signal nWRin        : std_logic;
+signal nRDin        : std_logic;
+
 
 -- signals moved from the top level (COP command / clear logic)
 signal COPCTL      : std_logic_vector(8-1 downto 0);
@@ -88,6 +90,11 @@ component Clock_Divider
 end component;
 
 BEGIN
+    Datain <= Z80_In.Z80_Data;
+    nIORQin <= Z80_In.Z80_IORQ_N;
+    nWRin   <= Z80_In.Z80_WR_N;
+    nRDin   <= Z80_In.Z80_RD_N;
+
 
     onLoading <= s_onLoading;
 
@@ -111,11 +118,7 @@ BEGIN
         port map (
             CLK_FPGA           => CLK_FPGA,
             nRESET             => nRESET,
-            nIORQin            => nIORQin,
-            nWRin              => nWRin,
-            nRDin              => nRDin,
             ADDRin             => ADDRin,
-            DATAin             => DATAin,
             DATAout            => DATAout,
             COPCMD             => COPCMD,
             Z80_In             => Z80_In,

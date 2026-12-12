@@ -813,7 +813,7 @@ begin
         system_full <= std_logic_vector(system_subtype) & std_logic_vector(system_selection); 
 
      NB_ORIG<='1' when system_selection=2 and (sotsigs_out.SYS_SUBTYPE/="0000" and sotsigs_out.SYS_SUBTYPE/="0100") else '0';
-     NB_CPM <='1' when system_selection=2 and sotsigs_out.SYS_SUBTYPE="0010"  else '0';
+     NB_CPM <='1' when system_selection=2 and sotsigs_out.SYS_SUBTYPE(1)='1'  else '0'; --cpm or eim "0010" or "0011"
      NB_EXP <='1' when system_selection=2 and sotsigs_out.SYS_SUBTYPE="0011"  else '0';
 
     --active high signal to get another key from ps/2 FROM FPGA
@@ -931,7 +931,7 @@ begin
 
 
 --========== debugging
---    AM_CAPTURE <= '0' WHEN system_selection=4 AND L_MREQ_N='0' and L_RD_N='0' AND Z80_LA_BUS_INT=x"C3AC"  ELSE '0';
+    --AM_CAPTURE <= '1' WHEN system_selection=2 AND L_MREQ_N='0' and L_RD_N='0' AND Z80_LA_BUS_INT=x"8150"  ELSE '0';
 
     process(CLK_IN,nreset)
     begin
@@ -948,12 +948,12 @@ begin
             RDING <='0';
           END IF;
 --Z80_LA_BUS_INT=x"C0BB" OR
-          if system_selection=4 AND RDING='1'  and nRD_CPU_r='0' and l_m1_n='0' AND ( Z80_LA_BUS_INT=x"11dd") then
+          if system_selection=2 AND RDING='1'  and nRD_CPU_r='0' and l_m1_n='0' AND ( Z80_LA_BUS_INT=x"9A17") then
             amcap <= amcap + 1;
             RDING <='0'; --ONLY ONE
           end if;
           if amcap=1 then
-            am_Capture <='0';
+            am_Capture <='1';
           end if;  
         end if;
     end process;
@@ -1290,9 +1290,9 @@ begin
     begin   
        if rising_edge(CLK_IN) then            
             -- We want to run the clock only if NOT (Freeze Condition) 
-            if AM_CAPTURE='1' then
-                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
-            elsif (BA_WAIT_N = '0') then -- used for system wait states
+--            if AM_CAPTURE='1' then -- for debugging if we want to freeze the cpu at an address
+--                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
+            if (BA_WAIT_N = '0') then -- used for system wait states
                 LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
             elsif (l_wait_n = '0') then -- used for sn76489 sound chip
                 LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
@@ -1333,7 +1333,10 @@ begin
     end process;
 
 
-    --capturedata <= '1' when BADEV1='1' and BADEV2='1' else '0';
+
+
+
+   -- capturedata <= '1' when BADEV1='1' and BADEV2='1' else '0';
 
 
 
@@ -1404,7 +1407,7 @@ begin
                 VRAM_DATA_TO_CPU      when VRAM_CE_CPU_N = '0' and nRD_CPU_r = '0' else   -- VRAM selected
                 clk_reg_out           when nCLK_SEL='0' and nRD_CPU_r = '0' else
                 i2c_data_out          when I2C_CSn ='0' and nRD_CPU_r = '0' else
-                sDataout              when sIsDout ='0' and nRD_CPU_r = '0' else --system specific dataout to z80
+                sDataout              when sIsDout ='0' and nRD_CPU_r = '0' else --system specific dataout to z80                
                 system_full           when master_out.SYS_CS_N ='0' and nRD_CPU_r = '0' else
                 sMMUBank              when sMMURD='0' else
                 (others => 'Z');                           -- Default if no device is selected for read
@@ -1440,8 +1443,8 @@ begin
     SRAM_WR_N_INT <=
       CLEAR_WE_N when CLEAR_BUSY = '1' else
       ext_sram_we_n when ext_sram_ce_n = '0' else
-      not sotsigs_out.MEM_RD when LBUSACK_N='0' and sotsigs_out.MEM_Access='1' else 
-      LWR_CPU_N when NB_CPM='1' and L_MREQ_N='0' and Z80_In_raw.Z80_ADDR_raw>=x"9700"  and Z80_In_raw.Z80_ADDR_raw<=x"9FFF" else
+      not sotsigs_out.MEM_RD when LBUSACK_N='0' and sotsigs_out.MEM_Access='1' else --MEM_RD='1' means write
+      LWR_CPU_N when NB_CPM='1' and L_MREQ_N='0' and Z80_In_raw.Z80_ADDR_raw>=x"9C00"  and Z80_In_raw.Z80_ADDR_raw<x"A000" else
       MMU_WR;
 
     
@@ -1460,32 +1463,42 @@ begin
     ext_sram_dq <= LD7 & LD6 & LD5 & LD4 & LD3 & LD2 & LD1 & LD0 when ext_sram_oe_n='0' else (others=>'Z'); --for rv32 reading from ext ram
     --if we want to write we should use the mux and add support
 
+    
+    
 
     -- Data Bus (LD0-LD7) Tristate output
     -- Data is driven when Z80_DATA_OE is asserted (TBD logic)
-    LD7 <= CLEAR_DATA(7) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(7) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+    LD7 <= CLEAR_DATA(7)        when CLEAR_BUSY = '1' else
+           Z80_DATA_OUT_INT(7)  when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(7)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD6 <= CLEAR_DATA(6) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(6) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(6) when (nRD_CPU_r = '0' and sEnableDataOut = '0')  else
+           sDataout(6)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD5 <= CLEAR_DATA(5) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(5) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(5) when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(5)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD4 <= CLEAR_DATA(4) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(4) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(4) when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(4)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD3 <= CLEAR_DATA(3) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(3) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(3) when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(3)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD2 <= CLEAR_DATA(2) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(2) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(2) when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(2)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD1 <= CLEAR_DATA(1) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(1) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(1) when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(1)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     LD0 <= CLEAR_DATA(0) when CLEAR_BUSY = '1' else
-           Z80_DATA_OUT_INT(0) when nRD_CPU_r = '0' and sEnableDataOut = '0' else
+           Z80_DATA_OUT_INT(0) when (nRD_CPU_r = '0' and sEnableDataOut = '0') else
+           sDataout(0)          when (sotsigs_out.MEM_RD = '1' and  LBUSACK_N='0' and sotsigs_out.MEM_Access='1') else
            'Z';
     
     -- Address Bus (LA0-LA15) Tristate output

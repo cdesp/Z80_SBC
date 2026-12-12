@@ -258,12 +258,12 @@ DOCOPY:		;ZERO TOTBYTES
 		LD B,4
 		CALL MMU_READ
 		LD (PGOLD),A
-		CALL SOUTAS
+		CALL SOUTAS		;debug  show page on bank 4
 
 		LD A, PGRAMST		;STARTING PAGE TO START COPY TO
 		LD (PGTMP),A
 		
-		
+		;TODO: SHOW PROGRESS ON SCREEN
 DCP_LOOP:	
 		LD A,(PGTMP)
 		LD B, 4	;BANK 4
@@ -482,7 +482,8 @@ CHK_SUBSTR:
 ;0x1A	2 bytes	DIR_FstClusLO
 ;0x1C	4 bytes	DIR_FileSize
 
-
+;todo support up to 812kb
+;also show bytes for <1KB or 1KB
 @MNG_DIR_ENTRY: 
 		LD A,(HL)		
 		CP '.'

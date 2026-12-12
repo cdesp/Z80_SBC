@@ -44,9 +44,7 @@ architecture Structural of Newbrain_TOP is
     signal s_z80_out  : t_system_to_z80;
 
 begin
-    MMU_Intf.FPGA_MMU_BANK <= "000";
-    MMU_Intf.FPGA_MMU_PAGE <= x"00";
-    MMU_Intf.FPGA_MMU_WE   <= '0'; --disabled
+
     -- Drive output record port
     Z80_Out <= s_z80_out;
 
@@ -63,7 +61,9 @@ begin
             Z80_Out    => s_z80_out,
             OTSigs_in  => OTSigs_in,
             OTSigs_out => OTSigs_out,
-            VDRegs_out => s_vd_regs
+            VDRegs_out => s_vd_regs,
+            MMU_INTF   => MMU_INTF, 
+            MMU_Banks  => MMU_Banks
         );
 
     ------------------------------------------------------------------
