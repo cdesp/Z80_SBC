@@ -911,14 +911,17 @@ begin
 
 
     sFPGA_BANK_WE   <=  sNMI_BANK_WE   when sTools_Act='1'  
+                   else s_SYS_BANK_WE  when system_selection=2
                    else s_SYS_BANK_WE  when system_selection=3
                    else s_SYS_BANK_WE  when system_selection=4                    
                    else '0'; 
     sFPGA_BANK_SEL  <=  sNMI_BANK_SEL   when sTools_Act='1'
+                   else s_SYS_BANK_SEL  when system_selection=2
                    else s_SYS_BANK_SEL  when system_selection=3
                    else s_SYS_BANK_SEL  when system_selection=4 
                    else (Others=>'0'); 
     sFPGA_BANK_PAGE <=  sNMI_BANK_PAGE  when sTools_Act='1'
+                   else s_SYS_BANK_PAGE when system_selection=2
                    else s_SYS_BANK_PAGE when system_selection=3
                    else s_SYS_BANK_PAGE when system_selection=4 
                    else (Others=>'0');  
@@ -1444,7 +1447,7 @@ begin
       CLEAR_WE_N when CLEAR_BUSY = '1' else
       ext_sram_we_n when ext_sram_ce_n = '0' else
       not sotsigs_out.MEM_RD when LBUSACK_N='0' and sotsigs_out.MEM_Access='1' else --MEM_RD='1' means write
-      LWR_CPU_N when NB_CPM='1' and L_MREQ_N='0' and Z80_In_raw.Z80_ADDR_raw>=x"9C00"  and Z80_In_raw.Z80_ADDR_raw<x"A000" else
+      LWR_CPU_N when NB_CPM='1' and NB_EXP='0' and L_MREQ_N='0' and Z80_In_raw.Z80_ADDR_raw>=x"9C00"  and Z80_In_raw.Z80_ADDR_raw<x"A000" else
       MMU_WR;
 
     

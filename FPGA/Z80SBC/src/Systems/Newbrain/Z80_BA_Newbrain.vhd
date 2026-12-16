@@ -139,6 +139,8 @@ signal cpm_cmd_busy_s    : std_logic;
 signal cpm_result_s      : std_logic_vector(7 downto 0);
 signal s_slot4page       : std_logic_vector(7 downto 0);
 signal s_slot7page       : std_logic_vector(7 downto 0);
+signal s_cpm_bank_pages  : t_mmu_banks := (others => (others => '0'));
+signal eim_mmu_intf      : t_mmu_intf;
 
 
 
@@ -157,13 +159,12 @@ end component;
 
 BEGIN
 
-    MMU_Intf.FPGA_MMU_BANK <= "000";
-    MMU_Intf.FPGA_MMU_PAGE <= x"00";
-    MMU_Intf.FPGA_MMU_WE   <= '0'; --disabled
+    -- Subtype 3 EIM is the sole Newbrain source of FPGA-originated MMU writes.
+    MMU_Intf <= eim_mmu_intf;
 
-    NB_Patched <= '0' when (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
-    NB_HASCPM <= '1' when OTSigs_in.SYS_SUBTYPE="0010" OR OTSigs_in.SYS_SUBTYPE="0011" else '0'; --CPM and EIM
-    NB_HASEIM <= '1' when OTSigs_in.SYS_SUBTYPE="0011" else '0'; -- EIM
+    NB_Patched <= '0' when OTSigs_in.SYS_SEL = "0010" AND (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
+    NB_HASCPM <= '1' when OTSigs_in.SYS_SEL = "0010" AND (OTSigs_in.SYS_SUBTYPE="0010" OR OTSigs_in.SYS_SUBTYPE="0011") else '0'; --CPM and EIM
+    NB_HASEIM <= '1' when OTSigs_in.SYS_SEL = "0010" AND OTSigs_in.SYS_SUBTYPE="0011" else '0'; -- EIM
 
     
    
@@ -171,19 +172,22 @@ BEGIN
 
     cpm_npaged_s <= '1' when NB_HASEIM='0' else '0'; --not paged means no EIM
 
-    process (CLK_FPGA, nRESET, NB_HASCPM)
+    process (CLK, nRESET, NB_HASCPM)
     begin
       if nRESET = '0' or NB_HASCPM = '0' then
         cpm_get_ready_pls <= '0';
         cpm_do_cmd_pls    <= '0';
-      elsif rising_edge(CLK_FPGA) then
+      elsif rising_edge(CLK) then
         cpm_get_ready_pls <= '0';
         cpm_do_cmd_pls    <= '0';
 
+        -- OUT (B:$FF),A: B.1 selects the Disc/CPM controller.
+        -- B.0 is decoded independently by NB_EIM for subtype 3.
         if Z80_In.Z80_IORQ_N = '0' and Z80_In.Z80_WR_N = '0' and
            Z80_In.Z80_ADDR(7 downto 0) = x"FF" and Z80_In.Z80_ADDR(9) = '1' then
+          s_cpm_bank_pages <= MMU_Banks;
           s_slot4page <= MMU_Banks.BANK4;
-          s_slot7page <= MMU_Banks.BANK7;
+          s_slot7page <= MMU_Banks.BANK7;        
           if Z80_In.Z80_Data(7) = '1' then
             cpm_get_ready_pls <= '1';
           elsif Z80_In.Z80_Data(5) = '1' then
@@ -210,6 +214,7 @@ BEGIN
         cpm_base_addr => cpm_base_addr_s,
         bus_ack_n     => Z80_In.BUS_ACK_N,
         z80_data_raw  => Z80_In_raw.Z80_Data_raw,
+        bank_pages    => s_cpm_bank_pages,
         slot4page     => s_slot4page,
         slot7page     => s_slot7page,
         mem_access    => cpm_mem_access_s,
@@ -218,6 +223,21 @@ BEGIN
         mem_wdata     => cpm_mem_wdata_s,
         cmd_busy      => cpm_cmd_busy_s,
         cpm_result    => cpm_result_s
+      );
+
+    -- EIM is active only for subtype 3 (CP/M + EIM).  It decodes B.0 on
+    -- port $FF and manages its own primary and alternate eight-slot sets.
+    U_NB_EIM : entity work.NB_EIM
+      port map (
+        CLK_FPGA   => CLK_FPGA,
+        nRESET     => nRESET,
+        EIM_ENABLE => NB_HASEIM,
+        Z80_IORQ_N => Z80_In.Z80_IORQ_N,
+        Z80_WR_N   => Z80_In.Z80_WR_N,
+        Z80_ADDR   => Z80_In.Z80_ADDR,
+        Z80_DATA   => Z80_In.Z80_Data,
+        Z80_WAIT_N => Z80_Out.Z80_WAIT_N,
+        MMU_INTF   => eim_mmu_intf
       );
 
     ---------------------------------------------------------------------------
@@ -316,6 +336,12 @@ BEGIN
             v_VDRegs.Reg3 := "0000000" & sVideo9;
             v_VDRegs.Reg4 := STADDR;
             v_VDRegs.Reg5 := std_logic_vector(OTSigs_in.SYS_SUBTYPE) & std_logic_vector(OTSigs_in.SYS_SEL);
+            if cpm_npaged_s='1' then
+               v_VDRegs.Reg6 := x"FF"; --not paged
+            else 
+               v_VDRegs.Reg6 := x"C1"; --todo get this somehow this is page 107 on real NB
+                                       --Video Page is second page on alternate NB page registers
+            end if;
             -- One and only one assignment to VDRegs_out
             VDRegs_out <= v_VDRegs;
         end if;
@@ -405,8 +431,9 @@ BEGIN
 
                     WHEN x"08" =>
                         sVideo9 <= '1';
-                        sVideo9_pre <= '1';
-                        STADDR <= DATAIN;
+                        sVideo9_pre <= '1';                        
+                        --STADDR <= DATAIN;
+                        STADDR <= STADDR(7)& '1' & STADDR(5 downto 0);--set bit 6 of video start address
 
 
                     WHEN x"09" =>
@@ -487,7 +514,7 @@ BEGIN
 
     nINTout <= FRMint and COPINT WHEN INTEN='0' ELSE '1';
 
-    outputData <= '0' WHEN nIORQin='0' and nRDin='0' AND (ADDRin=x"06" OR ADDRin=x"14"  OR ADDRin=x"03" OR ADDRin=x"16" or ADDRin=x"80") -- WE GIVE DATA on ports 6,20,22 ,72(KB),3                   
+    outputData <= '0' WHEN nIORQin='0' and nRDin='0' AND (ADDRin=x"06" OR (ADDRin>=x"14"  and  ADDRin<=x"17") or ADDRin=x"80") -- WE GIVE DATA on ports 6,20,21,22,23 ,128
                ELSE '1';              
 
 
@@ -499,9 +526,12 @@ BEGIN
 --UPTINTBAR	EQU 4       ;1 NOT INT
 --POWTEST	EQU 1       ;0 FOR POWER
 --EXTEST	EQU 0       ;1 MEANS 24
-    DATAout <= cassette_data_byte WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_rd_data_flag='1' -- Cassette data byte
-       ELSE   COPCTL2 WHEN nIORQin='0' and nRDin='0'  AND  ADDRin=x"06"
-	   ELSE COPint&'1'&FRMint& "11101" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"14" --IN 20 STATUS REGISTER 9/9/2016
+    DATAout <= cassette_data_byte      WHEN nIORQin='0' and nRDin='0' AND ADDRin=x"06" AND cass_rd_data_flag='1' -- Cassette data byte
+       ELSE   COPCTL2                  WHEN nIORQin='0' and nRDin='0'  AND  ADDRin=x"06"
+	   ELSE COPint&'1'&FRMint& "11101" WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"14"  --IN 20 STATUS REGISTER 9/9/2016
+	   ELSE "01011100"                 WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"15"   --IN 21 on eim
+	   ELSE "10000010"                 WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"16"   --IN 22 on cpm
+	   ELSE "00000000"                 WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"17"   --IN 23 on eim
        ELSE std_logic_vector(to_unsigned(MAINCLOCK /(2**cpu_speed), DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
      --    ELSE std_logic_vector(to_unsigned(cpu_speed, DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
 --cdesp 10/10/2026 return cpu_speed SEE THE CODE FIRST
@@ -571,8 +601,9 @@ BEGIN
 
     END PROCESS;
 
-    io_strobe <= '1' when (Z80_In.Z80_IORQ_N = '0' and (Z80_In.Z80_WR_N = '0' or Z80_In.Z80_RD_N = '0')) 
-                 else '0';
+ --   io_strobe <= '1' when (Z80_In.Z80_IORQ_N = '0' and (Z80_In.Z80_WR_N = '0' or Z80_In.Z80_RD_N = '0')) 
+   --              else '0';
+     io_strobe <= '0';
 
     Z80_Out.DEV2 <= LS139_BA_OUT(1) WHEN (io_strobe = '1' AND ISLS139 = '0') ELSE '0';  --B
     Z80_Out.DEV1 <= LS139_BA_OUT(0) WHEN (io_strobe = '1' AND ISLS139 = '0') ELSE '0';  --A
@@ -624,9 +655,9 @@ BEGIN
     -- ***************************************************************
     
     -- Placeholder: For the moment, assert Z80_WAIT_N high (no wait states)
-    internal_wait_n <= '1';
+  --  internal_wait_n <= '1';
     
-    Z80_Out.Z80_WAIT_N <= internal_wait_n;
+  --  Z80_Out.Z80_WAIT_N <= internal_wait_n;
     Z80_Out.Z80_BUSREQ_N <= '1';
 
 

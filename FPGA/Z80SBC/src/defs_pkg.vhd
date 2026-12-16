@@ -170,6 +170,7 @@ PACKAGE defs_pkg IS
         Reg3 : std_logic_vector(7 downto 0); --generic video register
         Reg4 : std_logic_vector(7 downto 0); --generic video register
         Reg5 : std_logic_vector(7 downto 0); --generic video register
+        Reg6 : std_logic_vector(7 downto 0); --generic video register
 
         pen_palette  : t_pen_array;
         CRTC_R12: std_logic_vector(7 downto 0);
@@ -182,6 +183,7 @@ PACKAGE defs_pkg IS
         Reg3 => (others => '0'),
         Reg4 => (others => '0'),
         Reg5 => (others => '0'),
+        Reg6 => (others => '0'),
         pen_palette => (others => (others => '0')), -- Fills all 16 array slots with "00000"
         CRTC_R12 => (others => '0'),
         CRTC_R13 => (others => '0')

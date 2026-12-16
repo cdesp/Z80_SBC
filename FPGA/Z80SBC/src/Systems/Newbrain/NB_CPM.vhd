@@ -20,6 +20,7 @@ entity NB_CPM is
     -- Z80 bus & raw data
     bus_ack_n     : in  std_logic;
     z80_data_raw  : in  std_logic_vector(7 downto 0);
+    bank_pages    : in  t_mmu_banks;
     slot4page     : in  std_logic_vector(7 downto 0);  
     slot7page     : in  std_logic_vector(7 downto 0);
     -- Memory access via arbiter (mem_rd: '0' = read, '1' = write)
@@ -90,6 +91,7 @@ architecture rtl of NB_CPM is
 
   signal base_sel : unsigned(15 downto 0) := x"FFDC";
   signal sel_pg   : unsigned(7 downto 0);
+  signal data_pg  : unsigned(7 downto 0);
 
   -- Physical address from 8KB page + 16-bit offset
   function page_phys_addr(pg : unsigned(7 downto 0); off16 : unsigned(15 downto 0))
@@ -106,6 +108,43 @@ architecture rtl of NB_CPM is
       return unsigned is
   begin
       return (resize(pg, 20) sll 13) + resize(off13, 20);
+  end function;
+
+  -- Return the physical 8 KiB page currently mapped into a CPU bank.
+  function page_for_bank(banks : t_mmu_banks; bank_idx : unsigned(2 downto 0))
+      return unsigned is
+  begin
+    case bank_idx is
+      when "000" => return unsigned(banks.BANK0);
+      when "001" => return unsigned(banks.BANK1);
+      when "010" => return unsigned(banks.BANK2);
+      when "011" => return unsigned(banks.BANK3);
+      when "100" => return unsigned(banks.BANK4);
+      when "101" => return unsigned(banks.BANK5);
+      when "110" => return unsigned(banks.BANK6);
+      when others => return unsigned(banks.BANK7);
+    end case;
+  end function;
+
+  -- Translate CBUFFER's Z80 address through the latched MMU bank map.  The
+  -- selected data_pg handles the normal case; reselecting a page when the
+  -- byte offset crosses an 8 KiB boundary preserves correct CPU addressing.
+  function buffer_phys_addr(
+    banks         : t_mmu_banks;
+    initial_pg    : unsigned(7 downto 0);
+    initial_addr  : unsigned(15 downto 0);
+    byte_offset   : unsigned(9 downto 0)
+  ) return unsigned is
+    variable cpu_addr : unsigned(15 downto 0);
+    variable data_page : unsigned(7 downto 0);
+  begin
+    cpu_addr := initial_addr + resize(byte_offset, initial_addr'length);
+    if cpu_addr(15 downto 13) = initial_addr(15 downto 13) then
+      data_page := initial_pg;
+    else
+      data_page := page_for_bank(banks, cpu_addr(15 downto 13));
+    end if;
+    return paged_addr(data_page, cpu_addr(12 downto 0));
   end function;
 
   function param_addr(idx : integer; pg : unsigned(7 downto 0))
@@ -134,6 +173,7 @@ begin
 
   base_sel <= x"1FDC"                     when npaged = '1' else x"1FDC"; --9FDC and FFDC = result
   sel_pg   <= unsigned(slot4page)         when npaged = '1' else unsigned(slot7page);
+  data_pg  <= page_for_bank(bank_pages, r_cbuffer(15 downto 13));
 
   process (clk_fpga, nreset)
     variable v_trk_side : unsigned(16 downto 0);
@@ -231,7 +271,7 @@ begin
             r_ccomman  <= x"06";
             sec_bytes  <= to_unsigned(512, 10);
             disk_addr  <= DISK_BASE_U;
-            buf_addr   <= paged_addr(unsigned(sel_pg), r_cbuffer(12 downto 0));--resize(r_cbuffer, 20);
+            buf_addr   <= paged_addr(data_pg, r_cbuffer(12 downto 0));
             byte_idx   <= (others => '0');
             is_save    <= '0';
             state      <= S_RST_WR_REQ;--write the params to ram
@@ -253,7 +293,7 @@ begin
               v_sec_idx  := resize(v_trk_side * 10, 21) + resize(r_csector, 21);
               v_byte_off := resize(v_sec_idx(10 downto 0) & "000000000", 20);
               disk_addr  <= DISK_BASE_U + v_byte_off;
-              buf_addr   <= paged_addr(unsigned(sel_pg), r_cbuffer(12 downto 0));
+              buf_addr   <= paged_addr(data_pg, r_cbuffer(12 downto 0));
               byte_idx   <= (others => '0');
               if r_ccomman = x"05" then
                 is_save <= '1';
@@ -274,7 +314,7 @@ begin
           if is_save = '0' then
             mem_addr <= std_logic_vector(disk_addr + resize(byte_idx, 20));
           else
-            mem_addr <= std_logic_vector(buf_addr + resize(byte_idx, 20));
+            mem_addr <= std_logic_vector(buffer_phys_addr(bank_pages, data_pg, r_cbuffer, byte_idx));
           end if;
           if bus_ack_n = '0' then
             state <= S_RD_W1;
@@ -298,7 +338,7 @@ begin
           mem_access <= '1';          
           mem_wdata  <= data_byte;
           if is_save = '0' then
-            mem_addr <= std_logic_vector(buf_addr + resize(byte_idx, 20));
+            mem_addr <= std_logic_vector(buffer_phys_addr(bank_pages, data_pg, r_cbuffer, byte_idx));
           else
             mem_addr <= std_logic_vector(disk_addr + resize(byte_idx, 20));
           end if;
@@ -385,7 +425,7 @@ begin
             -- Τώρα κάνε το read του sector 0 (512 bytes) στον r_cbuffer
             sec_bytes <= to_unsigned(512, 10);
             disk_addr <= DISK_BASE_U;
-            buf_addr  <= paged_addr(unsigned(sel_pg), r_cbuffer(12 downto 0));
+            buf_addr  <= paged_addr(data_pg, r_cbuffer(12 downto 0));
             byte_idx  <= (others => '0');
             is_save   <= '0';
             state     <= S_RD_REQ;
