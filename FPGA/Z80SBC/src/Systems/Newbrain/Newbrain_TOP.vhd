@@ -56,6 +56,7 @@ begin
             CLK_FPGA   => CLK_FPGA,
             CLK        => CLK,
             nRESET     => nRESET,
+            SystemActive => SystemActive,
             Z80_In_raw => Z80_In_raw,
             Z80_In     => Z80_In,
             Z80_Out    => s_z80_out,

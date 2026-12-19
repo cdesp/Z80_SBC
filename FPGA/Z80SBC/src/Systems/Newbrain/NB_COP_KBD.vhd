@@ -9,6 +9,7 @@ ENTITY NB_COP_KBD IS
         CLK_FPGA            : IN  std_logic;
         MYCPUCLK            : IN  std_logic;                      -- Z80 CPU clock
         nRESET              : IN  std_logic;
+        SystemActive        : IN  std_logic;
         NB_PATCHED          : IN  std_logic;
         nIORQin             : IN  std_logic;
         nRDin               : IN  std_logic;
@@ -91,7 +92,7 @@ BEGIN
     --------------------------------------------------------------------------------
     -- NewBrain PS/2 Keyboard Translator 
     --------------------------------------------------------------------------------
-     process(CLK_FPGA, nRESET, NB_PATCHED)
+     process(CLK_FPGA, nRESET, NB_PATCHED, SystemActive)
         type t_ps2_state is (IDLE, DECODE_BYTE);
         variable dec_state     : t_ps2_state := IDLE;
         variable release_flag  : std_logic := '0';
@@ -174,7 +175,10 @@ BEGIN
 
 
     begin
-        if nRESET = '0' or  NB_PATCHED='1' then
+        -- SystemActive remains low while the tool NMI owns the keyboard
+        -- stream, including the interval after SYS_SEL is restored to
+        -- Newbrain and before the MMU restore is complete.
+        if nRESET = '0' or NB_PATCHED = '1' or SystemActive = '0' then
             dec_state      := IDLE;
             release_flag   := '0';
             extended_flag  := '0';
@@ -302,7 +306,7 @@ BEGIN
 
             key_taken_sig <= '0';
 
-            if NB_PATCHED = '1' then
+            if NB_PATCHED = '1' or SystemActive = '0' then
                 KB_FSM <= KB_IDLE;
                 KBSTATUS <= KBD_NOKEY;
                 KBintReal <= '1';

@@ -498,8 +498,15 @@ begin
                     end if;
                     
                 else
-                    -- Outside the vertical active display (true hardware border)
-                     V_OUT.r_8 <= COLOR_BRDR_R; V_OUT.g_8 <= COLOR_BRDR_G; V_OUT.b_8 <= COLOR_BRDR_B;
+                     
+                    if (y_rel >= 0) and (y_rel < ACTIVE_HEIGHT) --then  --screen disabled put back color
+                            -- Are we inside the active content width (640 for Text/Wide, 512 for Narrow)?
+                        and (x_rel >= 0) and (x_rel < active_width) then
+                       V_OUT.r_8 <= COLOR_BACK_R; V_OUT.g_8 <= COLOR_BACK_G; V_OUT.b_8 <= COLOR_BACK_B;
+                    else
+                      -- Outside the vertical active display (true hardware border)
+                       V_OUT.r_8 <= COLOR_BRDR_R; V_OUT.g_8 <= COLOR_BRDR_G; V_OUT.b_8 <= COLOR_BRDR_B;
+                    end if;
                 end if;
 
 

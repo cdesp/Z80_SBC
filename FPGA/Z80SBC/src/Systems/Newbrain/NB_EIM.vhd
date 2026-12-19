@@ -20,6 +20,9 @@ entity NB_EIM is
         Z80_ADDR    : in  std_logic_vector(15 downto 0);
         Z80_DATA    : in  std_logic_vector(7 downto 0);
         Z80_WAIT_N  : out std_logic;
+        -- High while the EIM is applying all eight MMU mappings. External
+        -- logic can defer an NMI until this mapping update completes.
+        NMI_DEFER   : out std_logic;
         MMU_INTF    : out t_mmu_intf
     );
 end entity NB_EIM;
@@ -89,10 +92,13 @@ architecture rtl of NB_EIM is
     signal mmu_we   : std_logic := '0';
     signal mmu_bank : std_logic_vector(2 downto 0) := (others => '0');
     signal mmu_page : std_logic_vector(7 downto 0) := (others => '0');
+
+    
 begin
     MMU_INTF.FPGA_MMU_WE   <= mmu_we;
     MMU_INTF.FPGA_MMU_BANK <= mmu_bank;
     MMU_INTF.FPGA_MMU_PAGE <= mmu_page;
+    NMI_DEFER              <= apply_pending;
 
     process (CLK_FPGA, nRESET)
         variable slot : integer range 0 to 7;
@@ -159,7 +165,7 @@ begin
                     if Z80_ADDR(7 downto 0) = x"FF" and Z80_ADDR(8)='1' then
                         
                         page_enabled <= Z80_DATA(0);
-                        alt_set      <= Z80_DATA(2);
+                        alt_set      <= Z80_DATA(2);                        
 
             --todo: make it like delphi set it always according to alt
                         if (page_enabled /= Z80_DATA(0) or alt_set /= Z80_DATA(2) ) and

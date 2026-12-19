@@ -10,6 +10,7 @@ ENTITY Z80_BA_Newbrain IS
         -- Z80 Side
         CLK                 : IN STD_LOGIC;                     -- Z80 Operating Clock (e.g., 8MHz)
         nRESET              : IN STD_LOGIC;
+        SystemActive        : IN std_logic;
        -- All Z80 inputs bundled together
         Z80_In_raw          : IN  t_z80_to_sys_raw;
         Z80_In              : IN  t_z80_to_system;
@@ -141,8 +142,10 @@ signal s_slot4page       : std_logic_vector(7 downto 0);
 signal s_slot7page       : std_logic_vector(7 downto 0);
 signal s_cpm_bank_pages  : t_mmu_banks := (others => (others => '0'));
 signal eim_mmu_intf      : t_mmu_intf;
+signal eim_nmi_defer     : std_logic;
 
-
+signal eim_enabled       : std_logic := '0';
+signal nb_z80_in_masked   : t_z80_to_system;
 
 
 component Clock_Divider
@@ -162,10 +165,31 @@ BEGIN
     -- Subtype 3 EIM is the sole Newbrain source of FPGA-originated MMU writes.
     MMU_Intf <= eim_mmu_intf;
 
-    NB_Patched <= '0' when OTSigs_in.SYS_SEL = "0010" AND (OTSigs_in.SYS_SUBTYPE/="0000" AND OTSigs_in.SYS_SUBTYPE/="0100") else '1';
-    NB_HASCPM <= '1' when OTSigs_in.SYS_SEL = "0010" AND (OTSigs_in.SYS_SUBTYPE="0010" OR OTSigs_in.SYS_SUBTYPE="0011") else '0'; --CPM and EIM
-    NB_HASEIM <= '1' when OTSigs_in.SYS_SEL = "0010" AND OTSigs_in.SYS_SUBTYPE="0011" else '0'; -- EIM
+    -- Keep the original-ROM Newbrain keyboard/COP path inactive until the
+    -- NMI handler has completed its MMU restore.  SystemActive is generated
+    -- by System_TOP from system_selection = 2 and ToolActive = 0.
+    NB_Patched <= '0' when SystemActive = '1' and
+                          (OTSigs_in.SYS_SUBTYPE /= "0000" and OTSigs_in.SYS_SUBTYPE /= "0100")
+                  else '1';
+    NB_HASCPM <= '1' when SystemActive = '1' and
+                          (OTSigs_in.SYS_SUBTYPE = "0010" or OTSigs_in.SYS_SUBTYPE = "0011")
+                 else '0'; -- CP/M and EIM
+    NB_HASEIM <= '1' when SystemActive = '1' and OTSigs_in.SYS_SUBTYPE = "0011" else '0'; -- EIM
+    eim_enabled <= NB_HASEIM;
 
+    -- COP, keyboard, and tape only see Z80 port activity while Newbrain owns
+    -- the system.  Other record fields remain unchanged for status/memory use.
+    process (all)
+        variable v_z80_in : t_z80_to_system;
+    begin
+        v_z80_in := Z80_In;
+        if SystemActive = '0' then
+            v_z80_in.Z80_IORQ_N := '1';
+            v_z80_in.Z80_WR_N   := '1';
+            v_z80_in.Z80_RD_N   := '1';
+        end if;
+        nb_z80_in_masked <= v_z80_in;
+    end process;
     
    
     -- CPM Commands
@@ -231,12 +255,13 @@ BEGIN
       port map (
         CLK_FPGA   => CLK_FPGA,
         nRESET     => nRESET,
-        EIM_ENABLE => NB_HASEIM,
+        EIM_ENABLE => eim_enabled,
         Z80_IORQ_N => Z80_In.Z80_IORQ_N,
         Z80_WR_N   => Z80_In.Z80_WR_N,
         Z80_ADDR   => Z80_In.Z80_ADDR,
         Z80_DATA   => Z80_In.Z80_Data,
         Z80_WAIT_N => Z80_Out.Z80_WAIT_N,
+        NMI_DEFER  => eim_nmi_defer,
         MMU_INTF   => eim_mmu_intf
       );
 
@@ -248,10 +273,11 @@ BEGIN
             CLK_FPGA           => CLK_FPGA,
             MYCPUCLK           => MYCPUCLK,
             nRESET             => nRESET,
+            SystemActive       => SystemActive,
             NB_PATCHED         => NB_PATCHED,
             ADDRin             => ADDRin,
             DATAout            => DATAout,
-            Z80_In             => Z80_In,
+            Z80_In             => nb_z80_in_masked,
             Z80_In_raw         => Z80_In_raw,
             OTSigs_in          => OTSigs_in,
             COPint             => COPint,
@@ -295,6 +321,7 @@ BEGIN
         if sEjectTape='1' then
           v_out.TapeReg(0) := '0'; -- tape finished eject
         end if;    
+        v_out.NMI_DEFER := eim_nmi_defer;
         OTSigs_out <= v_out;
     end process;
 
@@ -393,7 +420,7 @@ BEGIN
             IF NB_Patched='0' THEN --IF NOT PATCHED
                 INTEN <= '0';  --ENABLE INTERRUPTS FOR COP AND CLK
                 NBEN  <= '0';  --NEWBRAIN IS ENABLED
-            ELSIF nIORQin='0' AND nWRin='0' AND ADDRin=x"E0"   THEN  --only for the patched cdesp newbrain
+            ELSIF SystemActive = '1' and nIORQin='0' AND nWRin='0' AND ADDRin=x"E0"   THEN  --only for the patched cdesp newbrain
                 INTEN <= DATAIN(0);
                 NBEN  <= DATAIN(1);
             END IF;
@@ -401,13 +428,13 @@ BEGIN
             -----------------------------------------------------------------
             -- Delay clear signals one clock
             -----------------------------------------------------------------
-            IF nIORQin='1' THEN
+            IF SystemActive = '1' and nIORQin='1' THEN
                 CLRKBD <= CLRKBDnxt;
             END IF;
 
 
             CLRKBDnxt <= '1';
-            IF nIORQin='0' AND nRDin='0' AND
+            IF SystemActive = '1' and nIORQin='0' AND nRDin='0' AND
                ADDRin=x"06" THEN
                 CLRKBDnxt <= '0';
             END IF;
@@ -415,7 +442,7 @@ BEGIN
             -----------------------------------------------------------------
             -- Enable register
             -----------------------------------------------------------------
-            IF nIORQin='0' AND nWRin='0' AND ADDRin=x"07" THEN
+            IF SystemActive = '1' and nIORQin='0' AND nWRin='0' AND ADDRin=x"07" THEN
                 NBEN <= '0';
                 ENABLEREG <= DATAIN;
             END IF;
@@ -425,7 +452,7 @@ BEGIN
             -----------------------------------------------------------------
             -- Video registers
             -----------------------------------------------------------------
-            IF nIORQin='0' AND nWRin='0' THEN
+            IF SystemActive = '1' and nIORQin='0' AND nWRin='0' THEN
 
                 CASE ADDRin IS
 
@@ -613,41 +640,41 @@ BEGIN
     -- ***************************************************************
        
     -- Port 0: Write Page Mapping Registers (C_MMU_MAP_REG_ADDR = x"00")
-    Z80_Out.MMU_nMAP_REG_N <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = C_MMU_MAP_REG_ADDR)
+    Z80_Out.MMU_nMAP_REG_N <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = C_MMU_MAP_REG_ADDR) 
                       ELSE '1';
     -- Port 0: Read Page Mapping Registers (C_MMU_MAP_REG_ADDR = x"00")
-    Z80_Out.MMU_nMAP_RD_N <= '0' WHEN (Z80_In.Z80_IORQ_N = '0'  AND Z80_In.Z80_RD_N = '0' AND Z80_IO_ADDR = C_MMU_MAP_REG_ADDR)
+    Z80_Out.MMU_nMAP_RD_N <= '0' WHEN (Z80_In.Z80_IORQ_N = '0'  AND Z80_In.Z80_RD_N = '0' AND Z80_IO_ADDR = C_MMU_MAP_REG_ADDR) 
                       ELSE '1';
 
                       
     -- Port 1: Set Read-Only Protection (C_MMU_SET_RO_ADDR = x"01")
-    Z80_Out.MMU_nSET_RO_N  <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = x"E3")
+    Z80_Out.MMU_nSET_RO_N  <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = x"02") and NB_Patched='1'
                       ELSE '1';
                       
     -- Port 2: Set Read/Write Protection (C_MMU_SET_RW_ADDR = x"02")
-    Z80_Out.MMU_nSET_RW_N  <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = x"E4")
+    Z80_Out.MMU_nSET_RW_N  <= '0' WHEN (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_WR_N = '0' AND Z80_IO_ADDR = x"02") and NB_Patched='1'
                       ELSE '1';
                       
     -- Z80 Clock Selection Register Write Strobe Generation
     -- This signal is active low when the Z80 reads/writes  to the I/O port (nIORQ=0)
     -- whose address matches the CLK_SEL_PORT_ADDR (x"80").
-    Z80_Out.CLK_SEL_RG_N    <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR(7 downto 0) = CLK_SEL_PORT_ADDR)
+    Z80_Out.CLK_SEL_RG_N    <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR(7 downto 0) = CLK_SEL_PORT_ADDR) and NB_Patched='1'
                    else '1';
 
-    Z80_Out.UART_CS_N       <= '0' when (Z80_In.Z80_IORQ_N = '0' and  Z80_IO_ADDR(7 downto 3) = UART_PORT_BASE(7 downto 3)) 
+    Z80_Out.UART_CS_N       <= '0' when (Z80_In.Z80_IORQ_N = '0' and  Z80_IO_ADDR(7 downto 3) = UART_PORT_BASE(7 downto 3))  and NB_Patched='1'
                   else '1';
 
 --newbrain only read until we change the 8000 rom
-    Z80_Out.PS2_DS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_RD_N = '0' and Z80_IO_ADDR = C_PS2_PORT_ADDR  )
+    Z80_Out.PS2_DS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' AND Z80_In.Z80_RD_N = '0' and Z80_IO_ADDR = C_PS2_PORT_ADDR  ) and NB_Patched='1'
                   else '1';
 
-    Z80_Out.VD_DS_N         <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR = C_VD_PORT_ADDR)
+    Z80_Out.VD_DS_N         <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR = C_VD_PORT_ADDR) and NB_Patched='1'
                   else '1';
 
-    Z80_Out.I2C_CS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR(7 downto 3) =  C_I2C_PORT_ADDR_BASE(7 downto 3))
+    Z80_Out.I2C_CS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR(7 downto 3) =  C_I2C_PORT_ADDR_BASE(7 downto 3)) and NB_Patched='1'
                   else '1';
 
-    Z80_Out.SYS_CS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR = C_SYS_PORT_ADDR)
+    Z80_Out.SYS_CS_N        <= '0' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR = C_SYS_PORT_ADDR) and NB_Patched='1'
                   else '1';
 
     -- ***************************************************************

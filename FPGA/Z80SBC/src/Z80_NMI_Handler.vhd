@@ -4,11 +4,15 @@
 -- Purpose:
 --   Amstrad CPC "tool switcher" front-end. Listens to a PS/2 keyboard byte
 --   stream for F2 / F3 / F4 make codes, intercepts them so they never reach
---   the CPC's own keyboard handler, saves the live 8-bank MMU configuration,
---   forces bank 0 to the requested tool entry page, and fires a single NMI
---   pulse at the Z80. Once the Z80 acknowledges the NMI (fetch at $0066) the
+--   the CPC's own keyboard handler, fires an NMI while the interrupted map is
+--   still active, and waits for the completed $0066 vector fetch. The Z80
+--   clock is then held high while the live 8-bank MMU configuration is saved
+--   and bank 0 is changed to the tool page. On RETN (ED 45), the clock is
+--   held after the completed second opcode fetch while the saved MMU mapping
+--   is restored, before RETN can begin its stack reads. The
 --   module arms an opcode monitor that watches for "ED 45" (RETN). On RETN
---   it restores the previously saved MMU configuration. A TOOLS_ACTIVE
+--   it restores the previously saved MMU configuration before RETN's stack
+--   reads. A TOOLS_ACTIVE
 --   output is asserted for the whole duration of the session (from key
 --   acceptance through to completed restore) so external logic can gate
 --   or route MMU/PS2 signals accordingly.
@@ -86,6 +90,10 @@ entity Z80_NMI_Handler is
         -- NMI output to Z80
         NMI_n         : out std_logic;
 
+        -- Active-high NMI defer request. A tool-key request remains queued
+        -- until every external operation using this signal has completed.
+        NMI_DEFER     : in  std_logic;
+
         --Stack Pointer
         Z80_SP        : out std_logic_vector(15 downto 0);
 
@@ -95,6 +103,11 @@ entity Z80_NMI_Handler is
         -- (e.g. force MMU bank visibility to the tool page, or block
         -- other PS/2-driven logic) while a tool session is in progress.
         TOOLS_ACTIVE  : out std_logic;
+
+        -- Internal active-low Z80 clock-hold request.  The top level already
+        -- implements wait states by holding LCLOCK high; this request is
+        -- combined with that existing hold path and does not add an FPGA pin.
+        Z80_HOLD_N    : out std_logic;
 
         -- MMU write interface (8 banks, byte-wide, simple addr/data/we bus)
         MMU_ADDR      : out std_logic_vector(2 downto 0);   -- bank index 0..7
@@ -166,19 +179,26 @@ architecture rtl of Z80_NMI_Handler is
     -- Top-level sequencer state
     type seq_state_t is (
         SEQ_IDLE,        -- waiting for a tool key
-        SEQ_SAVE_CTX,    -- latch current MMU banks        
         SEQ_DO_NMI,
-        SEQ_WAIT_VECTOR, -- wait for Z80 fetch at $0066 (NMI ack)
-        SEQ_WR_BANK0,    -- write tool page into bank 0, fire NMI
-        SEQ_WR_BANK0_W,   --wait to change bank        
+        SEQ_WAIT_VECTOR, -- wait for active Z80 fetch at $0066 (NMI ack)
+        SEQ_ENTRY_HOLD,  -- clock held high before $0066 fetch completes
+        SEQ_SAVE_CTX,    -- latch current MMU banks while held
+        SEQ_WR_BANK0,    -- write tool page into bank 0 while held
+        SEQ_ENTRY_SETTLE,-- wait one full FPGA clock for map/CE/data settle
         SEQ_WAIT_RETN,   -- monitor for ED 45 (RETN), tool is running
+        SEQ_EXIT_HOLD,   -- clock held high after completed ED 45 fetch
         SEQ_RESTORE,      -- write saved banks back
-        SEQ_RESTORE_W
+        SEQ_RESTORE_W,
+        SEQ_EXIT_SETTLE  -- wait one full FPGA clock before RETN stack reads
     );
     signal seq_state       : seq_state_t := SEQ_IDLE;
 
-    -- $0066 vector detector
-    signal nmi_vector_hit  : std_logic := '0';
+    -- $0066 vector detector. Detect the qualified M1 memory-read while it is
+    -- active, then hold the Z80 clock before the fetch completes. Releasing
+    -- the hold after bank 0 changes completes this fetch from the tool page.
+    signal nmi_vector_active   : std_logic := '0';
+    signal nmi_vector_active_d : std_logic := '0';
+    signal nmi_vector_done     : std_logic := '0';
 
     -- Z80 opcode monitor (ED 45 / RETN)
     signal m1_active       : std_logic := '0';
@@ -374,21 +394,22 @@ begin
 
     ----------------------------------------------------------------------
     -- $0066 vector detector
-    --   Flags one cycle when the Z80 performs an opcode fetch (M1, MREQ,
-    --   RD all active-low asserted) at address $0066, i.e. the CPU has
-    --   accepted the NMI and jumped to its service routine.
+    --   Qualify an opcode fetch with M1/MREQ/RD all active low. Unlike the
+    --   RETN detector, this active indication is used immediately so that
+    --   the vector fetch completes only after the tool page is installed.
     ----------------------------------------------------------------------
+    nmi_vector_active <= '1' when (CPU_M1_n = '0' and CPU_MREQ_n = '0' and
+                                    CPU_RD_n = '0' and CPU_A = C_NMI_VECTOR)
+                         else '0';
+
     process (CLK_IN, reset_n)
     begin
         if reset_n = '0' then
-            nmi_vector_hit <= '0';
+            nmi_vector_active_d <= '0';
+            nmi_vector_done     <= '0';
         elsif rising_edge(CLK_IN) then
-            if CPU_M1_n = '0' and CPU_MREQ_n = '0' and CPU_RD_n = '0'
-               and CPU_A = C_NMI_VECTOR then
-                nmi_vector_hit <= '1';
-            else
-                nmi_vector_hit <= '0';
-            end if;
+            nmi_vector_active_d <= nmi_vector_active;
+            nmi_vector_done <= '1' when nmi_vector_active_d = '1' and nmi_vector_active = '0' else '0';
         end if;
     end process;
 
@@ -411,8 +432,6 @@ begin
                 mmu_wr_data   <= tool_page_reg;
                 mmu_wr_strobe <= '1';
                 mmu_wr_active <= '1';
-            elsif seq_state = SEQ_WR_BANK0_W then   --wait the addresses
-                mmu_wr_strobe <= '1';
             elsif seq_state /= SEQ_WR_BANK0 then
                 mmu_wr_active <= '0';
             end if;
@@ -464,7 +483,10 @@ begin
         end if;
     end process;
 
-    -- Latching pre-NMI SP (CPU_A on the second NMI push write)
+    -- Latching the NMI return-stack address (CPU_A on the second NMI push
+    -- write).  CPU_A is SP_initial - 2 at that point: it points to the PC
+    -- saved by the Z80 NMI acknowledge sequence and must be supplied
+    -- unchanged to RETN.  It is therefore intentionally not adjusted by +2.
     process (CLK_IN, reset_n)
     begin
         if reset_n = '0' then
@@ -478,14 +500,18 @@ begin
             if nmi_request = '1' and nmi_active = '0' then
                 nmi_armed <= '1';
                 push_cnt  <= 0;
-            elsif nmi_vector_hit = '1' then
+            elsif nmi_vector_done = '1' then
                 nmi_armed <= '0';
             elsif nmi_armed = '1' and CPU_MREQ_n = '0' and CPU_WR_n = '0' and cpu_wr_n_d = '1' then
-                if push_cnt = 1 then
-                    -- Second push writes to SP_initial - 2, so +2 restores original SP
+                -- An NMI performs exactly two stack writes. Saturate after
+                -- the second one so an unexpected extra observed write cannot
+                -- increment push_cnt beyond its declared 0..2 range.
+                if push_cnt = 0 then
+                    push_cnt <= 1;
+                elsif push_cnt = 1 then
                     sp_cap_reg <= CPU_A;
+                    push_cnt   <= 2;
                 end if;
-                push_cnt <= push_cnt + 1;
             end if;
         end if;
     end process;
@@ -496,7 +522,7 @@ begin
     --   the MMU, one bank per clock cycle, using the saved shadow copy
     --   (never live MMU values).
     ----------------------------------------------------------------------
-    process (CLK_IN, reset_n)
+    process (CLK_IN, reset_n, tool_page_reg)
     begin
         if reset_n = '0' then
             restore_active <= '0';
@@ -527,12 +553,14 @@ begin
     -- write port. They are never active at the same time (mutually
     -- exclusive sequencer states), so a simple mux is sufficient.
     process (seq_state, mmu_wr_addr, mmu_wr_data, mmu_wr_strobe,
-             restore_active, restore_idx, saved_banks)
+             restore_active, restore_idx, saved_banks, tool_page_reg)
     begin
-        if seq_state = SEQ_WR_BANK0 or seq_state = SEQ_WR_BANK0_W then
-            MMU_ADDR <= mmu_wr_addr;
-            MMU_DATA <= mmu_wr_data;
-            MMU_WE   <= mmu_wr_strobe;
+        if seq_state = SEQ_WR_BANK0 then
+            -- Drive for the complete state, allowing the synchronous MMU to
+            -- capture bank 0 on the following CLK_IN edge.
+            MMU_ADDR <= "000";
+            MMU_DATA <= tool_page_reg;
+            MMU_WE   <= '1';
         elsif seq_state = SEQ_RESTORE and restore_active = '1' then
             MMU_ADDR <= std_logic_vector(to_unsigned(restore_idx, 3));
             MMU_DATA <= saved_banks(restore_idx);
@@ -551,8 +579,9 @@ begin
     ----------------------------------------------------------------------
     -- Top-level sequencer
     --   Ties all the blocks above together:
-    --     IDLE -> SAVE_CTX -> WR_BANK0 (+ NMI pulse) -> WAIT_VECTOR
-    --           -> WAIT_RETN -> RESTORE -> IDLE
+    --     IDLE -> DO_NMI -> WAIT_VECTOR -> ENTRY_HOLD -> SAVE_CTX
+    --           -> WR_BANK0 -> ENTRY_SETTLE -> WAIT_RETN -> EXIT_HOLD
+    --           -> RESTORE -> EXIT_SETTLE -> IDLE
     ----------------------------------------------------------------------
     process (CLK_IN, reset_n)
     begin
@@ -565,51 +594,88 @@ begin
             case seq_state is
                 when SEQ_IDLE =>
                     if tool_request = '1' then
-                        seq_state <= SEQ_SAVE_CTX;
+                        seq_state <= SEQ_DO_NMI;
                     end if;
 
-                when SEQ_SAVE_CTX =>
-                    -- context_valid goes high this same cycle (see MMU
-                    -- context save process); move on next cycle.
-                    seq_state <= SEQ_DO_NMI;
-
-                when SEQ_DO_NMI =>  --START THE NMI
-                    -- kick the MMU write sequencer and the NMI generator
-                    -- together; they run independently from here.                    
-                    nmi_request <= '1';
-                    seq_state <= SEQ_WAIT_VECTOR;
+                when SEQ_DO_NMI =>
+                    -- Keep the accepted tool-key request pending until every
+                    -- external NMI defer source is clear. This preserves the
+                    -- original MMU map and leaves NMI_n inactive while, for
+                    -- example, NB_EIM applies all eight mappings.
+                    if NMI_DEFER = '0' then
+                        -- Original MMU map remains active during the Z80's
+                        -- automatic NMI PC push.
+                        nmi_request <= '1';
+                        seq_state   <= SEQ_WAIT_VECTOR;
+                    end if;
 
                 when SEQ_WAIT_VECTOR =>
-                    if nmi_vector_hit = '1' then
-                        seq_state <= SEQ_WR_BANK0;
+                    if nmi_vector_active = '1' then
+                        seq_state <= SEQ_ENTRY_HOLD;
                     end if;
 
-                when SEQ_WR_BANK0 =>
-                    seq_state   <= SEQ_WR_BANK0_W;
+                when SEQ_ENTRY_HOLD =>
+                    -- LCLOCK is now held high by Z80_HOLD_N before $0066
+                    -- completes. Save the interrupted map while held.
+                    seq_state <= SEQ_SAVE_CTX;
 
-                when SEQ_WR_BANK0_W =>
-                    seq_state   <= SEQ_WAIT_RETN;
+                when SEQ_SAVE_CTX =>
+                    seq_state <= SEQ_WR_BANK0;
+
+                when SEQ_WR_BANK0 =>
+                    -- MMU samples this FPGA write on CLK_IN.
+                    seq_state <= SEQ_ENTRY_SETTLE;
+
+                when SEQ_ENTRY_SETTLE =>
+                    -- Bank 0, EA, physical chip selection, and normal read
+                    -- data direction have one complete FPGA clock to settle
+                    -- before the held Z80 clock is released.
+                    seq_state <= SEQ_WAIT_RETN;
 
                 when SEQ_WAIT_RETN =>
                     if retn_detected = '1' then
-                        seq_state <= SEQ_RESTORE;
+                        -- ED and 45 fetches already completed. Hold before
+                        -- RETN can enter its first non-M1 stack read.
+                        seq_state <= SEQ_EXIT_HOLD;
                     end if;
+
+                when SEQ_EXIT_HOLD =>
+                    seq_state <= SEQ_RESTORE;
 
                 when SEQ_RESTORE =>
                      seq_state <= SEQ_RESTORE_W;
 
                 when SEQ_RESTORE_W =>
                     if restore_done = '1' then
-                        seq_state <= SEQ_IDLE;
-                    else 
+                        seq_state <= SEQ_EXIT_SETTLE;
+                    else
                         seq_state <= SEQ_RESTORE;
                     end if;
+
+                when SEQ_EXIT_SETTLE =>
+                    -- Keep the clock held for a full FPGA clock after the
+                    -- final bank write before RETN reads its old stack.
+                    seq_state <= SEQ_IDLE;
 
                 when others =>
                     seq_state <= SEQ_IDLE;
             end case;
         end if;
     end process;
+
+    -- Existing hardware implements wait states by holding the Z80 clock high.
+    -- Assert it while $0066 is active (before that fetch completes), or only
+    -- after ED45 completes. Release it only after the corresponding MMU
+    -- mapping settle state has elapsed.
+    Z80_HOLD_N <= '0' when (seq_state = SEQ_ENTRY_HOLD or
+                            seq_state = SEQ_SAVE_CTX or
+                            seq_state = SEQ_WR_BANK0 or
+                            seq_state = SEQ_ENTRY_SETTLE or
+                            seq_state = SEQ_EXIT_HOLD or
+                            seq_state = SEQ_RESTORE or
+                            seq_state = SEQ_RESTORE_W or
+                            seq_state = SEQ_EXIT_SETTLE)
+                  else '1';
 
     ----------------------------------------------------------------------
     -- TOOLS_ACTIVE output

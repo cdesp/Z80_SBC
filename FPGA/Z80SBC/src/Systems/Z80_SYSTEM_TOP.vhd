@@ -104,8 +104,14 @@ signal Reg3   : std_logic_vector(7 downto 0) := x"00";
 signal Reg4   : std_logic_vector(7 downto 0) := x"00";
 signal Reg5   : std_logic_vector(7 downto 0) := x"00";
 signal Reg6   : std_logic_vector(7 downto 0) := x"00";
-signal Reg7   : std_logic_vector(7 downto 0) := x"00";
 signal Reg8   : std_logic_vector(7 downto 0) := x"00";
+signal Reg7   : std_logic_vector(7 downto 0) := x"00";
+signal Reg9   : std_logic_vector(7 downto 0) := x"00";
+signal Reg10   : std_logic_vector(7 downto 0) := x"00";
+signal Reg11   : std_logic_vector(7 downto 0) := x"00";
+signal Reg12   : std_logic_vector(7 downto 0) := x"00";
+signal Reg13   : std_logic_vector(7 downto 0) := x"00";
+signal Reg14   : std_logic_vector(7 downto 0) := x"00";
 
 SIGNAL Z80_IO_ADDR      : STD_LOGIC_VECTOR(7 DOWNTO 0);
 
@@ -116,7 +122,10 @@ begin
     ------------------------------------------------------------------
     boot_active <= '1' when system_selection = 0 else '0';
     atla_active <= '1' when system_selection = 1 else '0';
-    newb_active <= '1' when system_selection = 2 else '0';
+    -- Keep Newbrain inactive for the complete tool-NMI transaction.  The
+    -- tool program may restore system 2/subtype 3 before the NMI handler has
+    -- finished restoring the MMU context.
+    newb_active <= '1' when system_selection = 2 and OTSigs_in.ToolActive = '0' else '0';
     spec_active <= '1' when system_selection = 3 else '0';  
     amst_active <= '1' when system_selection = 4 else '0';
 
@@ -375,7 +384,7 @@ begin
     Z80_IO_ADDR <= Z80_In.Z80_ADDR(7 DOWNTO 0);
 
    --FOR SAVING REGISTERS ON NMI so 
-    RegSave <= '1' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR >= x"E6" and Z80_IO_ADDR <= x"EF") else '0'; --8 registers
+    RegSave <= '1' when (Z80_In.Z80_IORQ_N = '0' and Z80_IO_ADDR >= x"E6" and Z80_IO_ADDR <= x"F5") else '0'; -- registers
 
     PROCESS (CLK_FPGA)
     BEGIN
@@ -390,13 +399,19 @@ begin
                     WHEN x"EB"  => Reg6 <= Z80_In.Z80_Data;
                     WHEN x"EC"  => Reg7 <= Z80_In.Z80_Data;
                     WHEN x"ED"  => Reg8 <= Z80_In.Z80_Data;
+                    WHEN x"F0"  => Reg9 <= Z80_In.Z80_Data;
+                    WHEN x"F1"  => Reg10 <= Z80_In.Z80_Data;
+                    WHEN x"F2"  => Reg11 <= Z80_In.Z80_Data;
+                    WHEN x"F3"  => Reg12 <= Z80_In.Z80_Data;
+                    WHEN x"F4"  => Reg13 <= Z80_In.Z80_Data;
+                    WHEN x"F5"  => Reg14 <= Z80_In.Z80_Data;
                     WHEN OTHERS => NULL;
                 END CASE;
             END IF;
         END IF;
     END PROCESS;
 
-    PROCESS (Z80_IO_ADDR, Reg1, Reg2, Reg3, Reg4, Reg5, Reg6, Reg7, Reg8, OTSigs_in.Z80_SP )
+    PROCESS (Z80_IO_ADDR, Reg1, Reg2, Reg3, Reg4, Reg5, Reg6, Reg7, Reg8, OTSigs_in.Z80_SP, Reg9, Reg10, Reg11, Reg12, Reg13, Reg14 )
     BEGIN
         RegOut <= (OTHERS => '0');
         CASE Z80_IO_ADDR IS
@@ -410,6 +425,12 @@ begin
             WHEN x"ED"  => RegOut <= Reg8;
             WHEN x"EE"  => RegOut <= OTSigs_in.Z80_SP(15 downto 8);
             WHEN x"EF"  => RegOut <= OTSigs_in.Z80_SP(7 downto 0);
+            WHEN x"F0"  => RegOut <= Reg9;
+            WHEN x"F1"  => RegOut <= Reg10;
+            WHEN x"F2"  => RegOut <= Reg11;
+            WHEN x"F3"  => RegOut <= Reg12;
+            WHEN x"F4"  => RegOut <= Reg13;
+            WHEN x"F5"  => RegOut <= Reg14;
             WHEN OTHERS => NULL;
         END CASE;
     END PROCESS;

@@ -9,6 +9,7 @@ ENTITY NB_COP IS
         CLK_FPGA            : IN  std_logic;
         MYCPUCLK            : IN  std_logic;
         nRESET              : IN  std_logic;
+        SystemActive        : IN  std_logic;
         NB_PATCHED          : IN  std_logic;
         ADDRin              : IN  std_logic_vector(7 downto 0);
         DATAout             : IN  std_logic_vector(7 downto 0);
@@ -103,6 +104,7 @@ BEGIN
             CLK_FPGA        => CLK_FPGA,
             MYCPUCLK        => MYCPUCLK,
             nRESET          => nRESET,
+            SystemActive    => SystemActive,
             NB_PATCHED      => NB_PATCHED,
             nIORQin         => nIORQin,
             nRDin           => nRDin,

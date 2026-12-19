@@ -67,226 +67,109 @@
             <Signal capture_enable="true">LBUSREQ_N</Signal>
             <Signal capture_enable="true">LBUSACK_N</Signal>
             <Signal capture_enable="true">LINT_N</Signal>
-            <Signal capture_enable="true">sTapeLoaded</Signal>
+            <Signal capture_enable="true">LWR_N</Signal>
             <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/NB_HASCPM</Signal>
             <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/NB_HASEIM</Signal>
             <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/cpm_npaged_s</Signal>
             <Signal capture_enable="true">AM_CAPTURE</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK0[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK0[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK0[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK1[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK1[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK1[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK4[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK4[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK4[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/MMU_Banks.BANK7[7:0]">
-                <Signal>u_System_TOP/MMU_Banks.BANK7[7]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[6]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[5]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[4]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[3]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[2]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[1]</Signal>
-                <Signal>u_System_TOP/MMU_Banks.BANK7[0]</Signal>
-            </Bus>
             <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/EIM_ENABLE</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/cpm_page[0]</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/alt_set</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/page_enabled</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/io_write_seen</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/apply_pending</Signal>
+            <Bus capture_enable="true" name="sBANK0_PAGE[7:0]">
+                <Signal>sBANK0_PAGE[7]</Signal>
+                <Signal>sBANK0_PAGE[6]</Signal>
+                <Signal>sBANK0_PAGE[5]</Signal>
+                <Signal>sBANK0_PAGE[4]</Signal>
+                <Signal>sBANK0_PAGE[3]</Signal>
+                <Signal>sBANK0_PAGE[2]</Signal>
+                <Signal>sBANK0_PAGE[1]</Signal>
+                <Signal>sBANK0_PAGE[0]</Signal>
             </Bus>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/npaged</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[19:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[19]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[18]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[17]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[16]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[15]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[14]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[13]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[12]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[11]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[10]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[9]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[8]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_addr[0]</Signal>
+            <Bus capture_enable="true" name="sBANK1_PAGE[7:0]">
+                <Signal>sBANK1_PAGE[7]</Signal>
+                <Signal>sBANK1_PAGE[6]</Signal>
+                <Signal>sBANK1_PAGE[5]</Signal>
+                <Signal>sBANK1_PAGE[4]</Signal>
+                <Signal>sBANK1_PAGE[3]</Signal>
+                <Signal>sBANK1_PAGE[2]</Signal>
+                <Signal>sBANK1_PAGE[1]</Signal>
+                <Signal>sBANK1_PAGE[0]</Signal>
             </Bus>
-            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_access</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[0]</Signal>
+            <Bus capture_enable="true" name="sBANK2_PAGE[7:0]">
+                <Signal>sBANK2_PAGE[7]</Signal>
+                <Signal>sBANK2_PAGE[6]</Signal>
+                <Signal>sBANK2_PAGE[5]</Signal>
+                <Signal>sBANK2_PAGE[4]</Signal>
+                <Signal>sBANK2_PAGE[3]</Signal>
+                <Signal>sBANK2_PAGE[2]</Signal>
+                <Signal>sBANK2_PAGE[1]</Signal>
+                <Signal>sBANK2_PAGE[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[15:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[15]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[14]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[13]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[12]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[11]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[10]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[9]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[8]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[0]</Signal>
+            <Bus capture_enable="true" name="sBANK3_PAGE[7:0]">
+                <Signal>sBANK3_PAGE[7]</Signal>
+                <Signal>sBANK3_PAGE[6]</Signal>
+                <Signal>sBANK3_PAGE[5]</Signal>
+                <Signal>sBANK3_PAGE[4]</Signal>
+                <Signal>sBANK3_PAGE[3]</Signal>
+                <Signal>sBANK3_PAGE[2]</Signal>
+                <Signal>sBANK3_PAGE[1]</Signal>
+                <Signal>sBANK3_PAGE[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cside[0:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cside[0]</Signal>
+            <Bus capture_enable="true" name="sBANK4_PAGE[7:0]">
+                <Signal>sBANK4_PAGE[7]</Signal>
+                <Signal>sBANK4_PAGE[6]</Signal>
+                <Signal>sBANK4_PAGE[5]</Signal>
+                <Signal>sBANK4_PAGE[4]</Signal>
+                <Signal>sBANK4_PAGE[3]</Signal>
+                <Signal>sBANK4_PAGE[2]</Signal>
+                <Signal>sBANK4_PAGE[1]</Signal>
+                <Signal>sBANK4_PAGE[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[0]</Signal>
+            <Bus capture_enable="true" name="sBANK5_PAGE[7:0]">
+                <Signal>sBANK5_PAGE[7]</Signal>
+                <Signal>sBANK5_PAGE[6]</Signal>
+                <Signal>sBANK5_PAGE[5]</Signal>
+                <Signal>sBANK5_PAGE[4]</Signal>
+                <Signal>sBANK5_PAGE[3]</Signal>
+                <Signal>sBANK5_PAGE[2]</Signal>
+                <Signal>sBANK5_PAGE[1]</Signal>
+                <Signal>sBANK5_PAGE[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/sel_pg[0]</Signal>
+            <Bus capture_enable="true" name="sBANK6_PAGE[7:0]">
+                <Signal>sBANK6_PAGE[7]</Signal>
+                <Signal>sBANK6_PAGE[6]</Signal>
+                <Signal>sBANK6_PAGE[5]</Signal>
+                <Signal>sBANK6_PAGE[4]</Signal>
+                <Signal>sBANK6_PAGE[3]</Signal>
+                <Signal>sBANK6_PAGE[2]</Signal>
+                <Signal>sBANK6_PAGE[1]</Signal>
+                <Signal>sBANK6_PAGE[0]</Signal>
             </Bus>
-            <Signal capture_enable="true">LWR_N</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/data_byte[0]</Signal>
+            <Bus capture_enable="true" name="sBANK7_PAGE[7:0]">
+                <Signal>sBANK7_PAGE[7]</Signal>
+                <Signal>sBANK7_PAGE[6]</Signal>
+                <Signal>sBANK7_PAGE[5]</Signal>
+                <Signal>sBANK7_PAGE[4]</Signal>
+                <Signal>sBANK7_PAGE[3]</Signal>
+                <Signal>sBANK7_PAGE[2]</Signal>
+                <Signal>sBANK7_PAGE[1]</Signal>
+                <Signal>sBANK7_PAGE[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_wdata[0]</Signal>
+            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[7:0]">
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[7]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[6]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[5]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[4]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[3]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[2]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[1]</Signal>
+                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/ENABLEREG[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="sDataout[7:0]">
-                <Signal>sDataout[7]</Signal>
-                <Signal>sDataout[6]</Signal>
-                <Signal>sDataout[5]</Signal>
-                <Signal>sDataout[4]</Signal>
-                <Signal>sDataout[3]</Signal>
-                <Signal>sDataout[2]</Signal>
-                <Signal>sDataout[1]</Signal>
-                <Signal>sDataout[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[7:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/s_slot7page[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state[27:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_idle</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_req</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w1</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w2</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w3</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_latch</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_next</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_decide</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_req</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w1</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w2</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w3</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_latch</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_req</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w1</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w2</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w3</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_done</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_req</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w1</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w2</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w3</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_done</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_req</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w1</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w2</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w3</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_next</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[15:0]">
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[15]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[14]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[13]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[12]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[11]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[10]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[9]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[8]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[7]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[6]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[5]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[4]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[3]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[2]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[1]</Signal>
-                <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_cbuffer[0]</Signal>
-            </Bus>
+            <Signal capture_enable="true">LCLOCK</Signal>
+            <Signal capture_enable="true">BA_WAIT_N</Signal>
+            <Signal capture_enable="true">sNMI_HOLD_N</Signal>
         </SignalList>
         <Triggers>
             <Trigger index="0">
@@ -304,12 +187,7 @@
                     <Signal>L_M1_N</Signal>
                 </SignalList>
             </Trigger>
-            <Trigger index="1">
-                <SignalList>
-                    <Signal>u_System_TOP/u_Newbrain/u_Arbiter/NB_HASCPM</Signal>
-                    <Signal>u_System_TOP/u_Newbrain/u_Arbiter/NB_HASEIM</Signal>
-                </SignalList>
-            </Trigger>
+            <Trigger index="1"/>
             <Trigger index="2">
                 <SignalList>
                     <Bus restorename="master_in.Z80_ADDR[15:0]">
@@ -332,73 +210,19 @@
                     </Bus>
                 </SignalList>
             </Trigger>
-            <Trigger index="3">
-                <SignalList>
-                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state[27:0]">
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_idle</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_latch</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_next</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_decide</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_latch</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_done</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_done</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_next</Signal>
-                    </Bus>
-                </SignalList>
-            </Trigger>
+            <Trigger index="3"/>
             <Trigger index="4">
                 <SignalList>
-                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[7:0]">
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[7]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[6]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[5]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[4]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[3]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[2]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[1]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ccomman[0]</Signal>
-                    </Bus>
+                    <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/alt_set</Signal>
                 </SignalList>
             </Trigger>
             <Trigger index="5">
                 <SignalList>
-                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[7:0]">
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[7]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[6]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[5]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[4]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[3]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[2]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[1]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[0]</Signal>
-                    </Bus>
+                    <Signal>sNMI_HOLD_N</Signal>
+                    <Signal>BA_WAIT_N</Signal>
                 </SignalList>
             </Trigger>
-            <Trigger index="6">
-                <SignalList>
-                    <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/mem_access</Signal>
-                </SignalList>
-            </Trigger>
+            <Trigger index="6"/>
             <Trigger index="7"/>
             <Trigger index="8">
                 <SignalList>
@@ -429,72 +253,8 @@
                 </SignalList>
             </Trigger>
             <Trigger index="11"/>
-            <Trigger index="12">
-                <SignalList>
-                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state[27:0]">
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_idle</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_latch</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_param_next</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_decide</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rd_latch</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_wr_done</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_res_done</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_req</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w1</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w2</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_w3</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/state.s_rst_wr_next</Signal>
-                    </Bus>
-                </SignalList>
-            </Trigger>
-            <Trigger index="13">
-                <SignalList>
-                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[15:0]">
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[15]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[14]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[13]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[12]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[11]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[10]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[9]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[8]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[7]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[6]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[5]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[4]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[3]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[2]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[1]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_ctrack[0]</Signal>
-                    </Bus>
-                    <Bus restorename="u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[7:0]">
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[7]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[6]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[5]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[4]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[3]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[2]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[1]</Signal>
-                        <Signal>u_System_TOP/u_Newbrain/u_Arbiter/U_NB_CPM/r_csector[0]</Signal>
-                    </Bus>
-                </SignalList>
-            </Trigger>
+            <Trigger index="12"/>
+            <Trigger index="13"/>
             <Trigger index="14"/>
             <Trigger index="15">
                 <SignalList>
@@ -524,22 +284,22 @@
             <MatchUnit index="1" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="10" value1="00" trigger="1"/>
             <MatchUnit index="2" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000000000010" value1="0000000000000000" trigger="2"/>
             <MatchUnit index="3" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000100000000000000000000" value1="0000000000000000000000000000" trigger="3"/>
-            <MatchUnit index="4" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00000110" value1="00000000" trigger="4"/>
-            <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00000101" value1="00000000" trigger="5"/>
+            <MatchUnit index="4" enabled="1" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="4"/>
+            <MatchUnit index="5" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00" value1="00" trigger="5"/>
             <MatchUnit index="6" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="6"/>
             <MatchUnit index="7" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
             <MatchUnit index="8" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="8"/>
             <MatchUnit index="9" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="9"/>
             <MatchUnit index="10" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1111010001000001" value1="0000000000000000" trigger="10"/>
             <MatchUnit index="11" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="000000000010000" value1="000000000000000" trigger="11"/>
-            <MatchUnit index="12" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000100000000000000000000" value1="0000000000000000000000000000" trigger="12"/>
-            <MatchUnit index="13" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="000000000000000100000111" value1="000000000000000000000000" trigger="13"/>
+            <MatchUnit index="12" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000100000000000000000000" value1="0000000000000000000000000000" trigger="12"/>
+            <MatchUnit index="13" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="000000000000000100000111" value1="000000000000000000000000" trigger="13"/>
             <MatchUnit index="14" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="14"/>
             <MatchUnit index="15" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="3" value0="1111010100000000" value1="0000000000000000" trigger="15"/>
         </MatchUnits>
         <Expressions type="Static">
-            <Expression>M12&amp;M13</Expression>
+            <Expression>M4&amp;M5</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>1000110110100010</GAO_ID>
+    <GAO_ID>0111110110001110</GAO_ID>
 </GAO_CONFIG>

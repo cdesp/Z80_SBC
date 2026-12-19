@@ -46,8 +46,28 @@ SND_BEEP3:      PUSH AF
                 POP AF
 		RET
 
+;READ THE BANK FROM MMU AND SAVE THEM TO OUR VARS BANKS
+INITMMU:			  LD HL,BANKS
+								LD C,DEVMMU
+								LD B,0
+NXTBNK:					PUSH BC
+								SLA B                     ; Shift bank number to align with CPLD pins
+                SLA B
+                SLA B
+                SLA B
+                SLA B                     ; Bank number in B is now shifted by 5
+								IN A,(C) ;READ MMU BANK B
+								LD (HL),A ;SAVE THE BANK
+								INC HL
+								POP BC
+								INC B
+								LD A,B
+								CP 8
+								JR NZ,NXTBNK								
+								RET
 
-@INITMENU:      CALL VGA_SETLOWTX ; THIS NEEDS THE FONT TOO AT FONT_ADDR EXCEPT IF 0
+@INITMENU:      CALL INITMMU
+								CALL VGA_SETLOWTX ; THIS NEEDS THE FONT TOO AT FONT_ADDR EXCEPT IF 0
                 LD A, DEF_SCR_COL
                 CALL VGA_SETCOL	
                 CALL VGA_CLRSCR	

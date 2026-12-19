@@ -144,6 +144,7 @@ PACKAGE defs_pkg IS
         SYS_SUBTYPE   : unsigned(3 downto 0);       -- System subtype to subsystem
         LDIntceptAct  : std_logic; -- address intereption active to top  
         TapeReg       : STD_LOGIC_VECTOR(7 DOWNTO 0); -- if a tape is loaded to ram page $1A (8 bit register) 
+        NMI_DEFER     : std_logic; -- high: defer a pending tool-key NMI
         MEM_Access    : std_logic; -- when '1' system request access BUSREQ shoud go to 0
         MEM_Addr      : STD_LOGIC_VECTOR(19 DOWNTO 0); --full address access
         MEM_RD        : std_logic; -- when '0' we want to read else it is a write
@@ -195,6 +196,7 @@ PACKAGE defs_pkg IS
         SYS_SUBTYPE  => "0000",
         LDIntceptAct  => '0',
         TapeReg       => x"00",
+        NMI_DEFER     => '0',
         MEM_Access    => '0', --DEFAULT DISABLED
         MEM_Addr      => (others => '0'),
         MEM_SRAM      => '1', --default sram  

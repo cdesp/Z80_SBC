@@ -1,0 +1,179 @@
+
+;Port usage check
+;    Port										Written by save	Read by restore
+;$E6 / $E7 					    					A / F 					yes
+;$E8 / $E9 										H / L					yes
+;$EA $EB $EC $ED $F0 $F1	six test bytes				    no (already put back during save)
+;$F2 / $F3										B / C						yes
+;$EE / $EF										NMI return SP (FPGA)	yes
+;                                       Points at the PC pushed by NMI; load it directly before RETN.
+
+
+@SAVESTATE:
+
+        OUT  ($E6),A            ;SAVE A TO FPGA
+        LD   A,H
+        OUT  ($E8),A            ;SAVE H
+        LD   A,L
+        OUT  ($E9),A            ;SAVE L
+        LD   A,B
+        OUT  ($F2),A            ;SAVE B
+        LD   A,C
+        OUT  ($F3),A            ;SAVE C
+
+        LD   A,($4000)
+        OUT  ($EA),A
+        LD   A,($4001)
+        OUT  ($EB),A
+        LD   A,($6000)
+        OUT  ($EC),A
+        LD   A,($6001)
+        OUT  ($ED),A
+        LD   A,($8000)
+        OUT  ($F0),A
+        LD   A,($8001)
+        OUT  ($F1),A
+
+        LD   SP,$4002
+        PUSH AF
+        POP  HL
+        LD   B,L                ;F via $4000
+        LD   SP,$6002
+        PUSH AF
+        POP  HL
+        LD   C,L                ;F via $6000
+        LD   SP,$8002
+        PUSH AF
+        POP  HL
+        LD   A,L                ;F via $8000
+        OUT  ($E7),A            ;default: assume the $8000 candidate
+        
+         LD   HL,$4000
+FINDLP: LD   (HL),$55
+        INC  HL
+        LD   (HL),$AA
+        DEC  HL
+        LD   A,(HL)
+        CP   $55
+        JR   NZ,NEXT
+        INC  HL
+        LD   A,(HL)
+        DEC  HL
+        CP   $AA
+        JR   Z,GOTRAM
+NEXT:   LD   A,H
+        ADD  A,$20
+        LD   H,A
+        CP   $A0
+        JR   NZ,FINDLP
+        ;JP   NORAM              ;none of the three is RAM
+NORAM:  
+        LD   A,$FF
+        OUT  ($F4),A            ; tell the FPGA: show an error LED, log it, etc.
+        HALT                  ; stop here
+
+GOTRAM: LD   A,H
+        CP   $80
+        JR   Z,FDONE            ;F already in $E7
+        CP   $60
+        LD   A,B                ;LD does not touch Z
+        JR   NZ,SETF            ;H was $40
+        LD   A,C                ;H was $60
+SETF:   OUT  ($E7),A            ;F SAVED TO FPGA
+FDONE:
+
+        LD   B,MYRAMBANK.SHL.5
+        LD   C,MMU_READ_PORT
+        IN   A,(C)
+        LD   H,A                ;SAVE OLD BANK TEMP
+        LD   A,$7F
+        LD   B,MYRAMBANK.SHL.5
+        LD   C,DEVMMU
+        OUT  (C),A
+        LD   SP,BLSTACKP
+       
+        IN   A,($EA)
+        LD   ($4000),A
+        IN   A,($EB)
+        LD   ($4001),A
+        IN   A,($EC)
+        LD   ($6000),A
+        IN   A,($ED)
+        LD   ($6001),A
+        IN   A,($F0)
+        LD   ($8000),A
+        IN   A,($F1)
+        LD   ($8001),A
+        LD   A,H
+        OUT  ($EA),A            ;OLD BANK, REUSE EA
+
+        IN   A,($F2)
+        LD   B,A
+        IN   A,($F3)
+        LD   C,A
+        IN   A,($E7)            ;FLAGS
+        LD   L,A
+        IN   A,($E6)
+        LD   H,A                ;<-- added, see below
+        PUSH HL
+        POP  AF                 ;OLD AF
+        PUSH AF
+        IN   A,($E8)
+        LD   H,A
+        IN   A,($E9)
+        LD   L,A
+        PUSH BC
+        PUSH DE
+        PUSH HL
+        PUSH IX
+        PUSH IY
+        
+        JP PGM_START        
+        
+        
+        
+
+@RESTORE_STATE:
+		; --- stack frame pushed by the save: AF,BC,DE,HL,IX,IY ---
+		POP IY
+		POP IX
+		POP HL
+		POP DE		;DE, IX, IY come from here;
+		POP BC		;HL, BC and AF are reloaded from the FPGA below
+		POP AF
+
+		LD A,(OLDSYS)
+		LD C,A		;save old system to C
+		;RESTORE OLD PAGE - AFTER THAT NO RAM PAGE WITH VARS
+		LD B,MYRAMBANK.SHL.5
+		;GET THE FLAGS BEFORE THE PAGE DISAPPEARS
+		IN A,($E7)	;FLAGS (final F chosen by the save routine)
+		LD L,A
+		PUSH HL
+		POP AF		;NOW THE FLAGS ARE SET
+		;
+		LD A,C
+		LD H,A
+		LD C,DEVMMU
+		LD A,(OLDBNK7)
+		OUT (C),A       ;WE CAN'T USE CALL HERE SAFELY
+		LD A,H
+		OUT (DEVSYS),A  ;SET SYSTEM BACK
+
+		; --- from here on: only LD / IN A,(n) / OUT, no flag changes, no stack ---
+		IN A,($EE)
+		LD H,A
+		IN A,($EF)
+		LD L,A
+        LD SP,HL	;NMI RETURN STACK POINTER (POINTS AT THE NMI-SAVED PC)
+
+		IN A,($E8)
+		LD H,A
+		IN A,($E9)
+		LD L,A
+		IN A,($F2)	;B  (was $EC)
+		LD B,A
+		IN A,($F3)	;C  (was $ED)
+		LD C,A
+		IN A,($E6)	;A
+		RETN        

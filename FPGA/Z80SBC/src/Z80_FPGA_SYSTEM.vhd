@@ -174,6 +174,8 @@ architecture structural of Z80_FPGA_SYSTEM is
     SIGNAL Z80_IO_ADDR          : STD_LOGIC_VECTOR(7 DOWNTO 0);
     signal sEnableDataOut       : std_logic :='1'; --Enables data output from the fpga to databus
     signal l_wait_n             : std_logic :='1'; --for wait states freezes cpu when 0
+    signal freeze_req           : std_logic; --for freezeing the clock
+    signal freeze_latch         : std_logic := '0';
     
 
     -- ***************************************************************
@@ -343,6 +345,8 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal sNMI_BANK_PAGE   : std_logic_vector(7 downto 0); -- page to put in bank
     signal sNMI_BANK_SEL    : std_logic_vector(2 downto 0); --bank select 0-7
     signal sNMI_BANK_WE     : std_logic := '0'; -- active high
+    signal sNMI_HOLD_N      : std_logic := '1'; -- active low: freeze Z80 clock for NMI MMU handoff
+    signal sNMI_DEFER       : std_logic := '0'; -- high: delay pending tool-key NMI requests
     signal sNewByteForNMI   : std_logic := '0'; -- active high
     signal sNMIClear        : std_logic := '1'; -- active low
     signal sZ80_SP          : std_logic_vector(15 downto 0); -- Z80 Stack Pointer
@@ -762,6 +766,9 @@ begin
         sotsigs_in.FrameStart   <= '1' when video_timing.h_cnt=0 and video_timing.v_cnt=1 else '0';
         sotsigs_in.TapeReg      <= sCDT_Reg;
         sotsigs_in.TapeBit      <= sTapeBitOut;
+    -- General NMI-defer source. System_TOP selects the active system's
+    -- OTSigs_out.NMI_DEFER; future global blockers can be ORed here.
+    sNMI_DEFER              <= sotsigs_out.NMI_DEFER;
        
         --Z80 OUT signals
 --        WITH system_selection SELECT
@@ -853,8 +860,10 @@ begin
             CPU_WR_n      => nWR_CPU_r,
      
             NMI_n         => sNMI_NMI_n,
+            NMI_DEFER     => sNMI_DEFER,
             Z80_SP        => sZ80_SP,
             TOOLS_ACTIVE  => sTools_Act, --active high
+            Z80_HOLD_N    => sNMI_HOLD_N,
      
             MMU_ADDR      => sNMI_BANK_SEL,
             MMU_DATA      => sNMI_BANK_PAGE,
@@ -1288,22 +1297,37 @@ begin
     --L_WAIT_N <= BA_WAIT_N AND (OTHER SIGNALS) 
     
 
-    --FREEZE the cpu  -- implement wait states     
-    process(CLK_IN,reset_n_sync2)   
-    begin   
-       if rising_edge(CLK_IN) then            
-            -- We want to run the clock only if NOT (Freeze Condition) 
+    --FREEZE the cpu  -- implement wait states  
+    freeze_req <= '1' when (BA_WAIT_N = '0' or sNMI_HOLD_N = '0' or l_wait_n = '0') else '0';   
+
+    process(CLK_IN)
+    begin
+        if rising_edge(CLK_IN) then
+            -- Only change the freeze state while the Z80 clock is HIGH
+            if CLK_Z80_INT = '1' then
+                freeze_latch <= freeze_req;
+            end if;
+
+            -- Held high while frozen; otherwise follow the normal clock
+            LCLOCK <= CLK_Z80_INT or freeze_latch;
+        end if;
+    end process;
+
+--    process(CLK_IN,reset_n_sync2)   
+--    begin   
+--       if rising_edge(CLK_IN) then            
+--             We want to run the clock only if NOT (Freeze Condition) 
 --            if AM_CAPTURE='1' then -- for debugging if we want to freeze the cpu at an address
 --                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
-            if (BA_WAIT_N = '0') then -- used for system wait states
-                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
-            elsif (l_wait_n = '0') then -- used for sn76489 sound chip
-                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
-            else
-                LCLOCK <= CLK_Z80_INT; -- RUN: Normal operation
-            end if;
-        end if; 
-    end process;
+--            if (BA_WAIT_N = '0' or sNMI_HOLD_N = '0') then -- used for system/NMI map handoff wait states
+--                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
+--            elsif (l_wait_n = '0') then -- used for sn76489 sound chip
+--                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
+--            else
+--                LCLOCK <= CLK_Z80_INT; -- RUN: Normal operation
+--            end if;
+--        end if; 
+--    end process;
 
     
     -- wait states for the sn76489 
