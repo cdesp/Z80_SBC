@@ -241,6 +241,8 @@ STRG_DIRNMCHG:  PUSH    HL
                 JR      Z, DNC_RESET
                 CP      '.'
                 JR      NZ, DNC_ADD
+                 INC     HL
+                 LD      A, (HL)
                 CP      '.'
                 JR      Z, DNC_RMV
                 POP     HL
@@ -328,6 +330,7 @@ STRG_DIRCHG:    PUSH    HL
                 CALL    CH376_COMMD
                 CALL    CH376_WTCMDEND
                 POP     HL
+                 RET     C
                 CP      ERR_MISS_FILE
                 RET     Z
                 OR      A                      ; Clear carry flag
@@ -343,7 +346,7 @@ STRG_GETPOS:    RET
 ; STRG_SETPOS16: Sets the file pointer position using a 16-bit offset.
 ;
 ; Parameters:
-;   DE: The 16-bit offset.
+;   BC: The 16-bit offset.
 ;
 ; Returns:
 ;   None.
@@ -351,7 +354,9 @@ STRG_GETPOS:    RET
 ; Preserved Registers: DE is preserved.
 ;-------------------------------------------------------------------------------
 STRG_SETPOS16:  PUSH    DE
-                LD      DE, 0
+                 LD      E, C
+                 LD      D, B
+                 LD      BC, 0
                 CALL    STRG_SETPOS
                 POP     DE
                 RET
@@ -367,13 +372,13 @@ STRG_SETPOS16:  PUSH    DE
 ;-------------------------------------------------------------------------------
 STRG_SETPOS:    LD      A, CMD_BYTE_LOCATE
                 CALL    CH376_COMMD
-                LD      A, C                   ; Low byte of offset
+                 LD      A, E                   ; Low byte of offset
                 CALL    CH376_DATAWR
-                LD      A, B
+                 LD      A, D
                 CALL    CH376_DATAWR
-                LD      A, E
+                 LD      A, C
                 CALL    CH376_DATAWR
-                LD      A, D
+                 LD      A, B
                 CALL    CH376_DATAWR
                 CALL    CH376_WTCMDEND
                 RET
@@ -577,13 +582,18 @@ STBR_DOREST:    PUSH    HL
                 LD      A, CMD_RDUSB_DATA0
                 CALL    CH376_COMMD
                 CALL    CH376_DATARD           ; A = bytes to read to buffer
+			 OR      A
+			 JR      Z, STBR_GO
                 LD      B, A
-                
-STBR_NXT1:      CALL    CH376_DATARD           ; Read the bytes to buffer
-                LD      (DE), A
-                INC     DE
-                INC     HL                     ; Total bytes read counter
-                DJNZ    STBR_NXT1
+                 ADD     A, L
+                 LD      L, A
+                 JR      NC, STBR_NC
+                 INC     H
+STBR_NC:         EX      DE, HL                  ; HL=destination, DE=total
+                 LD      C, INT376DAT
+                 INIR
+                 EX      DE, HL
+STBR_GO:
                 LD      A, CMD_BYTE_RD_GO
                 CALL    CH376_COMMD
                 JR      STBR_DOREST
@@ -734,16 +744,16 @@ STBW_DOREST:    CALL    CH376_WTCMDEND
                 CALL    CH376_COMMD
                 
                 CALL    CH376_DATARD           ; Read byte count up to 255 bytes
+			 OR      A
+			 JR      Z, STBW_GO
                 LD      B, A
-                
-STBW_NXT1:      LD      A, (HL)
-                CALL    CH376_DATAWR
-                INC     HL
-                DJNZ    STBW_NXT1
+                 LD      C, INT376DAT
+                 OTIR
+STBW_GO:
                 LD      A, CMD_BYTE_WR_GO
                 CALL    CH376_COMMD
                 JR      STBW_DOREST
-WFR_DONE:       OR      A
+WFR_DONE:       XOR     A
                 RET
 WFR_ERROR:      PUSH    AF
                 CALL    PRINTNUM
@@ -787,9 +797,14 @@ STRG_SAVEFILE:  PUSH    DE
                 POP     DE                     ; Source buffer
                 CALL    STRG_BLKWRITE
                 JR      Z, FWRITEOK
+			 PUSH    AF
                 CALL    OS_PRINTMSG
                 DEFM    " ERROR WRITING FILE"
                 DB      10, 13, 0
+			 CALL    STRG_CLSFILE
+			 POP     AF
+			 OR      A
+			 RET
 FWRITEOK:       CALL    OS_PRINTMSG
                 DEFM    "BYTE WRITTEN"
                 DB      10, 13, 0
@@ -826,8 +841,12 @@ STRG_WRITEBUFR: PUSH    BC
                 CALL    COPYFNAME
                 LD      A, 1                   ; Open for writing
                 CALL    STRG_OPNFILE
-                JR      NZ, SWB_CREATE         ; If error, try to create the file
+			 JR      Z, SWB_OPENED
+			 CP      ERR_MISS_FILE
+			 JR      NZ, SWB_ERR             ; Only create a missing file
+			 JR      SWB_CREATE
                 
+SWB_OPENED:
                 LD      BC, $FFFF
                 LD      DE, $FFFF
                 CALL    STRG_SETPOS            ; Go to EOF

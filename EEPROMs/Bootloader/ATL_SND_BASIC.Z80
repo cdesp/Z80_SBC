@@ -1,0 +1,243 @@
+;*******************************************************************************
+; Z80 SN76489AN BASIC SOUND MODULE
+;*******************************************************************************
+; Include this file when only direct SN76489 sound effects and beeps are needed.
+; It does not access CHANDATA, CHANDEL, or CHANST.
+;
+; Public routines:
+;   SND_BASIC_INIT, SND_OUT, SND_MUTEALL, SND_NOTE, SND_SETVOLUME,
+;   SND_DOBEEP, SND_BEEP, SND_BEEP2
+;
+; SND_NOTE parameters:
+;   A  = channel (0-2 tone, 3 noise)
+;   HL = 10-bit tone period, or noise control bits 0-2 for channel 3
+;*******************************************************************************
+
+		GLOBAL SND_BASIC_INIT
+		GLOBAL SND_OUT
+		GLOBAL SND_NOTE
+		GLOBAL SND_SETVOLUME
+		GLOBAL SND_MUTEALL
+		GLOBAL SND_DOBEEP
+		GLOBAL SND_BEEP
+		GLOBAL SND_BEEP2
+
+		@SNDVOLHI EQU 0
+		@SNDVOLM1 EQU 1
+		@SNDVOLM2 EQU 2
+		@SNDVOLLO EQU 3
+		@SNDMUTE  EQU 4
+
+		@DEFCHN EQU 2					; Default channel for system beeps.
+
+; SN76489 tone periods for a 2 MHz clock.
+		@nD2E2  EQU $0324
+		@nE2    EQU $02F6
+		@nF2    EQU $02CC
+		@nF2G2  EQU $02A4
+		@nG2    EQU $027E
+		@nG2A2  EQU $025A
+		@nA2    EQU $0238
+		@nA2B2  EQU $0218
+		@nB2    EQU $01FA
+		@nC3    EQU $01DE
+		@nC3D3  EQU $01C3
+		@nD3    EQU $01AA
+		@nD3E3  EQU $0192
+		@nE3    EQU $017B
+		@nF3    EQU $0166
+		@nF3G3  EQU $0152
+		@nG3    EQU $013F
+		@nG3A3  EQU $012D
+		@nA3    EQU $011C
+		@nA3B3  EQU $010C
+		@nB3    EQU $00FD
+		@nC4    EQU $00EF
+		@nC4D4  EQU $00E1
+		@nD4    EQU $00D5
+		@nD4E4  EQU $00C9
+		@nE4    EQU $00BE
+		@nF4    EQU $00B3
+		@nF4G4  EQU $00A9
+		@nG4    EQU $009F
+		@nG4A4  EQU $0096
+		@nA4    EQU $008E
+		@nA4B4  EQU $0086
+		@nB4    EQU $007F
+		@nC5    EQU $0077
+		@nC5D5  EQU $0071
+		@nD5    EQU $006A
+		@nD5E5  EQU $0064
+		@nE5    EQU $005F
+		@nF5    EQU $0059
+		@nF5G5  EQU $0054
+		@nG5    EQU $0050
+		@nG5A5  EQU $004B
+		@nA5    EQU $0047
+		@nA5B5  EQU $0043
+		@nB5    EQU $003F
+		@nC6    EQU $003C
+		@nC6D6  EQU $0038
+		@nD6    EQU $0035
+		@nD6E6  EQU $0032
+		@nE6    EQU $002F
+		@nF6    EQU $002D
+		@nF6G6  EQU $002A
+		@nG6    EQU $0028
+		@nG6A6  EQU $0026
+		@nA6    EQU $0024
+		@nA6B6  EQU $0022
+		@nB6    EQU $0020
+		@nC7    EQU $001E
+		@nC7D7  EQU $001C
+		@nD7    EQU $001B
+		@nD7E7  EQU $0019
+		@nE7    EQU $0018
+		@nF7    EQU $0016
+		@nF7G7  EQU $0015
+		@nG7    EQU $0014
+		@nG7A7  EQU $0013
+		@nA7    EQU $0012
+		@nA7B7  EQU $0011
+		@nB7    EQU $0010
+		@nC8    EQU $000F
+		@nC8D8  EQU $000E
+		@nD8    EQU $000D
+
+SND_DELAYABIT:
+		NEG
+		NEG
+		NEG
+		NEG
+		NEG
+		NEG
+		NEG
+		NEG
+		RET
+
+; A = SN76489 command/data byte.
+SND_OUT:	OUT (DEVSND), A
+		CALL SND_DELAYABIT
+		RET
+
+; Mute tone channels 0-2 and the noise channel.
+SND_MUTEALL:
+		LD A, $9F
+		CALL SND_OUT
+		LD A, $BF
+		CALL SND_OUT
+		LD A, $DF
+		CALL SND_OUT
+		LD A, $FF
+		CALL SND_OUT
+		RET
+
+; Basic initialization has no music-state RAM to clear.
+SND_BASIC_INIT:	JP SND_MUTEALL
+
+; A = channel; HL = tone period or noise control bits.
+SND_NOTE:	PUSH AF
+		PUSH BC
+		PUSH HL
+		AND $03
+		CP 3
+		JR NZ, SND_BASIC_TONE
+
+; Noise control is a single $E0-$E7 latch byte.
+		LD A, L
+		AND $07
+		OR $E0
+		CALL SND_OUT
+		JR SND_BASIC_NOTE_DONE
+
+SND_BASIC_TONE:
+		RLCA
+		RLCA
+		RLCA
+		RLCA
+		RLCA
+		OR $80
+		LD B, A
+		LD A, L
+		AND $0F
+		OR B
+		CALL SND_OUT
+
+		POP HL
+		PUSH HL
+		SRL H
+		RR L
+		SRL H
+		RR L
+		SRL H
+		RR L
+		SRL H
+		RR L
+		LD A, L
+		AND $3F
+		CALL SND_OUT
+
+SND_BASIC_NOTE_DONE:
+		POP HL
+		POP BC
+		POP AF
+		RET
+
+; A = channel, C = 0 loudest through 3 quietest; C = SNDMUTE mutes.
+SND_SETVOLUME:
+		PUSH AF
+		PUSH BC
+		PUSH DE
+		RLCA
+		INC A
+		LD E, A
+		LD A, C
+		CP SNDMUTE
+		LD A, $0F
+		JR Z, SND_BASIC_VOLUME_OUT
+		LD A, 1
+		INC C
+SND_BASIC_VOLUME_SHIFT:
+		DEC C
+		JR Z, SND_BASIC_VOLUME_OUT
+		RLCA
+		JR SND_BASIC_VOLUME_SHIFT
+SND_BASIC_VOLUME_OUT:
+		LD D, A
+		LD A, $80
+		RLC E
+		RLC E
+		RLC E
+		RLC E
+		OR D
+		OR E
+		CALL SND_OUT
+		POP DE
+		POP BC
+		POP AF
+		RET
+
+; HL = tone period, B = duration in milliseconds.
+SND_DOBEEP:
+		PUSH AF
+		PUSH BC
+		LD A, DEFCHN
+		LD C, SNDVOLHI
+		CALL SND_SETVOLUME
+		LD A, DEFCHN
+		CALL SND_NOTE
+		POP BC
+		CALL DELAYMILI
+		LD A, DEFCHN
+		LD C, SNDMUTE
+		CALL SND_SETVOLUME
+		POP AF
+		RET
+
+SND_BEEP:	LD HL, nG4
+		LD B, 160
+		JP SND_DOBEEP
+
+SND_BEEP2:	LD HL, nD6
+		LD B, 60
+		JP SND_DOBEEP

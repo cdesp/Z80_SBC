@@ -52,6 +52,7 @@ ARCHITECTURE behavioral OF Z80_BA_Spectrum IS
     signal kb_matrix : t_ps2_matrix := (others => (others => '1')); -- Default: all keys released ('1')
     signal ps2_rd_req : std_logic := '0';
     signal ps2_data_byte  : std_logic_vector(7 downto 0);
+    signal toolactive_prev : std_logic := '0';
     signal caps_shift_src : std_logic_vector(5 downto 0) := (others => '0');
     -- bit0 = real Left Shift (12/59)
     -- bit1 = Left Arrow  (E0 6B)
@@ -176,6 +177,7 @@ BEGIN
             release_flag  := '0';
             extended_flag := '0';
             ps2_rd_req    <= '0';
+            toolactive_prev <= '0';
             
             m_pressed := (others => '0');
             m_active  := (others => '0');
@@ -188,41 +190,48 @@ BEGIN
         elsif rising_edge(CLK_FPGA) then
             ps2_rd_req <= '0'; -- Pulse for 1 cycle when popping a byte
 
-            case dec_state is
-                when IDLE =>
-                    if OTSigs_in.PS2_BT_Avail = '1' then
-                        ps2_data_byte <= OTSigs_in.PS2_DATA;
-                        ps2_rd_req    <= '1';
-                        dec_state     := DECODE_BYTE;
-                    end if;
+            -- Returning from a tools NMI can interrupt a multi-byte PS/2
+            -- scancode. Discard its partial packet before decoding resumes.
+            if toolactive_prev = '1' and OTSigs_in.ToolActive = '0' then
+                dec_state     := IDLE;
+                release_flag  := '0';
+                extended_flag := '0';
+            else
+                case dec_state is
+                    when IDLE =>
+                        if OTSigs_in.PS2_BT_Avail = '1' then
+                            ps2_data_byte <= OTSigs_in.PS2_DATA;
+                            ps2_rd_req    <= '1';
+                            dec_state     := DECODE_BYTE;
+                        end if;
 
-                when DECODE_BYTE =>
-                    cur_byte := ps2_data_byte;
+                    when DECODE_BYTE =>
+                        cur_byte := ps2_data_byte;
 
-                    if cur_byte = X"E0" then
-                        extended_flag := '1'; -- Mark extended prefix
+                        if cur_byte = X"E0" then
+                            extended_flag := '1'; -- Mark extended prefix
 
-                    elsif cur_byte = X"F0" then
-                        release_flag := '1';  -- Mark release prefix
+                        elsif cur_byte = X"F0" then
+                            release_flag := '1';  -- Mark release prefix
 
-                    else
-                        -- We have reached the actual key code byte!
-                        val := release_flag; -- '1' if releasing, '0' if pressing
-
-                        if extended_flag = '1' then
-                            -- Extended (E0-prefixed) keys
-                            case cur_byte is
-                                when X"6B" => m_pressed(0) := not val; -- Left Arrow  = CS+5
-                                when X"72" => m_pressed(1) := not val; -- Down Arrow  = CS+6
-                                when X"75" => m_pressed(2) := not val; -- Up Arrow    = CS+7
-                                when X"74" => m_pressed(3) := not val; -- Right Arrow = CS+8
-                                when X"5A" => kb_matrix(6)(0) <= val;  -- Numpad Enter
-                                when X"14" | X"11" => kb_matrix(7)(1) <= val; -- Right Ctrl/Alt -> Symbol Shift
-                                when others => null;
-                            end case;
                         else
-                            -- Standard (Set 2) keys
-                            case cur_byte is
+                            -- We have reached the actual key code byte!
+                            val := release_flag; -- '1' if releasing, '0' if pressing
+
+                            if extended_flag = '1' then
+                                -- Extended (E0-prefixed) keys
+                                case cur_byte is
+                                    when X"6B" => m_pressed(0) := not val; -- Left Arrow  = CS+5
+                                    when X"72" => m_pressed(1) := not val; -- Down Arrow  = CS+6
+                                    when X"75" => m_pressed(2) := not val; -- Up Arrow    = CS+7
+                                    when X"74" => m_pressed(3) := not val; -- Right Arrow = CS+8
+                                    when X"5A" => kb_matrix(6)(0) <= val;  -- Numpad Enter
+                                    when X"14" | X"11" => kb_matrix(7)(1) <= val; -- Right Ctrl/Alt -> Symbol Shift
+                                    when others => null;
+                                end case;
+                            else
+                                -- Standard (Set 2) keys
+                                case cur_byte is
                                 when X"12" | X"59" => std_cs := not val;
                                 when X"2E"         => std_5  := not val;
                                 when X"36"         => std_6  := not val;
@@ -273,34 +282,29 @@ BEGIN
                                 when X"3B" => kb_matrix(6)(3) <= val;
                                 when X"33" => kb_matrix(6)(4) <= val;
 
-                                when X"29" => kb_matrix(7)(0) <= val;
-                                when X"14" | X"11" => kb_matrix(7)(1) <= val;
-                                when X"3A" => kb_matrix(7)(2) <= val;
-                                when X"31" => kb_matrix(7)(3) <= val;
-                                when X"32" => kb_matrix(7)(4) <= val;
+                                    when X"29" => kb_matrix(7)(0) <= val;
+                                    when X"14" | X"11" => kb_matrix(7)(1) <= val;
+                                    when X"3A" => kb_matrix(7)(2) <= val;
+                                    when X"31" => kb_matrix(7)(3) <= val;
+                                    when X"32" => kb_matrix(7)(4) <= val;
 
-                                when others => null;
-                            end case;
+                                    when others => null;
+                                end case;
+                            end if;
+
+                            -- Clear flags ONLY after a full scancode packet has been consumed
+                            release_flag  := '0';
+                            extended_flag := '0';
                         end if;
 
-                        -- Clear flags ONLY after a full scancode packet has been consumed
-                        release_flag  := '0';
-                        extended_flag := '0';
-                    end if;
+                        dec_state := IDLE;
 
-                    dec_state := IDLE;
+                    when others =>
+                        dec_state := IDLE;
+                end case;
+            end if;
 
---                when WAIT_CLEAR =>
---                    
-----                     don't look for the next byte until the source has
-----                     acknowledged this one and dropped its ready flag
---                    if OTSigs_in.PS2_KEYB_Int = '0' then
---                        dec_state := IDLE;
---                    end if;               
-
-                when others =>
-                    dec_state := IDLE;
-            end case;
+            toolactive_prev <= OTSigs_in.ToolActive;
 
             -- ========================================================
             -- MACRO DELAY LOGIC (Runs every clock cycle)

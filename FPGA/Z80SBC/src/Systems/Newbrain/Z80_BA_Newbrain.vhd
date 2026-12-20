@@ -559,8 +559,8 @@ BEGIN
 	   ELSE "01011100"                 WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"15"   --IN 21 on eim
 	   ELSE "10000010"                 WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"16"   --IN 22 on cpm
 	   ELSE "00000000"                 WHEN nIORQin='0' and nRDin='0' AND  ADDRin=x"17"   --IN 23 on eim
-       ELSE std_logic_vector(to_unsigned(MAINCLOCK /(2**cpu_speed), DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
-     --    ELSE std_logic_vector(to_unsigned(cpu_speed, DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
+      -- ELSE std_logic_vector(to_unsigned(MAINCLOCK /(2**cpu_speed), DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
+         ELSE std_logic_vector(to_unsigned(cpu_speed, DATAout'length)) WHEN  nIORQin='0' and nRDin='0' AND  ADDRin=x"80" -- READ THE CPU CLOCK BY IN 128,A
 --cdesp 10/10/2026 return cpu_speed SEE THE CODE FIRST
               --bit 1 is pwrup should be 0 when we are ready
        ELSE  "00000000";

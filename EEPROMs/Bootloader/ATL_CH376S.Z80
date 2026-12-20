@@ -186,26 +186,19 @@ CH376_WTCMDEND:	PUSH HL
 ; Destroys:
 ;   A, B, C, E.
 ;-------------------------------------------------------------------------------
-CH376_WAITINT:	XOR A
-		LD BC, 50
-C3AGN2:		CALL CH376_INSTAT
-		BIT 7, A
+CH376_WAITINT:	LD E, 35						; About five seconds at 20 MHz
+CW_OUTER:	LD BC, 0
+CW_INNER:	IN A, (INT376CMD)
+		AND $80
 		RET Z
-		PUSH AF
-		PUSH BC
-		LD B, 20 / 5
-		CALL DELAY5MICS
-		POP BC
-		POP AF
 		DEC BC
-		LD E, A
 		LD A, B
 		OR C
-		LD A, E
-		JR NZ, C3AGN2
+		JR NZ, CW_INNER
+		DEC E
+		JR NZ, CW_OUTER
+		OR $FF
 		SCF
-		LD B, 2
-		DEC B
 		RET
 		
 ;-------------------------------------------------------------------------------
@@ -366,6 +359,12 @@ CH376_VERSION:	LD A, CMD_GET_IC_VER
 ;-------------------------------------------------------------------------------
 CH376_INIT:	LD A, CMD_RESET_ALL
 		CALL CH376_COMMD
+		PUSH BC
+		PUSH DE
+		LD B, 40						; RESET_ALL requires at least 35 ms
+		CALL DELAYMILI
+		POP DE
+		POP BC
 		LD A, CMD_CHECK_EXIST
 		CALL CH376_COMMD
 		LD A, 87
@@ -381,7 +380,7 @@ CH376_INIT:	LD A, CMD_RESET_ALL
 ;   A: The mode to set (3 for SD card, 6 for flash drive).
 ;
 ; Returns:
-;   ZF: Set if a connect interrupt was received.
+;   ZF: Set if the controller acknowledges the mode change.
 ;   NZF: Set if an error occurred.
 ;
 ; Destroys:
@@ -394,8 +393,8 @@ CH376_SETUSB:	PUSH AF
 		CALL CH376_DATAWR
 		LD B, 20 / 5
 		CALL DELAY5MICS
-		CALL CH376_GETSTAT
-		CP USB_INT_CONNECT
+		CALL CH376_DATARD
+		CP CMD_RET_SUCCESS
 		RET Z
 		PUSH AF
 		CALL CH376_ERROR
@@ -456,17 +455,25 @@ CH376_MOUNT:	LD A, CMD_DISK_MOUNT
 ; Destroys:
 ;   A, B, C, D, E, HL.
 ;-------------------------------------------------------------------------------
-CH376_MOUNTDEV:	LD B, 10
-CM_AGN1:	PUSH BC
+CH376_MOUNTDEV:	PUSH AF						; Retain mode across retries and delays
+		LD B, 10
+CM_AGN1:	POP AF
+		PUSH AF
+		PUSH BC
+		PUSH AF
 		CALL CH376_SETUSB
+		POP DE						; D = requested mode, flags unchanged
 		JR NZ, CM_ERROR
+		LD A, D
+		CP 3
+		JR Z, CM_MOUNT					; DISK_CONNECT does not support SD cards
 		CALL CH376_CONNECT
 		JR NZ, CM_ERROR
-		LD A, CMD_DISK_MOUNT
+CM_MOUNT:	LD A, CMD_DISK_MOUNT
 		CALL CH376_COMMD
 		CALL CH376_WTCMDEND
 		POP BC
-		RET Z
+		JR Z, CM_DONE
 		PUSH BC
 CM_ERROR:	LD B, 100
 		CALL DELAYMILI
@@ -479,6 +486,9 @@ CM_ERROR:	LD B, 100
 		DEFM "ERR: MOUNT DISK"
 		DB 10,13,0
 		POP AF
+		POP HL						; Discard saved mode without changing flags
+		RET
+CM_DONE:	POP HL						; Discard saved mode without changing flags
 		RET
 		
 ;-------------------------------------------------------------------------------

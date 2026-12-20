@@ -46,7 +46,7 @@ architecture rtl of Spectrum_Load_Interceptor is
     ----------------------------------------------------------------------
     -- Constants
     ----------------------------------------------------------------------
-    constant C_SWAP_PAGE       : std_logic_vector(7 downto 0) := x"8B"; --WAS $8A
+    constant C_SWAP_PAGE       : std_logic_vector(7 downto 0) := x"8C"; --WAS $8B
     constant C_TARGET_PORT     : std_logic_vector(7 downto 0) := x"E4";
     constant C_TARGET_IO_DATA  : std_logic_vector(7 downto 0) := x"7F"; -- 127 in decimal
     constant C_OPCODE_RET      : std_logic_vector(7 downto 0) := x"C9"; -- Standard RET
@@ -179,7 +179,7 @@ begin
 ----------------------------------------------------------------------
     -- 2. Opcode Fetch Monitor (Safe RET Execution)
     ----------------------------------------------------------------------
-    m1_active <= '1' when (CPU_M1_n = '0' and CPU_MREQ_n = '0' and CPU_RD_n = '0' and LOADER_ACTIVE = '1') else '0';
+    m1_active <= '1' when (CPU_M1_n = '0' and CPU_MREQ_n = '0' and CPU_RD_n = '0' and LOADER_ACTIVE = '1') else '0'; 
 
     process (CLK_IN, reset_n)
     begin

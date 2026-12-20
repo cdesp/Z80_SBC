@@ -1,3 +1,8 @@
+;**** IMPORTANT
+;ONLY FOR code injection NOT NMI
+;uses out($e4),127 to signal FPGA to search for the next ret to deinject
+;if VARS change this should be recompiled
+
 ; JUST IMPLEMENT MAINROUTINE AND 
 ;CALL MAINEXIT TO RETURN AND CHANGE STUFF
 ;JP MAINEXIT TO RETURN
@@ -22,7 +27,7 @@
                 @MMU_READ_PORT EQU DEVMMU
 
 ;MAIN ENTRY FOR LOAD ISSUED FROM AMSTRAD
-@MENTRY:        NOP
+@MENTRY:        NOP		
 		DI
                 PUSH AF		;save old regs on old sp
                 PUSH BC
@@ -91,9 +96,9 @@ SKIP1:		JP BEF_SP_CHANGE;IF CF THEN VARS ALREADY THERE
                 POP HL
                 POP DE
                 POP BC
-                POP AF
-		EI
-                RETN
+                POP AF	
+		EI	
+                RET	;this is not an nmi just a regular code injection
 
 
 include VARS_CHK.Z80

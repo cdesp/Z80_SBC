@@ -82,6 +82,7 @@ GOTRAM: LD   A,H
 SETF:   OUT  ($E7),A            ;F SAVED TO FPGA
 FDONE:
 
+        ;BRING IN MY VAR PAGE
         LD   B,MYRAMBANK.SHL.5
         LD   C,MMU_READ_PORT
         IN   A,(C)
@@ -91,6 +92,21 @@ FDONE:
         LD   C,DEVMMU
         OUT  (C),A
         LD   SP,BLSTACKP
+
+	;READ SYSTEM PAGES AND SYSTEM SAVE THEM ON OUR VAR PAGE
+	IN A,(DEVSYS)           ;current system should be saved and
+	LD D,A			;SAVE TO D HAS THE OLD SYSTEM
+        XOR A
+        OUT (DEVSYS),A          ;SET NEW SYSTEM  0 AS BOOTLOADER 	
+	LD E,H		;E HAS HE OLDBANK
+	CALL CHECKID	;THIS CLEARS THE VARS ON FIRST TIME		
+	JR C,SKIP1 
+	LD A,E 		;RESTORE A AS OLD PAGE ON 7
+	LD (OLDBNK7),A  ;SAVE AS VAR
+        LD A,D 		
+        LD (OLDSYS),A   ;SAVE SYS VAR	
+	CALL PRINT_A		
+SKIP1:        ;NOW VARS ARE USABLE
        
         IN   A,($EA)
         LD   ($4000),A
@@ -118,6 +134,7 @@ FDONE:
         PUSH HL
         POP  AF                 ;OLD AF
         PUSH AF
+        LD (OLDAF),HL
         IN   A,($E8)
         LD   H,A
         IN   A,($E9)
@@ -127,6 +144,13 @@ FDONE:
         PUSH HL
         PUSH IX
         PUSH IY
+        LD   (FRAMESP),SP       ; RESTORE THIS TO SET ALL FROM SP
+
+	LD (OLDHL),HL	
+	LD (OLDBC),BC
+	LD (OLDDE),DE
+	LD (OLDIX),IX
+	LD (OLDIY),IY
         
         JP PGM_START        
         
@@ -135,6 +159,7 @@ FDONE:
 
 @RESTORE_STATE:
 		; --- stack frame pushed by the save: AF,BC,DE,HL,IX,IY ---
+                LD SP,(FRAMESP)
 		POP IY
 		POP IX
 		POP HL
@@ -165,7 +190,7 @@ FDONE:
 		LD H,A
 		IN A,($EF)
 		LD L,A
-        LD SP,HL	;NMI RETURN STACK POINTER (POINTS AT THE NMI-SAVED PC)
+                LD SP,HL	;NMI RETURN STACK POINTER (POINTS AT THE NMI-SAVED PC)
 
 		IN A,($E8)
 		LD H,A

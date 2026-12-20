@@ -139,11 +139,13 @@ architecture rtl of Z80_NMI_Handler is
     constant C_PS2_F3          : std_logic_vector(7 downto 0) := x"04";
     constant C_PS2_F4          : std_logic_vector(7 downto 0) := x"0C";
     constant C_PS2_F5          : std_logic_vector(7 downto 0) := x"03";
+--    constant C_PS2_F6          : std_logic_vector(7 downto 0) := x"03";
 
     constant C_TOOL_PAGE_F2    : std_logic_vector(7 downto 0) := x"85";  --flash page for Atlas Debugger
-    constant C_TOOL_PAGE_F3    : std_logic_vector(7 downto 0) := x"8A";  --flash page for spectrum $8A-$8E (5 Pages)
+    constant C_TOOL_PAGE_F3    : std_logic_vector(7 downto 0) := x"95";  --flash page for Atlas Debugger 2
     constant C_TOOL_PAGE_F4    : std_logic_vector(7 downto 0) := x"8F";  --flash page for FILESELECT  
-    constant C_TOOL_PAGE_F5    : std_logic_vector(7 downto 0) := x"94";  --flash page for amstrad   
+    constant C_TOOL_PAGE_F5    : std_logic_vector(7 downto 0) := x"94";  --flash page for FILESELECT  2
+
 
     constant C_NMI_VECTOR      : std_logic_vector(15 downto 0) := x"0066"; 
 

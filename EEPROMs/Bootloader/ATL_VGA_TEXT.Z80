@@ -1,0 +1,165 @@
+; VGA text-only module.
+; Include this file when a program needs text-screen support only.
+; It deliberately does not export graphics entry points.
+
+        INCLUDE ATL_VGA_COMMON.Z80
+
+;------------- TEXT-ONLY PUBLIC API --------------
+
+VGA_INIT:
+        LD C, 11B                              ; HIRES TEXT SCREEN
+        LD A, VGA_BLUE
+        SLA A
+        SLA A
+        SLA A
+        SLA A
+        LD B, VGA_WHITE
+        OR B
+        LD B, A
+        CALL VGA_SETCONF
+        RET
+
+VGA_SETLOWTX:
+        PUSH AF
+        CALL VGA_GETCONF
+        LD C, 01B
+        CALL VGA_SETCONF
+        POP AF
+        RET
+
+VGA_SETHITX:
+        PUSH AF
+        CALL VGA_GETCONF
+        LD C, 11B
+        CALL VGA_SETCONF
+        POP AF
+        RET
+
+; C contains the requested text mode (1 or 3); bit 0 is forced to text.
+VGA_SETCONF:
+        SET 0, C
+        PUSH HL
+        PUSH BC
+        LD B, 4
+        CALL GETPGINBANK
+        POP BC
+        PUSH AF
+        PUSH BC
+        LD A, CONFPG
+        LD B, 4
+        CALL PUTPGINBANK
+        POP BC
+        LD A, C
+        LD HL, CONFADDR
+        LD DE, $8000
+        OR A
+        ADC HL, DE
+        LD (HL), A
+        INC HL
+        LD A, B
+        LD (HL), A
+        POP AF
+        PUSH BC
+        LD B, 4
+        CALL PUTPGINBANK
+        POP BC
+        LD (VGACONF), BC
+        POP HL
+        JP VGA_TXTINIT
+
+VGA_GETCONF:	LD BC, (VGACONF)
+		LD A, C
+		RET
+
+VGA_CLRSCR: JP VGA_TXTCLR
+
+VGA_PRCH:
+        PUSH AF
+        POP DE
+        CP 32
+        JR C, VGA_NOTVISCH  ; ASCII space ($20) is printable and advances the cursor
+        CALL VGA_DOPRNCHTXT
+        CALL TXT_FORW
+TXT_PRCH_EX:
+        RET
+
+VGA_DOPRNCH: JP VGA_DOPRNCHTXT
+
+VGA_NOTVISCH:
+		PUSH AF
+		PUSH DE
+		CALL VGA_RMVCURS
+		POP DE
+		POP AF
+		CP 8
+		JR NZ, TXT_NX1
+		LD A, (VGATX_X)
+		CP 0
+		RET Z
+		DEC A
+		LD (VGATX_X), A
+		PUSH DE
+		POP AF
+		JR NC, TXT_MVLEFT
+		LD A, ' '
+		LD (VGATMPC), A
+		CALL VGA_DOPRNCHTXT
+		XOR A
+		RET
+TXT_NX1:	CP 10
+		RET Z
+		CP 13
+		JR NZ, TXT_NX2
+		CALL VGA_RMVCURS
+		CALL TXT_DOY
+		LD (VGATX_X), A
+		RET
+TXT_MVLEFT:	CALL VGA_GETCHAR
+		LD A, D
+		LD (VGATMPC), A
+TXT_NX2:	XOR A
+		RET
+
+; HL points to a zero-terminated message.
+VGA_PRINT:	CALL VGA_GETPAGE
+TXT_PRINT_AGN:	LD A, (HL)
+		OR A
+		JR Z, TXT_PRINT_EXIT
+		PUSH HL
+		CALL VGA_PRCH
+		POP HL
+		INC HL
+		JR TXT_PRINT_AGN
+TXT_PRINT_EXIT:	CALL VGA_RMVPAGE
+		RET
+
+TXT_FORW:	PUSH AF
+		PUSH HL
+		LD HL, VGAMAXX
+		LD A, (VGATX_X)
+		INC A
+		CP (HL)
+		CALL Z, TXT_DOY
+		LD (VGATX_X), A
+		POP HL
+		POP AF
+		RET
+TXT_DOY:	LD HL, VGAMAXY
+		LD A, (VGATX_Y)
+		INC A
+		CP (HL)
+		CALL Z, DOSCRL
+		LD (VGATX_Y), A
+		XOR A
+		RET
+
+DOSCRL:	CALL VGA_GETCONF
+		BIT 1, A
+		CALL Z, DOSCRL_COL
+		CALL DOSCRL_TXT
+		RET
+
+; Text-only clients cannot enter graphics mode; this keeps the common cursor
+; path linkable while the full driver supplies the XOR graphics cursor.
+VGA_XORCURSGR:	RET
+

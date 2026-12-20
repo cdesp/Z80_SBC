@@ -1,0 +1,205 @@
+;*******************************************************************************
+; Z80 SN76489AN MUSIC PLAYER
+;*******************************************************************************
+; Assemble this module after ATL_SND_BASIC.Z80. It uses SND_OUT, SND_NOTE,
+; SND_SETVOLUME, SND_MUTEALL, SNDVOLHI, and SNDMUTE from that module.
+;
+; Required RAM declarations, supplied by the program:
+;   CHANDATA  four 16-bit song-data pointers (8 bytes total)
+;   CHANDEL   four one-byte note-delay counters
+;   CHANST    one-byte channel-disable bit mask
+;
+; Song format: <period low byte>, <period high byte>, <duration>, ...
+; Command words are little endian: $0909 nEND, $0908 nPAUSE, $0907 nVOLUME.
+;*******************************************************************************
+
+		GLOBAL MUSIC_INIT
+		GLOBAL SND_PLAYMUSIC
+		GLOBAL SND_ENABLE
+		GLOBAL SND_DISABLE
+
+; Song-source helpers retained from ATL_SOUND.Z80.
+		@VST      EQU 1
+		@STC      EQU 2
+		@LNG      EQU 4
+		@nVOLUME  EQU $0907
+		@nPAUSE   EQU $0908
+		@nEND     EQU $0909
+
+; Clear the four song pointers, four delay counters, and channel state.
+; Call SND_BASIC_INIT from ATL_SND_BASIC.Z80 separately to initialize the chip.
+MUSIC_INIT:
+		XOR A
+		LD (CHANST), A
+		LD HL, CHANDATA
+		LD (HL), A
+		LD D, H
+		LD E, L
+		INC DE
+		LD BC, 11
+		LDIR
+		RET
+
+; A = channel number 0-3. Return A = corresponding status mask.
+SND_MUSIC_GETCHMASK:
+		INC A
+		LD C, A
+		XOR A
+		INC A
+SND_MUSIC_MASK_LOOP:
+		DEC C
+		RET Z
+		RLCA
+		JR SND_MUSIC_MASK_LOOP
+
+; A = channel number 0-3. Disable its music stream and mute it.
+SND_DISABLE:
+		PUSH AF
+		CALL SND_MUSIC_GETCHMASK
+		LD B, A
+		LD A, (CHANST)
+		OR B
+		LD (CHANST), A
+		POP AF
+		LD C, SNDMUTE
+		JP SND_SETVOLUME
+
+; A = channel number 0-3. Enable its music stream and set high volume.
+SND_ENABLE:
+		PUSH AF
+		CALL SND_MUSIC_GETCHMASK
+		NEG
+		DEC A
+		LD B, A
+		LD A, (CHANST)
+		AND B
+		LD (CHANST), A
+		POP AF
+		LD C, SNDVOLHI
+		JP SND_SETVOLUME
+
+; Process the next tick for all four music channels.
+; Returns Z when every channel pointer is zero; NZ otherwise.
+SND_PLAYMUSIC:
+		LD IY, CHANDATA
+		LD IX, CHANDEL
+		LD C, 0
+		LD B, 0
+SND_MUSIC_PLAYER_LOOP:
+		PUSH BC
+		LD L, (IY+0)
+		LD H, (IY+1)
+		LD A, H
+		OR L
+		JR Z, SND_MUSIC_NEXT_CHANNEL
+		CALL SND_MUSIC_PROCESS_CHANNEL
+		POP BC
+		INC B
+		PUSH BC
+SND_MUSIC_NEXT_CHANNEL:
+		POP BC
+		INC IY
+		INC IY
+		INC IX
+		INC C
+		LD A, C
+		CP 4
+		JR NZ, SND_MUSIC_PLAYER_LOOP
+		LD A, B
+		OR A
+		RET
+
+; C = channel, HL = current song pointer, IX = current delay counter,
+; IY = current song-pointer slot.
+SND_MUSIC_PROCESS_CHANNEL:
+		LD A, (IX+0)
+		OR A
+		JR Z, SND_MUSIC_FETCH_NEXT
+		DEC A
+		LD (IX+0), A
+		RET NZ
+
+SND_MUSIC_FETCH_NEXT:
+		LD A, (HL)
+		CP $09
+		JR Z, SND_MUSIC_HANDLE_COMMAND
+
+		LD E, A
+		INC HL
+		PUSH HL
+		LD H, (HL)
+		LD L, E
+		LD E, C
+		LD A, C
+		LD C, SNDVOLHI
+		CALL SND_SETVOLUME
+		LD C, E
+		PUSH IY
+		PUSH IX
+		CALL SND_NOTE
+		POP IX
+		POP IY
+		POP HL
+		INC HL
+		LD A, (HL)
+		LD (IX+0), A
+		INC HL
+		LD (IY+0), L
+		LD (IY+1), H
+		RET
+
+SND_MUSIC_HANDLE_COMMAND:
+		INC HL
+		LD A, (HL)
+		INC HL
+		CP $09
+		JR Z, SND_MUSIC_END
+		CP $08
+		JR Z, SND_MUSIC_PAUSE
+		CP $07
+		JR Z, SND_MUSIC_VOLUME
+		RET
+
+SND_MUSIC_END:
+		LD HL, 0
+		LD (IY+0), L
+		LD (IY+1), H
+		LD A, C
+		JP SND_MUSIC_MUTE_CHANNEL
+
+SND_MUSIC_PAUSE:
+		LD A, C
+		CALL SND_MUSIC_MUTE_CHANNEL
+		LD A, (HL)
+		LD (IX+0), A
+		INC HL
+		LD (IY+0), L
+		LD (IY+1), H
+		RET
+
+; nVOLUME command data is already a complete SN76489 volume latch byte.
+SND_MUSIC_VOLUME:
+		LD A, (HL)
+		INC HL
+		PUSH HL
+		LD B, A
+		LD A, C
+		RLCA
+		RLCA
+		RLCA
+		RLCA
+		RLCA
+		AND 01100000b
+		OR B
+		PUSH IY
+		PUSH IX
+		CALL SND_OUT
+		POP IX
+		POP IY
+		POP HL
+		JR SND_MUSIC_FETCH_NEXT
+
+; A = channel number 0-3.
+SND_MUSIC_MUTE_CHANNEL:
+		LD C, SNDMUTE
+		JP SND_SETVOLUME

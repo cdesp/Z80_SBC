@@ -1,122 +1,300 @@
-
-       
-	@MYRAMBANK EQU 1; AT $2000
-
-	;SYSTEMS
-	@BOOTLOADER	EQU 0 ;NOT USED
-	@ATLAS 		EQU 1 ;NOT USED
-	@NEWBRAIN 	EQU 2 
-	@ZXSPECTRUM 	EQU 3
-	@AMSTRAD 	EQU 4
-
-	PGRAMST		EQU $1A ;STARTING PAGE AT RAM TO FIT 819200 BYTES
-	PGTMP 		EQU NUMBUF
-	PGOLD		EQU NUMBUF+2
-
-	@DIRECTORY DEFM "/"
-        DB 0
-	@DIR_NB DEFM "NEWBRAIN"	;8 CHARS
-        DB 0
-	@DIR_ZX DEFM "SPECTRUM"	;8 CHARS
-        DB 0
-	@DIR_AM DEFM "AMSTRAD " ;8 CHARS
-        DB 0
-
-	@DEMOFNAME  DEFM "SPECMAN .TAP"
-        DB 0	
-
-	@DIROPNERR  DEFM "ER OPEN DIR"
-        DB 0             
-
-	TZX_FILE DEFM ".TZX"
-	DB 0
-
-	CDP_FILE DEFM ".CDP"
-	DB 0
-
-	ALL_FILE DEFM "*.*"
-	DB 0
-
-	TAPE_PRT EQU $E5 ;TAPE PORT REGISTER
-
-	RAM_ADDR EQU $6010 	;THIS SHOULD BE A RAM ADDRESS ON ALL SYSTEMS
-
-
-@MYDISKERROR:   CALL RS_TXT
-                CALL RS_NEWLINE
-                RET	  
-
-;@BEF_SP_CHANGE EQU DO_SP_CHANGE		;NOTHING TO DO HERE	
+		@MYRAMBANK EQU 1						; AT $2000
+		
+;SYSTEMS
+		@BOOTLOADER EQU 0 						;NOT USED
+		@ATLAS EQU 1 							;NOT USED
+		@NEWBRAIN EQU 2
+		@ZXSPECTRUM EQU 3
+		@AMSTRAD EQU 4
+		
+		PGRAMST EQU $1A 						;STARTING PAGE AT RAM TO FIT 819200 BYTES
+		PGTMP EQU NUMBUF
+		PGOLD EQU NUMBUF + 2
+		
+		@DIRECTORY DEFM "/"
+		DB 0
+		@DIR_NB DEFM "NEWBRAIN"						;8 CHARS
+		DB 0
+		@DIR_ZX DEFM "SPECTRUM"						;8 CHARS
+		DB 0
+		@DIR_AM DEFM "AMSTRAD " 					;8 CHARS
+		DB 0
+		
+		@DEMOFNAME DEFM "SPECMAN .TAP"
+		DB 0
+		
+		@DIROPNERR DEFM "ER OPEN DIR"
+		DB 0
+		
+		TZX_FILE DEFM ".TZX"
+		DB 0
+		
+		CDP_FILE DEFM ".CDP"
+		DB 0
+		
+		ALL_FILE DEFM "*.*"
+		DB 0
+		
+		TAPE_PRT EQU $E5 						;TAPE PORT REGISTER
+		
+		RAM_ADDR EQU $6010 						;THIS SHOULD BE A RAM ADDRESS ON ALL SYSTEMS
+		
+		
+@MYDISKERROR:	CALL RS_TXT
+		CALL RS_NEWLINE
+		RET
+		
+		TMPRN EQU TMPREGS
+		TMPRN2 EQU TMPREGS + 2
+		TMPRN3 EQU TMPREGS + 4
+		TMPRN4 EQU TMPREGS + 6
+		
+		TMPRN6 EQU TMPREGS + 10
+		
+DBGPRN:		LD (TMPRN), HL
+		PUSH AF
+		POP HL
+		LD (TMPRN4), HL
+		LD (TMPRN2), DE
+		LD (TMPRN3), BC
+		
+		POP HL
+		CALL RS_TXT 							; PRINTS A ZT STRING ON HL
+		PUSH HL
+		
+		LD DE, (TMPRN2)
+		LD BC, (TMPRN3)
+		LD HL, (TMPRN4)
+		PUSH HL
+		POP AF
+		LD HL, (TMPRN)
+		RET
+		
+DBGOUT:		
+		POP HL 								;RETURN ADDRESS IS HERE
+		LD (TMPRN6), HL
+		
+		POP IY
+		POP IX
+		POP HL
+		POP DE
+		POP BC
+		POP AF
+		PUSH AF
+		PUSH BC
+		PUSH DE
+		PUSH HL
+		PUSH IX
+		PUSH IY
+		
+		CALL DBGPRN
+		DEFM "HL="
+		DB 0
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "AF="
+		DB 0
+		PUSH AF
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "SP="
+		DB 0
+		IN A, ($EE)
+		LD H, A
+		IN A, ($EF)
+		LD L, A
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "BC="
+		DB 0
+		PUSH BC
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "DE="
+		DB 0
+		PUSH DE
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "IX="
+		DB 0
+		PUSH IX
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "IY="
+		DB 0
+		PUSH IY
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "FRMSP="
+		DB 0
+		LD HL, (FRAMESP)
+		CALL PRINT_HL
+		
+		LD HL, (TMPRN6)
+		PUSH HL 							;RET ADDRESS
+		RET
+		
+DBGOUT2:	
+		
+		LD IY, (OLDIY)
+		LD IX, (OLDIX)
+		LD BC, (OLDBC)
+		LD DE, (OLDDE)
+		LD HL, (OLDAF)
+		PUSH HL
+		POP AF
+		LD HL, (OLDHL)
+		
+		
+		CALL DBGPRN
+		DEFM "HL="
+		DB 0
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "AF="
+		DB 0
+		PUSH AF
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "SP="
+		DB 0
+		IN A, ($EE)
+		LD H, A
+		IN A, ($EF)
+		LD L, A
+		CALL PRINT_HL
+		
+		
+		CALL DBGPRN
+		DEFM "BC="
+		DB 0
+		PUSH BC
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "DE="
+		DB 0
+		PUSH DE
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "IX="
+		DB 0
+		PUSH IX
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "IY="
+		DB 0
+		PUSH IY
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "FRMSP="
+		DB 0
+		LD HL, (FRAMESP)
+		CALL PRINT_HL
+		
+		RET
+		
+DBGOUT3:	
+		
+		IN A, ($E7) 							;FLAGS (final F chosen by the save routine)
+		LD L, A
+		PUSH HL
+		POP AF 								;NOW THE FLAGS ARE SET
+		IN A, ($E8)
+		LD H, A
+		IN A, ($E9)
+		LD L, A
+		IN A, ($F2) 							;B  (was $EC)
+		LD B, A
+		IN A, ($F3) 							;C  (was $ED)
+		LD C, A
+		IN A, ($E6) 							;A
+		
+		CALL DBGPRN
+		DEFM "HL="
+		DB 0
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "AF="
+		DB 0
+		PUSH AF
+		POP HL
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "SP="
+		DB 0
+		IN A, ($EE)
+		LD H, A
+		IN A, ($EF)
+		LD L, A
+		CALL PRINT_HL
+		
+		CALL DBGPRN
+		DEFM "BC="
+		DB 0
+		PUSH BC
+		POP HL
+		CALL PRINT_HL
+		
+		RET
+		
+;@BEF_SP_CHANGE EQU DO_SP_CHANGE		;NOTHING TO DO HERE
 ;@EX_BF_SP_CHNG EQU EX_DO_SP_CHNG	;NOTHING TO DO HERE
-
+		
 ;MAIN ROUTINE  FOR NMI ENTRY 0066H
-;Newbrain has the SP on BANK0 
-@SHOWDIR: 
-
-	    JP SAVESTATE ; THIS RETURNS TO PGMSTART AFTER ALL SAVING STATE HAPPENS
-@PGM_START:	    
+;Newbrain has the SP on BANK0
+@SHOWDIR:	
+		
+		JP SAVESTATE 							; THIS RETURNS TO PGMSTART AFTER ALL SAVING STATE HAPPENS
+@PGM_START:	
 ;---DEBUG
-        IN   A,($EA)            ; old bank saved by SAVESTATE
-        LD   (OLDBNK7),A        ; (skip if you already do this elsewhere)
-        LD   (FRAMESP),SP       ; see item 3
-
-        LD   A,'S'              ; debug print, moved here
-        CALL RS_TX
-        IN   A,($EE)
-        LD   H,A
-        IN   A,($EF)
-        LD   L,A
-        CALL PRINT_HL
-;---DEBUG        
-	
-  		
-		;READ SYSTEM PAGES AND SYSTEM SAVE THEM ON OUR VAR PAGE
-		IN A,(DEVSYS)           ;current system should be saved and
-		LD D,A			;SAVE TO D HAS THE OLD SYSTEM
-                XOR A
-                OUT (DEVSYS),A          ;SET NEW SYSTEM  0 AS BOOTLOADER 
-		; LD B,MYRAMBANK		;READ OLD page  OF our ram bank
-		; CALL MMU_READ	;A THE PAGE
-		; LD E,A 		;SAVE TO E
-		; LD A,$7F	;LAST RAM PAGE IS OUR VAR PAGE ON BANK 7
-		; LD B,MYRAMBANK.SHL.5
-		; LD C,DEVMMU
-		; OUT (C),A	;CANT USE MMU SET CALL HERE SAFELY
-		IN A,($EA)	;OLD BANK
-		LD E,A		;E HAS HE OLDBANK
-		CALL CHECKID
-		JR C,SKIP1 
-		LD A,E 		;RESTORE A AS OLD PAGE ON 7
-		LD (OLDBNK7),A  ;SAVE AS VAR
-                LD A,D 		
-		LD (OLDSYS),A   ;SAVE SYS VAR	
-		CALL PRINT_A		
-		;CHANGE SP
-SKIP1:		;LD HL,0
-		;ADD HL,SP 	;HL HAS THE SP
-		;LD (OLDSP),HL		
-		;LD SP,BLSTACKP	;RAM TOP
+	;	CALL DBGOUT
+	;	CALL DBGOUT2
+	;	CALL DBGOUT3
+;---DEBUG
 		
-
-		
-		;MAIN WORK SHOW THE MENU AND SELECT AN ITEM
+;MAIN WORK SHOW THE MENU AND SELECT AN ITEM
 		CALL INITMENU
-		LD A,1
-		LD (SCRNST),A
-		LD A,(DIROPENED)
-                OR A 
+		LD A, 1
+		LD (SCRNST), A
+		LD A, (DIROPENED)
+		OR A
 		JR NZ, DIROPNED
-                LD HL,DIRNM
-                LD A,'\' ;'
-                LD (HL),A 
-                INC HL
-                XOR A 
-                LD (HL),A 
-                INC HL
-                LD (HL),A 
-		LD A,(OLDSYS) ;GET CURRENT SYSTEM
-	CALL PRINT_A
-		AND $0F		;REMOVE SUBSYSTEMS	
+		LD HL, DIRNM
+		LD A, '\' 							;'
+		LD (HL), A
+		INC HL
+		XOR A
+		LD (HL), A
+		INC HL
+		LD (HL), A
+		LD A, (OLDSYS) 							;GET CURRENT SYSTEM
+		CALL PRINT_A
+		AND $0F 							;REMOVE SUBSYSTEMS
 		CP NEWBRAIN
 		JR NZ, NXTSYS0
 		LD HL, DIR_NB
@@ -125,247 +303,246 @@ NXTSYS0:	CP ZXSPECTRUM
 		JR NZ, NXTSYS1
 		LD HL, DIR_ZX
 		JR SETDIR
-NXTSYS1:	CP AMSTRAD		
-		JR NZ,DEFSYS
+NXTSYS1:	CP AMSTRAD
+		JR NZ, DEFSYS
 		LD HL, DIR_AM
 		JR SETDIR
-DEFSYS:         LD HL,DIRECTORY
-                ;OPEN HE DIRECTORY
-SETDIR:         CALL STRG_DIRNMCHG        ;THIS PUTS THE NEW DIR ON THE DIRNM VAR
-                CALL STRG_OPENCDIR      ;THIS OPENS THE DIRNM VAR	
-		JR NC,DIROP
-                LD HL,DIROPNERR
-                JP MYDISKERROR		
-DIROP:		LD A,1
-		LD (DIROPENED),A
-DIROPNED: 	CALL  OS_PRINTMSG
+DEFSYS:		LD HL, DIRECTORY
+;OPEN HE DIRECTORY
+SETDIR:		CALL STRG_DIRNMCHG 						;THIS PUTS THE NEW DIR ON THE DIRNM VAR
+		CALL STRG_OPENCDIR 						;THIS OPENS THE DIRNM VAR
+		JR NC, DIROP
+		LD HL, DIROPNERR
+		JP MYDISKERROR
+DIROP:		LD A, 1
+		LD (DIROPENED), A
+DIROPNED:	CALL OS_PRINTMSG
 		DEFM "DIR OPENED"
 		DB 0
-		LD HL,MENU
-		LD (MENUPTR),HL
-		CALL STRG_DIRLIST	;THIS CALLS MNG_DIR_ENTRY FOR EACH DIR ENTRY
-		LD HL,(MENUPTR)
-		XOR A 
-		LD (HL),0		;SIGNAL END OF MENU
+		LD HL, MENU
+		LD (MENUPTR), HL
+		CALL STRG_DIRLIST 						;THIS CALLS MNG_DIR_ENTRY FOR EACH DIR ENTRY
+		LD HL, (MENUPTR)
+		XOR A
+		LD (HL), 0 							;SIGNAL END OF MENU
 		INC HL
-		LD (HL),0
+		LD (HL), 0
 		CALL GETMNUSEL
 		JR NC, MENUOK
-		CALL NO_TAPE 	;SIGNAL FPGA NO TAPE
-		CALL  OS_PRINTMSG
+		CALL NO_TAPE 							;SIGNAL FPGA NO TAPE
+		CALL OS_PRINTMSG
 		DEFM "MENU EMPTY OR CANCEL!"
 		DB 0
-		JP DOEXIT		
-
-		;HL POINTS TO THE STRING SELECTED
-		;A POINTS TO THE NUMBER ON THE LIST
-		;CALL RS_RX
-MENUOK:		LD A,12
-		LD (VGATX_X),A
-		LD A,2
-		LD (VGATX_Y),A		   
-		LD DE,FILENAME
+		JP DOEXIT
+		
+;HL POINTS TO THE STRING SELECTED
+;A POINTS TO THE NUMBER ON THE LIST
+;CALL RS_RX
+MENUOK:		LD A, 12
+		LD (VGATX_X), A
+		LD A, 2
+		LD (VGATX_Y), A
+		LD DE, FILENAME
 		PUSH DE
-		LD BC,12	;8.3
-		LDIR ;COPY TO FILENAME
-		XOR A 
-		LD (DE),A	;NULL TERMINATE
-		CALL STRG_CLSFILE ;CLOSE FILE IF ONE IS OPENED
+		LD BC, 12 							;8.3
+		LDIR 								;COPY TO FILENAME
+		XOR A
+		LD (DE), A 							;NULL TERMINATE
+		CALL STRG_CLSFILE 						;CLOSE FILE IF ONE IS OPENED
 		POP HL
 		CALL OS_PRINTTEXT
-		CALL NO_TAPE 	;SIGNAL FPGA NO TAPE
-		LD HL,FILENAME
-		LD DE,TZX_FILE
+		CALL NO_TAPE 							;SIGNAL FPGA NO TAPE
+		LD HL, FILENAME
+		LD DE, TZX_FILE
 		CALL CHK_SUBSTR
-		JR NC, FILECOPY  ; FOUND
-		LD HL,FILENAME
-		LD DE,CDP_FILE  ; IT IS A CDT FILE I JUST PUT P TO DISTINGUISH THE PULSE 
+		JR NC, FILECOPY 						; FOUND
+		LD HL, FILENAME
+		LD DE, CDP_FILE 						; IT IS A CDT FILE I JUST PUT P TO DISTINGUISH THE PULSE
 		CALL CHK_SUBSTR
-		JR NC, FILECOPY  ; FOUND
-		CALL CHK_SYSCOPY	;CHECKS BY SYSTEM
+		JR NC, FILECOPY 						; FOUND
+		CALL CHK_SYSCOPY 						;CHECKS BY SYSTEM
 		JR NC, FILECOPY
-		;HERE IF NOT FOUND		
-		JP DOEXIT ;NO COPY
-FILECOPY:;;COPY FILE TO RAM
-		CALL  OS_PRINTMSG
+;HERE IF NOT FOUND
+		JP DOEXIT 							;NO COPY
+FILECOPY:									;;COPY FILE TO RAM
+		CALL OS_PRINTMSG
 		DEFM "COPYING FILE TO RAM"
 		DB 0
-                LD HL,FILENAME             ;DEFAULT DEMOFNAME
-                CALL COPYFNAME
-                XOR A                      ; Read-only
-                CALL STRG_OPNFILE
-                JR Z, DOCOPY
-		CALL  OS_PRINTMSG
+		LD HL, FILENAME 						;DEFAULT DEMOFNAME
+		CALL COPYFNAME
+		XOR A 								; Read-only
+		CALL STRG_OPNFILE
+		JR Z, DOCOPY
+		CALL OS_PRINTMSG
 		DEFM "ERROR OPENING FILE"
 		DB 0
-                JP DOEXIT   
-
-DOCOPY:		;ZERO TOTBYTES
-		LD HL,0
-		LD (TOTBYTES),HL
-		LD (TOTBYTES+2),HL
-		LD B,4
-		CALL MMU_READ
-		LD (PGOLD),A
-		CALL SOUTAS		;debug  show page on bank 4
-
-		LD A, PGRAMST		;STARTING PAGE TO START COPY TO
-		LD (PGTMP),A
+		JP DOEXIT
 		
-		;TODO: SHOW PROGRESS ON SCREEN
+DOCOPY:										;ZERO TOTBYTES
+		LD HL, 0
+		LD (TOTBYTES), HL
+		LD (TOTBYTES + 2), HL
+		LD B, 4
+		CALL MMU_READ
+		LD (PGOLD), A
+		CALL SOUTAS 							;debug  show page on bank 4
+		
+		LD A, PGRAMST 							;STARTING PAGE TO START COPY TO
+		LD (PGTMP), A
+		
+;TODO: SHOW PROGRESS ON SCREEN
 DCP_LOOP:	
-		LD A,(PGTMP)
-		LD B, 4	;BANK 4
+		LD A, (PGTMP)
+		LD B, 4 							;BANK 4
 		CALL PUTPGINBANK
-
-                LD DE,$8000 ;START OF BANK 4
-                LD BC,$2000
-                CALL STRG_BLKREAD                              
-                JP NZ, ERROREXIT
-		; HL = BYTES LOADED
-		; and TOTBYTES is a 4-byte little-endian integer (LSB at TOTBYTES)
-
-		ld   a, (TOTBYTES)     ; Load lowest byte of TOTBYTES
-		add  a, l              ; Add low byte of HL
-		ld   (TOTBYTES), a     ; Save result back
-
-		ld   a, (TOTBYTES+1)   ; Load second byte
-		adc  a, h              ; Add high byte of HL (plus carry from previous addition)
-		ld   (TOTBYTES+1), a   ; Save result back
-
-		ld   a, (TOTBYTES+2)   ; Load third byte
-		adc  a, 0              ; Add 0, just propagating any carry from byte 1
-		ld   (TOTBYTES+2), a   ; Save result back
-
-		ld   a, (TOTBYTES+3)   ; Load highest byte (MSB)
-		adc  a, 0              ; Propagate final carry if overflow occurred
-		ld   (TOTBYTES+3), a   ; Save result back		
-
+		
+		LD DE, $8000 							;START OF BANK 4
+		LD BC, $2000
+		CALL STRG_BLKREAD
+		JP NZ, ERROREXIT
+; HL = BYTES LOADED
+; and TOTBYTES is a 4-byte little-endian integer (LSB at TOTBYTES)
+		
+		ld a, (TOTBYTES) 						; Load lowest byte of TOTBYTES
+		add a, l 							; Add low byte of HL
+		ld (TOTBYTES), a 						; Save result back
+		
+		ld a, (TOTBYTES + 1) 						; Load second byte
+		adc a, h 							; Add high byte of HL (plus carry from previous addition)
+		ld (TOTBYTES + 1), a 						; Save result back
+		
+		ld a, (TOTBYTES + 2) 						; Load third byte
+		adc a, 0 							; Add 0, just propagating any carry from byte 1
+		ld (TOTBYTES + 2), a 						; Save result back
+		
+		ld a, (TOTBYTES + 3) 						; Load highest byte (MSB)
+		adc a, 0 							; Propagate final carry if overflow occurred
+		ld (TOTBYTES + 3), a 						; Save result back
+		
 		LD A, $20
 		CP H
 		JR NZ, COPDN
 		XOR A
 		CP L
 		JR NZ, COPDN
-		LD HL,PGTMP
-		INC (HL)		;NEXT PAGE
+		LD HL, PGTMP
+		INC (HL) 							;NEXT PAGE
 		JR DCP_LOOP
-
-
-COPDN:		LD A,(PGTMP)
-	CALL PRINT_A
-		CALL  OS_PRINTMSG
+		
+		
+COPDN:		LD A, (PGTMP)
+		CALL PRINT_A
+		CALL OS_PRINTMSG
 		DEFM "COPY DONE"
 		DB 0
 		CALL RS_NEWLINE
 		CALL STRG_CLSFILE
-		LD A,(PGOLD) ;RESTORE OLD PAGE
-	CALL PRINT_A
-		LD B, 4	;BANK 4
-		CALL PUTPGINBANK				
+		LD A, (PGOLD) 							;RESTORE OLD PAGE
+		CALL PRINT_A
+		LD B, 4 							;BANK 4
+		CALL PUTPGINBANK
 		CALL RS_NEWLINE
 		XOR A
-		LD (DIROPENED),A
-		LD (FILEOPENED),A
-		CALL SET_TAPE	;SIGNAL FPGA WE COPIED A FILE TO RAM
+		LD (DIROPENED), A
+		LD (FILEOPENED), A
+		CALL SET_TAPE 							;SIGNAL FPGA WE COPIED A FILE TO RAM
 		JR DOEXIT
-
-
-ERROREXIT:	CALL  OS_PRINTMSG
+		
+		
+ERROREXIT:	CALL OS_PRINTMSG
 		DEFM "ERROR LOADING FILE"
 		DB 0
-
-
-DOEXIT:		;RESTORE SYSTEM PAGES AND SYSTEM AND EXIT
-		;RESTORE SP
-		; --- debug prints first, so they can't clobber DE/IX/IY ---
-		LD A,'S'
-		CALL RS_TX
-		IN A,($EE)
-		LD H,A
-		IN A,($EF)
-		LD L,A
-		CALL PRINT_HL
-		LD A,(OLDSYS)
-		CALL PRINT_A		
-		LD   SP,(FRAMESP)
+		
+		
+DOEXIT:										;RESTORE SYSTEM PAGES AND SYSTEM AND EXIT
+;RESTORE SP
+; --- debug prints first, so they can't clobber DE/IX/IY ---
+		
+		LD A, (OLDSYS)
+		CALL PRINT_A
+		LD SP, (FRAMESP)
+		;debug
+		;CALL DBGOUT
+		;CALL DBGOUT2
+		;CALL DBGOUT3
+		
 		JP RESTORE_STATE
-
-
-SET_TAPE:	LD A,1
-		OUT (TAPE_PRT),A
+		
+		
+SET_TAPE:	LD A, 1
+		OUT (TAPE_PRT), A
 		RET
-
-NO_TAPE:	LD A,0
-		OUT (TAPE_PRT),A
+		
+NO_TAPE:	LD A, 0
+		OUT (TAPE_PRT), A
 		RET
-
+		
 ;CHECKS IF A SYSTEM IS ALLOWED ALL FILES TO BE LOADED TO RAM
 CHK_SYSCOPY:	LD A, (OLDSYS)
-		AND $0F	;KEEP MAIN SYSTEM ONLY
-		CP NEWBRAIN	;NEWBRAIN
+		AND $0F 							;KEEP MAIN SYSTEM ONLY
+		CP NEWBRAIN 							;NEWBRAIN
 		JR NZ, NOLOAD
-
-YESLOAD:	OR A 
+		
+YESLOAD:	OR A
 		RET
-
+		
 NOLOAD:		SCF
 		RET
-
+		
 ;==============================================================================
 ; CHK_SUBSTR
 ; Checks if ZT substring (DE) is contained in ZT main string (HL).
-; Returns: 
+; Returns:
 ;   - NC and A = 0-based offset index if found
 ;   - C if substring is not found
 ;==============================================================================
-CHK_SUBSTR:
-    LD   B, 0               ; B = current match start index (0 to 255)
-
-.outer_loop:
-    LD   A, (HL)            ; Read current character from main string
-    OR   A                  ; Is main string at end (0x00)?
-    JR   Z, .not_found      ; If main string ended, substring was not found
-
-    ; Save pointers to test candidate match at current position
-    PUSH HL
-    PUSH DE
-
-.inner_loop:
-    LD   A, (DE)            ; Read character from substring
-    OR   A                  ; Is substring at end (0x00)?
-    JR   Z, .match_found    ; Reached end of substring -> Complete match!
-
-    LD   C, A               ; C = current substring character
-    LD   A, (HL)            ; A = current main string character
-    CP   C                  ; Do the characters match?
-    JR   NZ, .no_match      ; Mismatch -> exit inner loop
-
-    INC  HL                 ; Advance both pointers
-    INC  DE
-    JR   .inner_loop
-
-.no_match:
-    ; Clean up stack, advance outer index and pointer
-    POP  DE                 ; Restore original DE (substring head)
-    POP  HL                 ; Restore original HL (main string position)
-    INC  HL                 ; Move to next candidate position in main string
-    INC  B                  ; Increment candidate position index
-    JR   .outer_loop
-
-.match_found:
-    ; Substring matched completely
-    POP  DE                 ; Restore stack
-    POP  HL
-    LD   A, B               ; A = 0-based starting index
-    OR   A                  ; Clear Carry Flag (NC)
-    RET
-
-.not_found:
-    SCF                     ; Set Carry Flag (C) to indicate failure
-    RET
-
-
+CHK_SUBSTR:	
+		LD B, 0 							; B = current match start index (0 to 255)
+		
+.outer_loop:	
+		LD A, (HL) 							; Read current character from main string
+		OR A 								; Is main string at end (0x00)?
+		JR Z, .not_found 						; If main string ended, substring was not found
+		
+; Save pointers to test candidate match at current position
+		PUSH HL
+		PUSH DE
+		
+.inner_loop:	
+		LD A, (DE) 							; Read character from substring
+		OR A 								; Is substring at end (0x00)?
+		JR Z, .match_found 						; Reached end of substring -> Complete match!
+		
+		LD C, A 							; C = current substring character
+		LD A, (HL) 							; A = current main string character
+		CP C 								; Do the characters match?
+		JR NZ, .no_match 						; Mismatch -> exit inner loop
+		
+		INC HL 								; Advance both pointers
+		INC DE
+		JR .inner_loop
+		
+.no_match:	
+; Clean up stack, advance outer index and pointer
+		POP DE 								; Restore original DE (substring head)
+		POP HL 								; Restore original HL (main string position)
+		INC HL 								; Move to next candidate position in main string
+		INC B 								; Increment candidate position index
+		JR .outer_loop
+		
+.match_found:	
+; Substring matched completely
+		POP DE 								; Restore stack
+		POP HL
+		LD A, B 							; A = 0-based starting index
+		OR A 								; Clear Carry Flag (NC)
+		RET
+		
+.not_found:	
+		SCF 								; Set Carry Flag (C) to indicate failure
+		RET
+		
+		
 ;THIS ONE IS CALLED FOR EACH DIR ENTRY 32BYTES
 ;DATA IN USBBUF ON HL
 ;0x00	8 bytes	DIR_Name
@@ -381,84 +558,83 @@ CHK_SUBSTR:
 ;0x18	2 bytes	DIR_WrtDate
 ;0x1A	2 bytes	DIR_FstClusLO
 ;0x1C	4 bytes	DIR_FileSize
-
+		
 ;todo support up to 812kb
 ;also show bytes for <1KB or 1KB
-@MNG_DIR_ENTRY: 
-		LD A,(HL)		
+@MNG_DIR_ENTRY:	
+		LD A, (HL)
 		CP '.'
-		RET Z 	;SKIP IF DIR CUR OR BACK
-		LD DE,(MENUPTR)
-		;HL THE FILE STRUCT				
+		RET Z 								;SKIP IF DIR CUR OR BACK
+		LD DE, (MENUPTR)
+;HL THE FILE STRUCT
 		PUSH HL
-		POP IX ;IX THE FILE STRUCT
-		LD BC,8
-		LDIR  	;COPY FILENAME
-                LD A,'.'
-		LD (DE),A
-                INC DE
-		LD BC,3
-		LDIR	;COPY EXTENSION
-		LD A,' '
-		LD (DE),A
+		POP IX 								;IX THE FILE STRUCT
+		LD BC, 8
+		LDIR 								;COPY FILENAME
+		LD A, '.'
+		LD (DE), A
 		INC DE
-		LD A,' '
-		LD (DE),A
+		LD BC, 3
+		LDIR 								;COPY EXTENSION
+		LD A, ' '
+		LD (DE), A
+		INC DE
+		LD A, ' '
+		LD (DE), A
 		INC DE
 		PUSH IX
 		POP HL
-		LD BC, $1C 
-		ADD HL,BC
+		LD BC, $1C
+		ADD HL, BC
 		CALL CNVTOKB
-		LD A,C 		;BC HAS THE KB SUPPORT UP TO 255KB
+		LD A, C 							;BC HAS THE KB SUPPORT UP TO 255KB
 		PUSH DE
 		CALL B2D8
 		POP DE
-                LD HL,B2DBUF
+		LD HL, B2DBUF
 		CALL SKIPSPC
-DE_NEXT:	LD A,(HL)
-		OR A 
+DE_NEXT:	LD A, (HL)
+		OR A
 		JR Z, DE_OVER
-		LD (DE),A
+		LD (DE), A
 		INC DE
 		INC HL
 		JR DE_NEXT
-DE_OVER:	LD A,'K'
-		LD (DE),A 
+DE_OVER:	LD A, 'K'
+		LD (DE), A
 		INC DE
-		LD A,'B'
-		LD (DE),A 
+		LD A, 'B'
+		LD (DE), A
 		INC DE
-                XOR A
-		LD (DE),A
+		XOR A
+		LD (DE), A
 		INC DE
-		LD (MENUPTR),DE	;NEXT ENTRY POINTER
-		LD A,'*'
-		CALL RS_TX		
+		LD (MENUPTR), DE 						;NEXT ENTRY POINTER
+		LD A, ' * '
+		CALL RS_TX
 		RET
-
+		
 ;HL POINTS TO 32BIT (4BYTES), LITTLE-ENDIAN (LSB FIRST)
 ;RETURN BC HAS THE KBs (VALUE >> 10, LOW 16 BITS)
 ;DESTROYS: A, HL
-CNVTOKB:
+CNVTOKB:	
 		PUSH DE
-		INC   HL        ;SKIP BYTE0 (LSB) - LOST IN >>10 ANYWAY
-		LD    E,(HL)    ;E = BYTE1
-		INC   HL
-		LD    D,(HL)    ;D = BYTE2
-		INC   HL
-		LD    A,(HL)    ;A = BYTE3 (MSB)
-
-		;SHIFT THE 24-BIT VALUE A:D:E RIGHT BY 2 (TOTAL SHIFT = 8+2 = 10)
-		SRL   A
-		RR    D
-		RR    E
-		SRL   A
-		RR    D
-		RR    E
-
-		LD    C,E
-		LD    B,D
+		INC HL 								;SKIP BYTE0 (LSB) - LOST IN >>10 ANYWAY
+		LD E, (HL) 							;E = BYTE1
+		INC HL
+		LD D, (HL) 							;D = BYTE2
+		INC HL
+		LD A, (HL) 							;A = BYTE3 (MSB)
+		
+;SHIFT THE 24-BIT VALUE A:D:E RIGHT BY 2 (TOTAL SHIFT = 8+2 = 10)
+		SRL A
+		RR D
+		RR E
+		SRL A
+		RR D
+		RR E
+		
+		LD C, E
+		LD B, D
 		POP DE
 		RET
-
