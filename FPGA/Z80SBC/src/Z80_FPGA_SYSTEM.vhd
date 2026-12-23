@@ -178,14 +178,7 @@ architecture structural of Z80_FPGA_SYSTEM is
     signal freeze_latch         : std_logic := '0';
     
 
-    -- ***************************************************************
-    -- ** SIGNALS FOR ASYNCHRONOUS RESET SYNCHRONIZATION **
-    -- ***************************************************************
-    signal reset_n_sync1    : std_logic := '0'; -- Stage 1 (Active Low)
-    signal reset_n_sync2    : std_logic := '0'; -- Synchronized Reset (Active Low)
-    signal reset_a_sync     : std_logic := '1';        -- Synchronized Reset (Active High) for DPVRAM
-    signal nreset           : std_logic := '0'; -- Synchronized Reset (Active Low) copy of reset_n_sync2
-    -- ***************************************************************
+  
 
     -- Debounce tracking (Assuming a slow 100Hz to 1kHz sample clock, or a large counter)
     signal nmi_sync_reg : std_logic_vector(2 downto 0) := (others => '1');
@@ -471,19 +464,52 @@ architecture structural of Z80_FPGA_SYSTEM is
 
 
 
+  -- ***************************************************************
+    -- ** SIGNALS FOR ASYNCHRONOUS RESET SYNCHRONIZATION **
+    -- ***************************************************************
+    signal reset_n_sync1    : std_logic := '0'; -- Stage 1 (Active Low)
+    signal reset_n_sync2    : std_logic := '0'; -- Synchronized Reset (Active Low)
+    signal reset_a_sync     : std_logic := '1';        -- Synchronized Reset (Active High) for DPVRAM
+    -- ***************************************************************
 
-
-  
+    signal sPLL_Locked    :std_logic := '0'; --active high
+    signal arst_n        : std_logic;
+    signal btn_sync  : std_logic_vector(1 downto 0) := "11";
+    signal rst_count : unsigned(19 downto 0) := (others => '0');
+    
+    signal SYS_RESET : std_logic := '1';   -- active high
+    signal SYS_RESETN: std_logic := '0';   -- active low
+    signal Z80_RESET : std_logic := '1';   -- active high
+    signal Z80_RESETN: std_logic := '0';   -- active low
 
 
 begin
 
+    process (CLK_IN)
+    begin
+        if rising_edge(CLK_IN) then
+            btn_sync <= btn_sync(0) & LRESET_N;
+
+            if sPLL_Locked = '0' or btn_sync(1) = '0' then
+                rst_count <= (others => '0');
+                SYS_RESET <= '1';
+            elsif rst_count /= x"FFFFF" then   -- about 21 ms at 50 MHz
+                rst_count <= rst_count + 1;
+                SYS_RESET <= '1';
+            else
+                SYS_RESET <= '0';
+            end if;
+        end if;
+    end process;
+    SYS_RESETN <= not SYS_RESET; --main reset
+    arst_n <= SYS_RESETN and sPLL_Locked;   -- low if button reset OR not locked
+
     -- ***************************************************************
     -- ** ROBUST RESET SYNCHRONIZATION PROCESS                      **
     -- ***************************************************************
-    PROCESS (CLK_Z80_INT, LRESET_N)
+    PROCESS (CLK_Z80_INT, arst_n)
     BEGIN
-        IF LRESET_N = '0' then
+        IF arst_n = '0' then
             -- Asynchronously force everything to reset state immediately
             reset_n_sync1 <= '0';
             reset_n_sync2 <= '0';
@@ -495,16 +521,20 @@ begin
     END PROCESS;
 
     -- Invert the final synchronized active-low signal to get active-high reset for DPVRAM
-    reset_a_sync <= NOT reset_n_sync2;
-    nreset <= reset_n_sync2;
+    Z80_Reset  <= NOT reset_n_sync2;
+    Z80_ResetN <= reset_n_sync2;
 
 
     -- ***************************************************************
     -- ** NMI BUTTON DEBOUNCER AND EDGE-TRIGGER DETECTOR **
     -- ***************************************************************
-    process(CLK_IN,reset_n_sync2)
+    process(CLK_IN,Z80_ResetN)
     begin
+<<<<<<< HEAD
+        if Z80_ResetN = '0' then
+=======
         if reset_n_sync2 = '0' then
+>>>>>>> origin/main
             nmi_sync_reg        <= (others => '1');
             nmi_debounced       <= '1';
             nmi_debounced_prev  <= '1';
@@ -542,9 +572,9 @@ begin
         end if;
     end process;
 
-    process(CLK_IN,nreset)
+    process(CLK_IN,SYS_RESETN)
     begin
-       if nreset = '0' then
+       if SYS_RESETN = '0' then
             counter <= 0;
             one_sec <= '0';
 
@@ -562,9 +592,9 @@ begin
 
 
     -- clear sram after reset on 1st out and only once
-    process(CLK_IN, nreset)
+    process(CLK_IN, SYS_RESETN)
     begin
-        if nreset = '0' then
+        if SYS_RESETN = '0' then
             first_out_seen <= '0';
             clear_start    <= '0';
             copy_flash_done <= '0';
@@ -592,9 +622,15 @@ begin
     -- ** PIN TO INTERNAL VECTOR MAPPING (CONVENIENCE) **
     -- ***************************************************************
 
+<<<<<<< HEAD
+    PROCESS(CLK_Z80_INT, Z80_RESETN)
+    BEGIN
+        IF Z80_RESETN = '0' THEN
+=======
     PROCESS(CLK_Z80_INT, LRESET_N)
     BEGIN
         IF LRESET_N = '0' THEN
+>>>>>>> origin/main
             Z80_LA_BUS_INT   <= (others => '0');
             Z80_DATA_IN_INT  <= (others => '0');
             nIORQ_r          <= '1';
@@ -636,7 +672,8 @@ begin
             CLK_Z80             => CLK_Z80_INT,             -- Output to Z80 (LCLOCK pin)
             CLK_PIXEL           => CLK_PIXEL_INT,            -- Output for DVI/HDMI serializer
             CLK_SN76489         => CLK_SN76489_INT,         -- Output for SN76489 (LAUD_CLK pin)
-            CLK_AY38912         => CLK_AY38912_INT          -- Output for AY38912 (Internal signal)
+            CLK_AY38912         => CLK_AY38912_INT,          -- Output for AY38912 (Internal signal)
+            PLL_LOCKED          => sPLL_Locked
         );
       clock_en_n <= '1'; --TEMP??
   
@@ -665,9 +702,9 @@ begin
      
     -- Clock Select Register Latch
     -- Latching data synchronously with the main system clock (50MHz)
-    process (CLK_IN, LRESET_N, Z80_CLK_SEL_REG)
+    process (CLK_IN, SYS_RESETN, Z80_CLK_SEL_REG)
     begin
-        if LRESET_N = '0' then
+        if SYS_RESETN = '0' then
             -- Reset to default speed (2MHz, selection "000")
             --Z80_CLK_SEL_REG <= (others => '0'); 
             Z80_CLK_SEL_REG <= "00000001"; --4 mhz            
@@ -678,7 +715,11 @@ begin
             end if;
         end if;
 
+<<<<<<< HEAD
+       WITH (std_logic_vector'("001") WHEN SYS_RESETN = '0' ELSE Z80_CLK_SEL_REG(2 DOWNTO 0)) SELECT
+=======
        WITH (std_logic_vector'("001") WHEN LRESET_N = '0' ELSE Z80_CLK_SEL_REG(2 DOWNTO 0)) SELECT
+>>>>>>> origin/main
          clk_reg_out <= 
             x"02" WHEN SEL_2MHZ_C,   -- 2 MHz
             x"04" WHEN SEL_4MHZ_C,   -- 4 MHz
@@ -692,9 +733,9 @@ begin
     end process;
 
   
-    process (CLK_IN, LRESET_N)
+    process (CLK_IN, SYS_RESETN)
     begin
-        if LRESET_N = '0' then
+        if SYS_RESETN = '0' then
             Arm_Disable <=  '0';
         elsif rising_edge(CLK_IN) then
              Arm_Disable <= '1' when one_sec='0' and sPS2_BTRDY='1' and PS2_DATA_OUT=x"76"; --ESC PS/2 Code
@@ -708,7 +749,7 @@ begin
         port map (
             CLK_FPGA     => CLK_IN,         -- Primary FPGA System Clock
             CLK_Z80      => CLK_Z80_INT,    -- Operating Z80 Clock
-            nRESET       => nReset,           -- Global Active-Low Reset
+            nRESET       => SYS_RESETN,           -- Global Active-Low Reset
 
             Z80_In_raw   => Z80_In_raw,
             -- Control & Bus Records
@@ -811,9 +852,9 @@ begin
         sISDout         <= master_out.isDOut;
         sDataout        <= master_out.DataOut;
 
-        process(CLK_IN, nReset)
+        process(CLK_IN, SYS_RESETN)
         begin
-            if nReset = '0' then
+            if SYS_RESETN = '0' then
              sCDT_Reg<= x"00";
              sTapeLoaded <= '0';
             elsif rising_edge(CLK_IN) then
@@ -859,7 +900,7 @@ begin
         )
         port map (
             CLK_IN        => CLK_IN,
-            reset_n       => nReset,
+            reset_n       => SYS_RESETN,
      
             sPS2_BTRDY    => sPS2_BTRDY,
             sPS2_DATA     => PS2_DATA_OUT,
@@ -913,7 +954,7 @@ begin
             nSET_RO => nINTMMU_ro,                     -- Set RO Port (from Arbiter)
             nSET_RW => nINTMMU_rw,                     -- Set RW Port (from Arbiter)
             nWR_CPU => nWR_CPU_r,                      -- Z80 Write Strobe (RAW Input)
-            nRESET  => reset_n_sync2,                       -- Global System Reset
+            nRESET  => Z80_RESETN,                       -- Global System Reset
             DATA    => Z80_DATA_IN_INT,                -- Data to write to MMU registers (Page Number)
             FPGA_BANK_WE    => sFPGA_BANK_WE,          -- active high
             FPGA_BANK_SEL   => sFPGA_BANK_SEL,
@@ -964,9 +1005,9 @@ begin
 --========== debugging
     --AM_CAPTURE <= '1' WHEN system_selection=2 AND L_MREQ_N='0' and L_RD_N='0' AND Z80_LA_BUS_INT=x"8150"  ELSE '0';
 
-    process(CLK_IN,nreset)
+    process(CLK_IN,Z80_RESETN)
     begin
-        if nReset='0' then
+        if Z80_RESETN='0' then
             amcap<=0;
             am_Capture <='0';
             L_MREQ_N_pre <='1';
@@ -1005,7 +1046,7 @@ begin
     )
     port map (
         CLK         => CLK_IN,
-        RESET_N     => nRESET,
+        RESET_N     => Z80_RESETN,
 
         START       => CLEAR_START,
         PAGE_NUMBER => CLEAR_PAGE(6 downto 0),
@@ -1027,7 +1068,7 @@ begin
     port map (
         -- === Port A: CPU Interface (R/W) === 
         clka        => NOT CLK_Z80_INT,
-        reseta      => reset_a_sync,     -- Inverted Active Low Reset
+        reseta      => Z80_RESET,     -- Inverted Active Low Reset
         cea         => '1',              -- Inverted Active Low Chip Enable '1' IS ALWAYS ENABLE TO UPDATE ADDRESSES
         wrea        => VRAM_WR and VRAM_CE_CPU,          -- Inverted Active Low Write Enable
         ada         => MMU_EA_INT(15 downto 13) & Z80_LA_BUS_INT(12 downto 0), --was 15 downto 13) for 64kb
@@ -1039,7 +1080,7 @@ begin
 
         -- === Port B: Video Controller Interface (Read-Only) ===
         clkb        => CLK_PIXEL_INT,
-        resetb      => reset_a_sync,     -- Invert Active Low Reset
+        resetb      => Z80_RESET,     -- Invert Active Low Reset
         ceb         => '1',                   -- Always enabled for continuous video read
         wreb        => '0',                   -- Video Port is Read-Only (Always Disabled)
         adb         => VCTRL_ADDR_BUS(15 downto 0),        -- Address from Video Controller -- was VCTRL_ADDR_BUS
@@ -1055,7 +1096,7 @@ begin
     PS2KeybCtrl : entity work.Z80_PS2_Bridge
     port map (
         CLK          => CLK_in,
-        nRESET       => nRESET,
+        nRESET       => Z80_RESETN,
         PS2_DS_N     => PS2_DSn,       -- Your decoded signal from top-level
         PS2_BT_RDY   => sPS2_BTRDY,  -- Active high 
         FPGA_READ    => sPS2_READ, -- Active high
@@ -1083,7 +1124,7 @@ begin
         -- Global Clocks & Resets
         CLK_FPGA         => CLK_IN,              -- Your 50MHz oscillator input
         CLK_Z80          => CLK_Z80_INT,          -- Your 4MHz Z80 system clock
-        rst_high         => reset_a_sync,        -- Your active-high reset signal
+        rst_high         => Z80_RESET,        -- Your active-high reset signal
 
         -- Z80 Hardware Bus Interface
         DEV_CS_N         => UART_nCS,            -- Active-LOW chip select from your decoder
@@ -1113,7 +1154,7 @@ begin
     U1: entity work.F_I2C_MASTER_Top
         port map (
             I_CLK     => CLK_IN,
-            I_RESETN  => nRESET,
+            I_RESETN  => Z80_RESETN,
 
             I_TX_EN   => i_tx_en,
 
@@ -1132,9 +1173,15 @@ begin
 
     i2c_data_out <= o_rdata;
 
+<<<<<<< HEAD
+    process(CLK_IN, Z80_RESETN)
+    begin
+        if Z80_RESETN = '0' then
+=======
     process(CLK_IN, nRESET)
     begin
         if nRESET = '0' then
+>>>>>>> origin/main
             i2c_idle_cnt <= 0;
         elsif rising_edge(CLK_IN) then
             if LBUSACK_N = '0' then
@@ -1152,9 +1199,15 @@ begin
     z80_i2c_idle <= '1' when i2c_idle_cnt = I2C_IDLE_WAIT_CLKS else '0';
 
     -- Z80 pulse generator 
+<<<<<<< HEAD
+    process(CLK_IN, Z80_RESETN)
+    begin
+        if Z80_RESETN = '0' then
+=======
     process(CLK_IN, reset_n_sync2)
     begin
         if reset_n_sync2 = '0' then
+>>>>>>> origin/main
             wr_sync1  <= '0';
             wr_sync2  <= '0';
             rd_sync1  <= '0';
@@ -1202,7 +1255,7 @@ begin
         port map (
             -- Clock & Reset
             clk_in    => CLK_IN,
-            resetn_in => nReset AND not Arm_Disable, --Arm Disable is '1' when esc is pressed on boot
+            resetn_in => Z80_RESETN AND not Arm_Disable, --Arm Disable is '1' when esc is pressed on boot
 
             -- UART Hardware Pins
             uart_tx => pico_tx,
@@ -1244,12 +1297,21 @@ begin
         );
 
     --Arm_Grant  uart and i2c is clean
+<<<<<<< HEAD
+    process(CLK_IN, Z80_RESETN)
+    begin
+        if Z80_RESETN = '0' then
+            arm_grant <= '0';
+        elsif rising_edge(CLK_IN) then
+            if Z80_RESETN = '0' or arm_master = '0' then
+=======
     process(CLK_IN, reset_n_sync2)
     begin
         if reset_n_sync2 = '0' then
             arm_grant <= '0';
         elsif rising_edge(CLK_IN) then
             if nRESET = '0' or arm_master = '0' then
+>>>>>>> origin/main
                 arm_grant <= '0';        
                elsif LBUSACK_n='0' then --was LBUSACK_n
                 arm_grant <= '1';
@@ -1274,7 +1336,7 @@ begin
         port map (
             CLK_PIXEL        => CLK_PIXEL_INT,
             CLK_TMDS         => CLK_TMDS_INT,
-            nRESET           => reset_n_sync2,
+            nRESET           => Z80_RESETN,
             VIDEO_BUS_IN     => selected_video,  -- The multiplexed signal
             VIDEO_BUS_TIMING => video_timing,    -- Common timing fed back to all producers
             CKP => CKP, CKN => CKN,
@@ -1326,10 +1388,17 @@ begin
     --FREEZE the cpu  -- implement wait states  
     freeze_req <= '1' when (BA_WAIT_N = '0' or sNMI_HOLD_N = '0' or l_wait_n = '0') else '0';   
 
+<<<<<<< HEAD
+    process(CLK_IN, Z80_RESETN)
+    begin
+        if rising_edge(CLK_IN) then
+            if Z80_RESETN = '0' then
+=======
     process(CLK_IN, reset_n_sync2)
     begin
         if rising_edge(CLK_IN) then
             if reset_n_sync2 = '0' then
+>>>>>>> origin/main
                freeze_latch <= '0';
             end if; -- here because the clock must run unless frozen
 
@@ -1343,27 +1412,11 @@ begin
         end if;
     end process;
 
---    process(CLK_IN,reset_n_sync2)   
---    begin   
---       if rising_edge(CLK_IN) then            
---             We want to run the clock only if NOT (Freeze Condition) 
---            if AM_CAPTURE='1' then -- for debugging if we want to freeze the cpu at an address
---                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
---            if (BA_WAIT_N = '0' or sNMI_HOLD_N = '0') then -- used for system/NMI map handoff wait states
---                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
---            elsif (l_wait_n = '0') then -- used for sn76489 sound chip
---                LCLOCK <= '1'; -- FREEZE: CPU stops mid-access
---            else
---                LCLOCK <= CLK_Z80_INT; -- RUN: Normal operation
---            end if;
---        end if; 
---    end process;
-
     
     -- wait states for the sn76489 
-    process(CLK_IN, reset_n_sync2)
+    process(CLK_IN, Z80_RESETN)
     begin
-        if reset_n_sync2 = '0' then
+        if Z80_RESETN = '0' then
             l_wait_n <= '1';
             wait_counter <= 0;
             state <= '0';
@@ -1388,76 +1441,20 @@ begin
             end case;
         end if;
     end process;
-
-
-
-
-
-   -- capturedata <= '1' when BADEV1='1' and BADEV2='1' else '0';
-
-
-
-----     1. Combine the Z80 control signals first for ch376
---    z80_strobe_raw <= '0' when (BADEV1='1' and BADEV2='1' and nIORQ_r='0' ) else '1'; 
-
---    process(CLK_IN)
---    begin
---        if rising_edge(CLK_IN) then
---            sync_reg1 <= z80_strobe_raw;
---            sync_reg2 <= sync_reg1;
---            sync_reg3 <= sync_reg2;
---            
-----             Detect edge
---            if (sync_reg3 = '1' and sync_reg2 = '0') then
---                pulse_timer <= 7; -- Start a timer
---            elsif pulse_timer > 0 then
---                pulse_timer <= pulse_timer - 1;
---            end if;
---            
-----             Signal is active as long as the timer is running
---            if pulse_timer > 0 then
---                write_event <= '1';
---            else
---                write_event <= '0';
---            end if;
---        end if;
---    end process;
-
---    process(CLK_IN, reset_n_sync2)
---    begin
---        if reset_n_sync2 = '0' then
---            write_count <= 0;
---            capturedata <= '0';
---            event_processed <= '0';
---        elsif rising_edge(CLK_IN) then
---            if write_event = '1' then
- ----                Only count if we haven't processed this specific pulse yet
---                if event_processed = '0' then
---                    if write_count < 0 then -- Change 2 to 6 to skip 6 writes
---                        write_count <= write_count + 1;
---                        event_processed <= '1'; -- Lock out further counts for this pulse
---                    else
---                        capturedata <= '1';
---                    end if;
---                end if;
---            else
-----                 Pulse is gone, reset the lockout so we are ready for the next one
---                event_processed <= '0';
---            end if;
---        end if;
---    end process;
-    --i2c_rd_n_s goes low to signal we can read the data
-    --i2c_data_out_s to the data bus
-      
-                  
-
+    
 
  -- C. Z80 Data Multiplexer (Determining which device drives the bus for a Z80 read)
     -- This internal signal selects the data to drive onto the tristate bus based on which chip enable is active.
 
+<<<<<<< HEAD
+    PROCESS(CLK_Z80_INT, Z80_RESETN) 
+    BEGIN
+        IF Z80_RESETN = '0' THEN
+=======
     PROCESS(CLK_Z80_INT, reset_n_sync2) 
     BEGIN
         IF reset_n_sync2 = '0' THEN
+>>>>>>> origin/main
             Z80_DATA_OUT_INT <= (others => 'Z');
         ELSIF rising_edge(CLK_Z80_INT) THEN
            Z80_DATA_OUT_INT <=         
@@ -1629,7 +1626,7 @@ begin
     process(CLK_IN) -- Keep the rock-solid global system clock here
     begin 
         if rising_edge(CLK_IN) then
-            if reset_n_sync2 = '0' then
+            if SYS_RESETN = '0' then
                 flash_prog <= '1'; -- Default boot state            
             -- Use the trigger as a condition inside the clock domain
             elsif nmi_triggered = '1' then 
