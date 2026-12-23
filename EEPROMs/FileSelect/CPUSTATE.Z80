@@ -48,7 +48,7 @@
         LD   A,L                ;F via $8000
         OUT  ($E7),A            ;default: assume the $8000 candidate
         
-         LD   HL,$4000
+        LD   HL,$4000
 FINDLP: LD   (HL),$55
         INC  HL
         LD   (HL),$AA
@@ -92,6 +92,7 @@ FDONE:
         LD   C,DEVMMU
         OUT  (C),A
         LD   SP,BLSTACKP
+        PUSH DE
 
 	;READ SYSTEM PAGES AND SYSTEM SAVE THEM ON OUR VAR PAGE
 	IN A,(DEVSYS)           ;current system should be saved and
@@ -100,13 +101,14 @@ FDONE:
         OUT (DEVSYS),A          ;SET NEW SYSTEM  0 AS BOOTLOADER 	
 	LD E,H		;E HAS HE OLDBANK
 	CALL CHECKID	;THIS CLEARS THE VARS ON FIRST TIME		
-	JR C,SKIP1 
+
 	LD A,E 		;RESTORE A AS OLD PAGE ON 7
 	LD (OLDBNK7),A  ;SAVE AS VAR
         LD A,D 		
-        LD (OLDSYS),A   ;SAVE SYS VAR	
-	CALL PRINT_A		
-SKIP1:        ;NOW VARS ARE USABLE
+        LD (OLDSYS),A   ;SAVE SYS VAR	        
+	CALL PRINT_A	
+        POP DE
+       ;NOW VARS ARE USABLE
        
         IN   A,($EA)
         LD   ($4000),A

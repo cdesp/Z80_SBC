@@ -2,7 +2,7 @@
 <GAO_CONFIG>
     <Version>3.0</Version>
     <Mode>Standard</Mode>
-    <AoCore index="0" sample_clock="CLK_IN" trig_type="0" storage_depth="1024" window_num="1" capture_amount="1024" implementation="0" trigger_pos="128" module_name="Z80_FPGA_SYSTEM" force_trigger_by_falling_edge="false" capture_init_data_enabled="false">
+    <AoCore index="0" sample_clock="CLK_IN" trig_type="0" storage_depth="512" window_num="1" capture_amount="512" implementation="0" trigger_pos="128" module_name="Z80_FPGA_SYSTEM" force_trigger_by_falling_edge="false" capture_init_data_enabled="false">
         <SignalList>
             <Bus capture_enable="true" name="system_selection[3:0]">
                 <Signal>system_selection[3]</Signal>
@@ -68,6 +68,35 @@
             <Signal capture_enable="true">LBUSACK_N</Signal>
             <Signal capture_enable="true">LINT_N</Signal>
             <Signal capture_enable="true">LWR_N</Signal>
+            <Signal capture_enable="true">L_M1_N</Signal>
+            <Bus capture_enable="true" name="Z80_In_raw.Z80_ADDR_raw[15:0]">
+                <Signal>Z80_In_raw.Z80_ADDR_raw[15]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[14]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[13]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[12]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[11]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[10]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[9]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[8]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[7]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[6]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[5]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[4]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[3]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[2]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[1]</Signal>
+                <Signal>Z80_In_raw.Z80_ADDR_raw[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="Z80_In_raw.Z80_Data_raw[7:0]">
+                <Signal>Z80_In_raw.Z80_Data_raw[7]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[6]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[5]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[4]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[3]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[2]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[1]</Signal>
+                <Signal>Z80_In_raw.Z80_Data_raw[0]</Signal>
+            </Bus>
             <Signal capture_enable="true">AM_CAPTURE</Signal>
             <Bus capture_enable="true" name="sBANK0_PAGE[7:0]">
                 <Signal>sBANK0_PAGE[7]</Signal>
@@ -162,44 +191,11 @@
             <Signal capture_enable="true">LCLOCK</Signal>
             <Signal capture_enable="true">BA_WAIT_N</Signal>
             <Signal capture_enable="true">sNMI_HOLD_N</Signal>
-            <Bus capture_enable="true" name="U_Z80_NMI_HANDLER/seq_state[11:0]">
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_idle</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_do_nmi</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_wait_vector</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_entry_hold</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_save_ctx</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_wr_bank0</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_entry_settle</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_wait_retn</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_exit_hold</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_restore</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_restore_w</Signal>
-                <Signal>U_Z80_NMI_HANDLER/seq_state.seq_exit_settle</Signal>
-            </Bus>
-            <Signal capture_enable="true">U_Z80_NMI_HANDLER/tool_request</Signal>
             <Signal capture_enable="true">flash_prog</Signal>
             <Signal capture_enable="true">sTools_Act</Signal>
-            <Signal capture_enable="true">PS2KeybCtrl/PS2_BT_RDY</Signal>
-            <Signal capture_enable="true">PS2KeybCtrl/z80_rd_done</Signal>
-            <Signal capture_enable="true">u_System_TOP/u_Spectrum/u_Arbiter/dec_state</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Spectrum/u_Arbiter/ZXSpec_KEYB[4:0]">
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/ZXSpec_KEYB[4]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/ZXSpec_KEYB[3]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/ZXSpec_KEYB[2]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/ZXSpec_KEYB[1]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/ZXSpec_KEYB[0]</Signal>
-            </Bus>
-            <Signal capture_enable="true">u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.isDOut</Signal>
-            <Bus capture_enable="true" name="u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[7:0]">
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[7]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[6]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[5]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[4]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[3]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[2]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[1]</Signal>
-                <Signal>u_System_TOP/u_Spectrum/u_Arbiter/Z80_Out.DataOut[0]</Signal>
-            </Bus>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/page_enabled</Signal>
+            <Signal capture_enable="true">u_System_TOP/u_Newbrain/u_Arbiter/U_NB_EIM/alt_set</Signal>
+            <Signal capture_enable="true">L_NMI_N</Signal>
         </SignalList>
         <Triggers>
             <Trigger index="0">
@@ -252,7 +248,11 @@
                     <Signal>BA_WAIT_N</Signal>
                 </SignalList>
             </Trigger>
-            <Trigger index="6"/>
+            <Trigger index="6">
+                <SignalList>
+                    <Signal>LRESET_N</Signal>
+                </SignalList>
+            </Trigger>
             <Trigger index="7"/>
             <Trigger index="8">
                 <SignalList>
@@ -314,13 +314,13 @@
             </Trigger>
         </Triggers>
         <MatchUnits>
-            <MatchUnit index="0" enabled="1" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="001100111" value1="000000000" trigger="0"/>
+            <MatchUnit index="0" enabled="1" match_type="0" counter_enable="0" counter_width="5" counter="6" countinuous="0" func="0" value0="000011111" value1="000000000" trigger="0"/>
             <MatchUnit index="1" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="10" value1="00" trigger="1"/>
-            <MatchUnit index="2" enabled="1" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="2" value0="0000000000000010" value1="0000000000000000" trigger="2"/>
+            <MatchUnit index="2" enabled="1" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000000000000" value1="0000000000000000" trigger="2"/>
             <MatchUnit index="3" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000100000000000000000000" value1="0000000000000000000000000000" trigger="3"/>
             <MatchUnit index="4" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="4"/>
             <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00" value1="00" trigger="5"/>
-            <MatchUnit index="6" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="6"/>
+            <MatchUnit index="6" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="6"/>
             <MatchUnit index="7" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="7"/>
             <MatchUnit index="8" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="1" value1="0" trigger="8"/>
             <MatchUnit index="9" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0" value1="0" trigger="9"/>
@@ -332,8 +332,8 @@
             <MatchUnit index="15" enabled="0" match_type="4" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="3" value0="1111010100000000" value1="0000000000000000" trigger="15"/>
         </MatchUnits>
         <Expressions type="Static">
-            <Expression>M0&amp;M2</Expression>
+            <Expression>M0&amp;M2&amp;M6</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>0101101001111001</GAO_ID>
+    <GAO_ID>1010101001100101</GAO_ID>
 </GAO_CONFIG>

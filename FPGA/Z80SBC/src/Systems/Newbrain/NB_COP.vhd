@@ -172,6 +172,7 @@ BEGIN
             CLRCOPnxt  <= '1';
             COPCMD     <= COP_NULLCOM;            
             COPcount   <= x"00";
+            dispbuff     <= (others => (others => '0'));
             dispbuff_idx <= 0;
             COPCTL      <= x"00";
         ELSIF rising_edge(CLK_FPGA) THEN

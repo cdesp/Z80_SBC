@@ -336,6 +336,7 @@ begin
             video_selection     <= "0000";
             system_selection    <= "0000";
             system_subtype      <= "0000";
+            SVD_sys_subtype     <= "0000";
             sAmstradTry         <= '0';
             amstrad_booted_flag <= '0';
         elsif rising_edge(CLK_FPGA) then

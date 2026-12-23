@@ -92,10 +92,12 @@ OS_NEWLINE:	LD A,10
                 PUSH HL
                 PUSH DE
                 PUSH BC
-                CALL B2D8
+		PUSH IX
+                CALL B2D8  ;DESTROYS IX TOO
                 LD HL,B2DBUF
                 CALL RS_TXT
                 CALL RS_NEWLINE
+		POP IX
                 POP BC
                 POP DE
                 POP HL
@@ -106,10 +108,12 @@ OS_NEWLINE:	LD A,10
                 PUSH HL
                 PUSH DE
                 PUSH BC
+		PUSH IX
                 CALL B2D16
                 LD HL,B2DBUF
                 CALL RS_TXT
                 CALL RS_NEWLINE
+		POP IX
                 POP BC
                 POP DE
                 POP HL

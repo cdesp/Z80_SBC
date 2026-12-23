@@ -141,17 +141,17 @@ frame_start <= '1' when (V_IN.h_cnt = 0 and V_IN.v_cnt = 0) else '0';
 --------------------------------------------------------------------
 -- SPRITE PIXEL MEMORY
 --------------------------------------------------------------------
---SPRMEM: work.Gowin_SPRAM
---    port map (
---        dout   => spr_dout,
---        clk    => V_IN.clk_pixel,
---        oce    => spr_oce,
---        ce     => spr_ce,
---        reset  => spr_reset,
---        wre    => spr_wre,
---        ad     => spr_ad,
---        din    => spr_din
---    );
+SPRMEM: entity work.Gowin_SPRAM
+    port map (
+        dout   => spr_dout,
+        clk    => V_IN.clk_pixel,
+        oce    => spr_oce,
+        ce     => spr_ce,
+        reset  => spr_reset,
+        wre    => spr_wre,
+        ad     => spr_ad,
+        din    => spr_din
+    );
 
 --------------------------------------------------------------------
 -- VRAM STATE MACHINE

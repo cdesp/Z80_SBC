@@ -248,6 +248,10 @@ BEGIN
             ps2_rd_req    <= '0';
      
         elsif rising_edge(CLK_FPGA) then
+            -- Keep unmodified keys registered while updating the decoded key.
+            kb_matrix <= kb_matrix;
+            -- Row 9 bits 0-6 are unused; keep them released. Bit 7 is Del.
+            kb_matrix(9)(6 downto 0) <= (others => '1');
             ps2_rd_req <= '0'; -- pulse for 1 cycle when we pop a byte
      
             case dec_state is

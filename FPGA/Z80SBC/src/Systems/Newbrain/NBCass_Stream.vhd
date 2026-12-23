@@ -30,7 +30,6 @@ architecture rtl of cassette_stream_parser is
     signal len_lo_reg    : std_logic_vector(7 downto 0) := (others => '0');
     signal block_len     : integer range 0 to 65535 := 0;
     signal data_cnt      : integer range 0 to 65535 := 0;
-    signal trailer_cnt   : integer range 0 to 9 := 0;
     signal trailer_flag  : std_logic := '0';
     signal sLastBlock    : std_logic := '0';
 
@@ -47,7 +46,6 @@ begin
             len_lo_reg   <= (others => '0');
             block_len    <= 0;
             data_cnt     <= 0;
-            trailer_cnt  <= 0;
             trailer_flag <= '0';
             sLastBlock   <= '0';
 

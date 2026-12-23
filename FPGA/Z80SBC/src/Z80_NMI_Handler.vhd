@@ -426,6 +426,8 @@ begin
         if reset_n = '0' then
             mmu_wr_active <= '0';
             mmu_wr_strobe <= '0';
+            mmu_wr_addr   <= (others => '0');
+            mmu_wr_data   <= (others => '0');
         elsif rising_edge(CLK_IN) then
             mmu_wr_strobe <= '0'; -- default: one-cycle strobe
 

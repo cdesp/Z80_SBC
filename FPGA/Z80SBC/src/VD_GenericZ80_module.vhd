@@ -57,6 +57,7 @@ begin
         variable x_rel, y_rel : integer;
         variable offset_x, offset_y : integer;
     begin
+        VRAM_ADDR <= (others => '0');
         offset_x := to_integer(unsigned(video_regs(3)));
         offset_y := to_integer(unsigned(video_regs(4)));
         

@@ -504,7 +504,13 @@ begin
     -- ***************************************************************
     process(CLK_IN,reset_n_sync2)
     begin
-        if rising_edge(CLK_IN) then
+        if reset_n_sync2 = '0' then
+            nmi_sync_reg        <= (others => '1');
+            nmi_debounced       <= '1';
+            nmi_debounced_prev  <= '1';
+            debounce_counter    <= 0;
+            nmi_triggered       <= '0';
+        elsif rising_edge(CLK_IN) then
             -- 1. Pass through a shift register to eliminate metastability 
             nmi_sync_reg <= nmi_sync_reg(1 downto 0) & nmi_input_clean;        
 
@@ -562,6 +568,7 @@ begin
             first_out_seen <= '0';
             clear_start    <= '0';
             copy_flash_done <= '0';
+            boot_start     <= '0';
         elsif rising_edge(CLK_IN) then
             -- Default: one-clock pulse
             clear_start <= '0';
@@ -585,9 +592,17 @@ begin
     -- ** PIN TO INTERNAL VECTOR MAPPING (CONVENIENCE) **
     -- ***************************************************************
 
-    PROCESS(CLK_Z80_INT)
+    PROCESS(CLK_Z80_INT, LRESET_N)
     BEGIN
-        IF rising_edge(CLK_Z80_INT) THEN
+        IF LRESET_N = '0' THEN
+            Z80_LA_BUS_INT   <= (others => '0');
+            Z80_DATA_IN_INT  <= (others => '0');
+            nIORQ_r          <= '1';
+            nMREQ_r          <= '1';
+            nWR_CPU_r        <= '1';
+            nRD_CPU_r        <= '1';
+            nBusAck          <= '1';
+        ELSIF rising_edge(CLK_Z80_INT) THEN
             -- Capture the buses synchronously
             Z80_LA_BUS_INT <= LA15 & LA14 & LA13 & LA12 & LA11 & LA10 & LA9 & LA8 &
                             LA7 & LA6 & LA5 & LA4 & LA3 & LA2 & LA1 & LA0;
@@ -663,7 +678,7 @@ begin
             end if;
         end if;
 
-       WITH Z80_CLK_SEL_REG(2 DOWNTO 0) SELECT
+       WITH (std_logic_vector'("001") WHEN LRESET_N = '0' ELSE Z80_CLK_SEL_REG(2 DOWNTO 0)) SELECT
          clk_reg_out <= 
             x"02" WHEN SEL_2MHZ_C,   -- 2 MHz
             x"04" WHEN SEL_4MHZ_C,   -- 4 MHz
@@ -800,7 +815,11 @@ begin
         begin
             if nReset = '0' then
              sCDT_Reg<= x"00";
+             sTapeLoaded <= '0';
             elsif rising_edge(CLK_IN) then
+                -- Only bits 0, 3 and 4 are used by the tape interface.
+                sCDT_Reg(7 downto 5) <= (others => '0');
+                sCDT_Reg(2 downto 1) <= (others => '0');
                 if system_selection = sys_BOOTLOADER then
                     sCDT_Reg(0) <= sotsigs_out.TapeReg(0); --bit 0 is tape loaded set from f4 and bootloader selected
                     sTapeLoaded <= sCDT_Reg(0);
@@ -1113,14 +1132,12 @@ begin
 
     i2c_data_out <= o_rdata;
 
-    process(CLK_IN)
+    process(CLK_IN, nRESET)
     begin
-        if rising_edge(CLK_IN) then
-
-            if nRESET = '0' then
-                i2c_idle_cnt <= 0;
-
-            elsif LBUSACK_N = '0' then
+        if nRESET = '0' then
+            i2c_idle_cnt <= 0;
+        elsif rising_edge(CLK_IN) then
+            if LBUSACK_N = '0' then
                 if i2c_idle_cnt /= I2C_IDLE_WAIT_CLKS then
                     i2c_idle_cnt <= i2c_idle_cnt + 1;
                 end if;
@@ -1135,9 +1152,16 @@ begin
     z80_i2c_idle <= '1' when i2c_idle_cnt = I2C_IDLE_WAIT_CLKS else '0';
 
     -- Z80 pulse generator 
-    process(CLK_IN)
+    process(CLK_IN, reset_n_sync2)
     begin
-        if rising_edge(CLK_IN) then
+        if reset_n_sync2 = '0' then
+            wr_sync1  <= '0';
+            wr_sync2  <= '0';
+            rd_sync1  <= '0';
+            rd_sync2  <= '0';
+            z80_tx_en <= '0';
+            z80_rx_en <= '0';
+        elsif rising_edge(CLK_IN) then
             wr_sync1 <= '1' when (I2C_CSn='0' and LWR_CPU_N='0') else '0';
             wr_sync2 <= wr_sync1;
 
@@ -1220,9 +1244,11 @@ begin
         );
 
     --Arm_Grant  uart and i2c is clean
-    process(CLK_IN)
+    process(CLK_IN, reset_n_sync2)
     begin
-        if rising_edge(CLK_IN) then
+        if reset_n_sync2 = '0' then
+            arm_grant <= '0';
+        elsif rising_edge(CLK_IN) then
             if nRESET = '0' or arm_master = '0' then
                 arm_grant <= '0';        
                elsif LBUSACK_n='0' then --was LBUSACK_n
@@ -1300,9 +1326,13 @@ begin
     --FREEZE the cpu  -- implement wait states  
     freeze_req <= '1' when (BA_WAIT_N = '0' or sNMI_HOLD_N = '0' or l_wait_n = '0') else '0';   
 
-    process(CLK_IN)
+    process(CLK_IN, reset_n_sync2)
     begin
         if rising_edge(CLK_IN) then
+            if reset_n_sync2 = '0' then
+               freeze_latch <= '0';
+            end if; -- here because the clock must run unless frozen
+
             -- Only change the freeze state while the Z80 clock is HIGH
             if CLK_Z80_INT = '1' then
                 freeze_latch <= freeze_req;
@@ -1425,9 +1455,11 @@ begin
  -- C. Z80 Data Multiplexer (Determining which device drives the bus for a Z80 read)
     -- This internal signal selects the data to drive onto the tristate bus based on which chip enable is active.
 
-    PROCESS(CLK_Z80_INT) 
+    PROCESS(CLK_Z80_INT, reset_n_sync2) 
     BEGIN
-        IF rising_edge(CLK_Z80_INT) THEN
+        IF reset_n_sync2 = '0' THEN
+            Z80_DATA_OUT_INT <= (others => 'Z');
+        ELSIF rising_edge(CLK_Z80_INT) THEN
            Z80_DATA_OUT_INT <=         
                 s_uart_data_out       when UART_nCS = '0' and nRD_CPU_r = '0' else -- UART read selected          
                 PS2_DATA_OUT          when PS2_DSn ='0' and nRD_CPU_r = '0' else --ps/2 keyboard read

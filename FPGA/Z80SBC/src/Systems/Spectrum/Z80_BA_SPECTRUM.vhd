@@ -43,7 +43,6 @@ ARCHITECTURE behavioral OF Z80_BA_Spectrum IS
     SIGNAL dOUT     : STD_LOGIC_VECTOR(7 DOWNTO 0);
     signal kb_read :std_logic := '0';
     signal kb_read_clear :std_logic := '0';
-    signal isULA_in:std_logic := '0';
     signal inCounter: unsigned(3 downto 0) := "0000";
 
            --spec keyboard
@@ -83,10 +82,12 @@ BEGIN
         Z80_Out.Z80_BUSREQ_N <= '1';
   
         -- Example INT_N pulse generator in your top-level FPGA module
-        process(CLK_FPGA)
+        process(CLK_FPGA,nReset)
             variable int_cnt : integer range 0 to 500 := 0;
         begin
-            if rising_edge(CLK_FPGA) then
+            if nReset='0' then
+                Z80_INT_N <= '1';
+            elsif rising_edge(CLK_FPGA) then
                 -- Trigger when video enters top-left of frame (V_IN.v_cnt = 0 and V_IN.h_cnt = 0)
                 --if V_IN.v_cnt = 0 and V_IN.h_cnt = 0 then
                 if OTSigs_in.FrameStart='1' then
@@ -186,6 +187,7 @@ BEGIN
             std_cs := '0'; std_5 := '0'; std_6 := '0';
             std_7  := '0'; std_8 := '0'; std_0 := '0';
             np_5   := '0'; np_6   := '0'; np_7   := '0'; np_8 := '0';
+            ps2_data_byte <= (others => '0');
 
         elsif rising_edge(CLK_FPGA) then
             ps2_rd_req <= '0'; -- Pulse for 1 cycle when popping a byte
@@ -380,7 +382,6 @@ BEGIN
                 ULA_REG1 <= Z80_In.Z80_Data;
             END IF;
      
-         --   isULA_in <= not (Z80_In.Z80_IORQ_N = '0' and Z80_In.Z80_RD_N = '0' and Z80_IO_ADDR = C_ULA_PORT);
         END IF;
     END PROCESS;
 

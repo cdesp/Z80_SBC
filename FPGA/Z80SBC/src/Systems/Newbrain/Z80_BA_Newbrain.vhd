@@ -201,6 +201,9 @@ BEGIN
       if nRESET = '0' or NB_HASCPM = '0' then
         cpm_get_ready_pls <= '0';
         cpm_do_cmd_pls    <= '0';
+        s_cpm_bank_pages  <= (others => (others => '0'));
+        s_slot4page       <= (others => '0');
+        s_slot7page       <= (others => '0');
       elsif rising_edge(CLK) then
         cpm_get_ready_pls <= '0';
         cpm_do_cmd_pls    <= '0';
@@ -412,6 +415,12 @@ BEGIN
             NBEN       <= '1';
             CLRKBD     <= '1';
             CLRKBDnxt  <= '1';
+            capture     <= '1';
+            ENABLEREG   <= (others => '0');
+            STADDR      <= (others => '0');
+            sVideo9     <= '0';
+            sVideo9_pre <= '0';
+            VidCTRsig   <= (others => '0');
         ELSIF rising_edge(MYCPUCLK) THEN
 
             -----------------------------------------------------------------
