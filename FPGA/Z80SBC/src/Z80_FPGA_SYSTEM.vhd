@@ -530,11 +530,7 @@ begin
     -- ***************************************************************
     process(CLK_IN,Z80_ResetN)
     begin
-<<<<<<< HEAD
         if Z80_ResetN = '0' then
-=======
-        if reset_n_sync2 = '0' then
->>>>>>> origin/main
             nmi_sync_reg        <= (others => '1');
             nmi_debounced       <= '1';
             nmi_debounced_prev  <= '1';
@@ -622,15 +618,9 @@ begin
     -- ** PIN TO INTERNAL VECTOR MAPPING (CONVENIENCE) **
     -- ***************************************************************
 
-<<<<<<< HEAD
     PROCESS(CLK_Z80_INT, Z80_RESETN)
     BEGIN
         IF Z80_RESETN = '0' THEN
-=======
-    PROCESS(CLK_Z80_INT, LRESET_N)
-    BEGIN
-        IF LRESET_N = '0' THEN
->>>>>>> origin/main
             Z80_LA_BUS_INT   <= (others => '0');
             Z80_DATA_IN_INT  <= (others => '0');
             nIORQ_r          <= '1';
@@ -715,11 +705,7 @@ begin
             end if;
         end if;
 
-<<<<<<< HEAD
        WITH (std_logic_vector'("001") WHEN SYS_RESETN = '0' ELSE Z80_CLK_SEL_REG(2 DOWNTO 0)) SELECT
-=======
-       WITH (std_logic_vector'("001") WHEN LRESET_N = '0' ELSE Z80_CLK_SEL_REG(2 DOWNTO 0)) SELECT
->>>>>>> origin/main
          clk_reg_out <= 
             x"02" WHEN SEL_2MHZ_C,   -- 2 MHz
             x"04" WHEN SEL_4MHZ_C,   -- 4 MHz
@@ -1173,15 +1159,9 @@ begin
 
     i2c_data_out <= o_rdata;
 
-<<<<<<< HEAD
     process(CLK_IN, Z80_RESETN)
     begin
         if Z80_RESETN = '0' then
-=======
-    process(CLK_IN, nRESET)
-    begin
-        if nRESET = '0' then
->>>>>>> origin/main
             i2c_idle_cnt <= 0;
         elsif rising_edge(CLK_IN) then
             if LBUSACK_N = '0' then
@@ -1199,15 +1179,9 @@ begin
     z80_i2c_idle <= '1' when i2c_idle_cnt = I2C_IDLE_WAIT_CLKS else '0';
 
     -- Z80 pulse generator 
-<<<<<<< HEAD
     process(CLK_IN, Z80_RESETN)
     begin
         if Z80_RESETN = '0' then
-=======
-    process(CLK_IN, reset_n_sync2)
-    begin
-        if reset_n_sync2 = '0' then
->>>>>>> origin/main
             wr_sync1  <= '0';
             wr_sync2  <= '0';
             rd_sync1  <= '0';
@@ -1297,21 +1271,12 @@ begin
         );
 
     --Arm_Grant  uart and i2c is clean
-<<<<<<< HEAD
     process(CLK_IN, Z80_RESETN)
     begin
         if Z80_RESETN = '0' then
             arm_grant <= '0';
         elsif rising_edge(CLK_IN) then
             if Z80_RESETN = '0' or arm_master = '0' then
-=======
-    process(CLK_IN, reset_n_sync2)
-    begin
-        if reset_n_sync2 = '0' then
-            arm_grant <= '0';
-        elsif rising_edge(CLK_IN) then
-            if nRESET = '0' or arm_master = '0' then
->>>>>>> origin/main
                 arm_grant <= '0';        
                elsif LBUSACK_n='0' then --was LBUSACK_n
                 arm_grant <= '1';
@@ -1388,22 +1353,12 @@ begin
     --FREEZE the cpu  -- implement wait states  
     freeze_req <= '1' when (BA_WAIT_N = '0' or sNMI_HOLD_N = '0' or l_wait_n = '0') else '0';   
 
-<<<<<<< HEAD
     process(CLK_IN, Z80_RESETN)
     begin
         if rising_edge(CLK_IN) then
             if Z80_RESETN = '0' then
-=======
-    process(CLK_IN, reset_n_sync2)
-    begin
-        if rising_edge(CLK_IN) then
-            if reset_n_sync2 = '0' then
->>>>>>> origin/main
                freeze_latch <= '0';
-            end if; -- here because the clock must run unless frozen
-
-            -- Only change the freeze state while the Z80 clock is HIGH
-            if CLK_Z80_INT = '1' then
+            elsif CLK_Z80_INT = '1' then
                 freeze_latch <= freeze_req;
             end if;
 
@@ -1446,15 +1401,9 @@ begin
  -- C. Z80 Data Multiplexer (Determining which device drives the bus for a Z80 read)
     -- This internal signal selects the data to drive onto the tristate bus based on which chip enable is active.
 
-<<<<<<< HEAD
     PROCESS(CLK_Z80_INT, Z80_RESETN) 
     BEGIN
         IF Z80_RESETN = '0' THEN
-=======
-    PROCESS(CLK_Z80_INT, reset_n_sync2) 
-    BEGIN
-        IF reset_n_sync2 = '0' THEN
->>>>>>> origin/main
             Z80_DATA_OUT_INT <= (others => 'Z');
         ELSIF rising_edge(CLK_Z80_INT) THEN
            Z80_DATA_OUT_INT <=         

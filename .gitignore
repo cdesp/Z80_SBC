@@ -13,3 +13,4 @@ FPGA/Z80SBC/src/gowin_picorv32/temp/
 *.bin
 *.o
 FPGA/Z80SBC/src/Systems/Newbrain/Z80_BA_Newbrain_OLD.vhd
+FPGA/Z80SBC/src/Gitclean.ps1
